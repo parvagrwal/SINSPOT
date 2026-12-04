@@ -431,3 +431,72 @@
     transform: none;
   }
 }
+
+/* Mock-app visual sin rendering styles (applied only inside isolated product screens) */
+.sin-clip {
+  display: inline-block;
+  max-width: 104px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+.sin-overlap {
+  position: relative;
+  z-index: 15;
+  margin-top: -12px;
+  transform: translateY(-4px);
+}
+
+.sin-offedge {
+  transform: translateX(30px);
+}
+
+.sin-stretched {
+  transform: scaleX(1.36) scaleY(0.68);
+  transform-origin: center;
+}
+
+.sin-misaligned {
+  transform: translate(12px, -3px);
+}
+
+.sin-mismatched-corners {
+  border-radius: 0px !important;
+}
+
+.sin-tiny-target {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  padding: 0 !important;
+}
+
+.sin-wrong-font {
+  font-family: Georgia, 'Times New Roman', Times, serif !important;
+  font-style: italic;
+}
+
+.sin-mixed-align {
+  text-align: right !important;
+  justify-content: flex-end !important;
+  align-self: flex-end;
+}
+
+.sin-inverted-hierarchy {
+  font-size: 10.5px !important;
+  line-height: 1.2 !important;
+  font-weight: 400 !important;
+  opacity: 0.78;
+}
+
+.sin-no-affordance {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.sin-inconsistent-icon {
+  transform: scale(1.22);
+}

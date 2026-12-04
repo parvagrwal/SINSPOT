@@ -7,6 +7,12 @@ import { PlayStage } from '../src/client/components/PlayStage';
 import { ResultCard } from '../src/client/components/ResultCard';
 import { StartCard } from '../src/client/components/StartCard';
 import {
+  buildKitSampleScene,
+  ILLUSTRATION_OPTIONS,
+  PALETTE_OPTIONS,
+  SIN_PREVIEW_OPTIONS,
+} from '../src/client/fixtures/kitShowcase';
+import {
   MOCK_STATE_ORDER,
   MOCK_STATES,
   VIEWPORT_PRESETS,
@@ -15,6 +21,8 @@ import {
   type ViewportPresetId,
   type WorkbenchTheme,
 } from '../src/client/fixtures/mockStates';
+import { SceneView } from '../src/client/kit/SceneView';
+import type { IllustrationId, ProductPaletteId, SinVisualFlag } from '../src/shared/scene';
 
 function getInitialParam<T extends string>(
   key: string,
@@ -120,9 +128,16 @@ function WorkbenchStagePreview({
 }
 
 export function WorkbenchApp() {
+  const [wbMode, setWbMode] = useState<'states' | 'kit'>(() =>
+    getInitialParam('mode', ['states', 'kit'] as const, 'states'),
+  );
   const [stateId, setStateId] = useState<ScreenStateId>(() =>
     getInitialParam('state', MOCK_STATE_ORDER, 'start-fresh'),
   );
+  const [kitArt, setKitArt] = useState<IllustrationId>('food-bowl');
+  const [kitPalette, setKitPalette] = useState<ProductPaletteId>('warm-stone');
+  const [kitSin, setKitSin] = useState<'clean' | SinVisualFlag>('clean');
+  const [lastKitNid, setLastKitNid] = useState<string | null>(null);
   const [viewportId, setViewportId] = useState<ViewportPresetId>(() =>
     getInitialParam(
       'viewport',
@@ -153,6 +168,9 @@ export function WorkbenchApp() {
   const currentPreset =
     VIEWPORT_PRESETS.find((preset) => preset.id === viewportId) ?? VIEWPORT_PRESETS[0]!;
   const stateIdx = MOCK_STATE_ORDER.indexOf(stateId);
+  const kitScene = buildKitSampleScene({ art: kitArt, paletteId: kitPalette, sin: kitSin });
+  const activeSinSpec =
+    SIN_PREVIEW_OPTIONS.find((s) => s.id === kitSin) ?? SIN_PREVIEW_OPTIONS[0]!;
 
   const stepState = (delta: number) => {
     const nextIdx = (stateIdx + delta + MOCK_STATE_ORDER.length) % MOCK_STATE_ORDER.length;
@@ -183,40 +201,115 @@ export function WorkbenchApp() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Screen state selector */}
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                aria-label="Previous state"
-                onClick={() => stepState(-1)}
-                className="h-9 px-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] font-spec text-xs cursor-pointer"
-              >
-                ‹
-              </button>
-              <label htmlFor="wb-state-select" className="sr-only">
-                Screen State
-              </label>
-              <select
-                id="wb-state-select"
-                value={stateId}
-                onChange={(e) => setStateId(e.target.value as ScreenStateId)}
-                className="h-9 px-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-xs font-medium text-[var(--ink-primary)] cursor-pointer"
-              >
-                {MOCK_STATE_ORDER.map((id) => (
-                  <option key={id} value={id}>
-                    {MOCK_STATES[id].label}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                aria-label="Next state"
-                onClick={() => stepState(1)}
-                className="h-9 px-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] font-spec text-xs cursor-pointer"
-              >
-                ›
-              </button>
+            {/* Workbench mode switch */}
+            <div
+              role="group"
+              aria-label="Workbench mode"
+              className="inline-flex rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-sunk)] p-0.5"
+            >
+              {(
+                [
+                  { id: 'states', label: 'App States' },
+                  { id: 'kit', label: 'T10 Kit & Sins' },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={wbMode === m.id}
+                  onClick={() => setWbMode(m.id)}
+                  className={`h-8 px-2.5 rounded text-[11px] font-spec cursor-pointer transition-colors ${
+                    wbMode === m.id
+                      ? 'bg-[var(--ink-primary)] text-[var(--bg-paper)] font-bold'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
             </div>
+
+            {wbMode === 'states' ? (
+              /* Screen state selector */
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Previous state"
+                  onClick={() => stepState(-1)}
+                  className="h-9 px-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] font-spec text-xs cursor-pointer"
+                >
+                  ‹
+                </button>
+                <label htmlFor="wb-state-select" className="sr-only">
+                  Screen State
+                </label>
+                <select
+                  id="wb-state-select"
+                  value={stateId}
+                  onChange={(e) => setStateId(e.target.value as ScreenStateId)}
+                  className="h-9 px-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-xs font-medium text-[var(--ink-primary)] cursor-pointer"
+                >
+                  {MOCK_STATE_ORDER.map((id) => (
+                    <option key={id} value={id}>
+                      {MOCK_STATES[id].label}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  aria-label="Next state"
+                  onClick={() => stepState(1)}
+                  className="h-9 px-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] font-spec text-xs cursor-pointer"
+                >
+                  ›
+                </button>
+              </div>
+            ) : (
+              /* T10 Kit & Sins selectors */
+              <div className="flex flex-wrap items-center gap-1.5">
+                <select
+                  id="wb-kit-art"
+                  aria-label="SVG Illustration"
+                  value={kitArt}
+                  onChange={(e) => setKitArt(e.target.value as IllustrationId)}
+                  className="h-9 px-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-xs font-medium text-[var(--ink-primary)] cursor-pointer"
+                >
+                  {ILLUSTRATION_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      Art: {opt.label}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  id="wb-kit-palette"
+                  aria-label="Product Palette"
+                  value={kitPalette}
+                  onChange={(e) => setKitPalette(e.target.value as ProductPaletteId)}
+                  className="h-9 px-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-xs font-medium text-[var(--ink-primary)] cursor-pointer"
+                >
+                  {PALETTE_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  id="wb-kit-sin"
+                  aria-label="Visual Sin Preview"
+                  value={kitSin}
+                  onChange={(e) => setKitSin(e.target.value as 'clean' | SinVisualFlag)}
+                  className="h-9 px-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-xs font-medium text-[var(--ink-primary)] cursor-pointer"
+                >
+                  {SIN_PREVIEW_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* Viewport preset selector */}
             <div
@@ -294,9 +387,11 @@ export function WorkbenchApp() {
         <div className="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
             <span className="font-spec px-1.5 py-0.5 rounded bg-[var(--bg-paper-sunk)] border border-[var(--border-hairline)] text-[var(--ink-secondary)]">
-              {currentState.sectionRef}
+              {wbMode === 'kit' ? `T10 · ${activeSinSpec.level}` : currentState.sectionRef}
             </span>
-            <span className="font-medium">{currentState.description}</span>
+            <span className="font-medium">
+              {wbMode === 'kit' ? activeSinSpec.note : currentState.description}
+            </span>
           </div>
           <span className="font-spec text-[var(--ink-secondary)]">
             {currentPreset.width}×{currentPreset.height}px · {currentPreset.surface.toUpperCase()}
@@ -322,11 +417,26 @@ export function WorkbenchApp() {
             }}
             className="rounded-xl overflow-hidden border border-[var(--border-strong)] shadow-[var(--shadow-device)] bg-[var(--bg-desk)]"
           >
-            <WorkbenchStagePreview
-              state={currentState}
-              replayKey={replayKey}
-              onSelectState={setStateId}
-            />
+            {wbMode === 'kit' ? (
+              <div className="surface-desk h-full w-full overflow-y-auto p-3 flex flex-col items-center justify-start gap-2.5">
+                <div className="w-full max-w-[310px] shrink-0">
+                  <SceneView
+                    scene={kitScene}
+                    replayKey={replayKey}
+                    onTapNode={(nid) => setLastKitNid(nid)}
+                  />
+                </div>
+                <div className="font-spec text-[10.5px] text-[var(--ink-secondary)]">
+                  {lastKitNid ? `LAST TAPPED [data-nid]: ${lastKitNid}` : 'TAP ANY ELEMENT TO TEST [data-nid]'}
+                </div>
+              </div>
+            ) : (
+              <WorkbenchStagePreview
+                state={currentState}
+                replayKey={replayKey}
+                onSelectState={setStateId}
+              />
+            )}
           </div>
         </div>
       </main>
