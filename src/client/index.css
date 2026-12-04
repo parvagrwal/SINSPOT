@@ -82,6 +82,13 @@
   /* Shimmer gradient stops */
   --shimmer-base: rgba(220, 212, 196, 0.36);
   --shimmer-peak: rgba(255, 253, 248, 0.8);
+
+  /* Shared editorial spring timing tokens */
+  --spring-snappy: cubic-bezier(0.22, 1.28, 0.36, 1);
+  --spring-bouncy: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --spring-settle: cubic-bezier(0.18, 1.12, 0.32, 1);
+  --dur-press: 120ms;
+  --dur-transition: 220ms;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -264,14 +271,23 @@
 
 .btn-press {
   transition:
-    transform 90ms ease-out,
-    background-color 140ms ease,
-    border-color 140ms ease,
-    box-shadow 140ms ease;
+    transform var(--dur-press) var(--spring-snappy),
+    opacity var(--dur-press) var(--spring-settle),
+    background-color 140ms var(--spring-settle),
+    border-color 140ms var(--spring-settle),
+    box-shadow 140ms var(--spring-settle);
 }
 
 .btn-press:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translate3d(0, 1.5px, 0) scale(0.985);
+}
+
+.kit-tappable {
+  transition: transform var(--dur-press) var(--spring-snappy);
+}
+
+.kit-tappable:active {
+  transform: translate3d(0, 1px, 0) scale(0.988);
 }
 
 /* Unified primary tactile "squash-edge" button across all screens */
@@ -284,18 +300,18 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.24),
     0 3px 8px -2px rgba(22, 19, 17, 0.22);
   transition:
-    transform 80ms ease-out,
-    background-color 140ms ease,
-    border-bottom-width 80ms ease-out,
-    box-shadow 120ms ease;
+    transform var(--dur-press) var(--spring-snappy),
+    background-color 140ms var(--spring-settle),
+    box-shadow 140ms var(--spring-settle);
 }
 
 .btn-primary-squash:hover:not(:disabled) {
   background-color: var(--proof-red-hover);
+  transform: translate3d(0, -1px, 0);
 }
 
 .btn-primary-squash:active:not(:disabled) {
-  transform: translateY(2px);
+  transform: translate3d(0, 2px, 0) scale(0.985);
   border-bottom-width: 1px;
   box-shadow: inset 0 1px 2px rgba(22, 19, 17, 0.2);
 }
@@ -306,17 +322,18 @@
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
   transition:
-    transform 80ms ease-out,
-    background-color 140ms ease,
-    border-color 140ms ease;
+    transform var(--dur-press) var(--spring-snappy),
+    background-color 140ms var(--spring-settle),
+    border-color 140ms var(--spring-settle);
 }
 
 .btn-secondary-quiet:hover:not(:disabled) {
   background-color: var(--bg-paper-sunk);
+  transform: translate3d(0, -0.5px, 0);
 }
 
 .btn-secondary-quiet:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translate3d(0, 1.5px, 0) scale(0.988);
 }
 
 .proof-blueprint {
@@ -372,11 +389,11 @@
 @keyframes sinspot-stamp-slam {
   0% {
     opacity: 0;
-    transform: scale(1.28) rotate(calc(var(--stamp-rot, -6deg) - 2deg));
+    transform: scale(1.34) rotate(calc(var(--stamp-rot, -6deg) - 3deg));
   }
   65% {
     opacity: 1;
-    transform: scale(0.97) rotate(var(--stamp-rot, -6deg));
+    transform: scale(0.95) rotate(var(--stamp-rot, -6deg));
   }
   100% {
     opacity: 1;
@@ -387,103 +404,382 @@
 @keyframes sinspot-miss-shake {
   0%,
   100% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   18% {
-    transform: translateX(-5px);
+    transform: translate3d(-5px, 0, 0);
   }
   42% {
-    transform: translateX(4.5px);
+    transform: translate3d(4.5px, 0, 0);
   }
   68% {
-    transform: translateX(-3px);
+    transform: translate3d(-2.5px, 0, 0);
   }
   86% {
-    transform: translateX(1.5px);
+    transform: translate3d(1.5px, 0, 0);
+  }
+}
+
+@keyframes sinspot-paper-tremble {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  28% {
+    transform: translate3d(-1px, 1.5px, 0) scale(0.996);
+  }
+  62% {
+    transform: translate3d(1px, -0.5px, 0) scale(1.002);
   }
 }
 
 @keyframes sinspot-forest-pulse {
   0% {
-    box-shadow: 0 0 0 0 var(--approval-forest-soft);
+    transform: scale(0.96);
   }
-  50% {
-    box-shadow: 0 0 0 6px var(--approval-forest-soft);
+  48% {
+    transform: scale(1.06);
   }
   100% {
-    box-shadow: 0 0 0 0 transparent;
+    transform: scale(1);
+  }
+}
+
+@keyframes sinspot-strike-pop {
+  0% {
+    transform: scale(0.8);
+  }
+  55% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Proofreader pen character & sheet transition keyframes (GPU transform/opacity only) */
+@keyframes sinspot-pen-idle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0) rotate(-1.6deg);
+  }
+}
+
+@keyframes sinspot-pen-strike {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  42% {
+    transform: translate3d(var(--pen-dx, -40px), var(--pen-dy, 48px), 0) rotate(-14deg) scale(0.92);
+  }
+  78% {
+    transform: translate3d(calc(var(--pen-dx, -40px) * 0.12), calc(var(--pen-dy, 48px) * 0.12), 0) rotate(2deg) scale(1.02);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes sinspot-pen-signoff {
+  0% {
+    opacity: 0;
+    transform: translate3d(12px, -10px, 0) rotate(6deg) scale(1.08);
+  }
+  45% {
+    opacity: 1;
+    transform: translate3d(-4px, 3px, 0) rotate(-10deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes sinspot-sheet-in {
+  0% {
+    opacity: 0.25;
+    transform: translate3d(16px, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sinspot-result-rise {
+  0% {
+    opacity: 0.2;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sinspot-card-settle {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sinspot-dialog-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sinspot-backdrop-fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Calm ambient app-life keyframes (transform/opacity only, 3s-5.5s) */
+@keyframes sinspot-alive-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes sinspot-alive-float {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translate3d(0, 2px, 0);
+  }
+  50% {
+    opacity: 0.78;
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes sinspot-alive-halo {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.14;
+    transform: scale(1.38);
+  }
+}
+
+@keyframes sinspot-alive-scan {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: translate3d(0, -14px, 0);
+  }
+  50% {
+    opacity: 0.72;
+    transform: translate3d(0, 16px, 0);
+  }
+}
+
+@keyframes sinspot-alive-bar {
+  0%,
+  100% {
+    transform: scaleY(0.42);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
   }
 }
 
 @keyframes sinspot-paper-shimmer {
   0% {
-    background-position: 100% 0;
+    opacity: 0.62;
+    transform: translate3d(-4%, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(4%, 0, 0);
   }
   100% {
-    background-position: -100% 0;
+    opacity: 0.62;
+    transform: translate3d(-4%, 0, 0);
   }
 }
 
 .animate-pen-draw {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: sinspot-pen-draw 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: sinspot-pen-draw 190ms var(--spring-settle) var(--anim-delay, 0ms) forwards;
 }
 
 .animate-pen-draw-echo {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: sinspot-pen-draw 180ms cubic-bezier(0.22, 1, 0.36, 1) 45ms forwards;
+  animation: sinspot-pen-draw 180ms var(--spring-settle) calc(var(--anim-delay, 0ms) + 45ms) forwards;
 }
 
 .animate-stamp-slam {
-  animation: sinspot-stamp-slam 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  opacity: 0;
+  animation: sinspot-stamp-slam 210ms var(--spring-snappy) var(--anim-delay, 0ms) forwards;
 }
 
 .animate-miss-shake {
-  animation: sinspot-miss-shake 140ms ease-in-out;
+  animation: sinspot-miss-shake 170ms var(--spring-snappy);
+}
+
+.animate-paper-tremble {
+  animation: sinspot-paper-tremble 130ms var(--spring-snappy);
 }
 
 .animate-forest-pulse {
-  animation: sinspot-forest-pulse 280ms ease-out;
+  animation: sinspot-forest-pulse 220ms var(--spring-bouncy) var(--anim-delay, 0ms) both;
+}
+
+.animate-strike-pop {
+  animation: sinspot-strike-pop 210ms var(--spring-bouncy);
+}
+
+.animate-pen-idle {
+  animation: sinspot-pen-idle 3.4s ease-in-out infinite;
+}
+
+.animate-pen-strike {
+  animation: sinspot-pen-strike 220ms var(--spring-snappy) forwards;
+}
+
+.animate-pen-signoff {
+  animation: sinspot-pen-signoff 230ms var(--spring-snappy) both;
+}
+
+.animate-sheet-in {
+  animation: sinspot-sheet-in 210ms var(--spring-settle) both;
+}
+
+.animate-result-rise {
+  animation: sinspot-result-rise 225ms var(--spring-settle) both;
+}
+
+.animate-card-settle {
+  animation: sinspot-card-settle 190ms var(--spring-settle) both;
+}
+
+.animate-dialog-rise {
+  animation: sinspot-dialog-rise 200ms var(--spring-snappy) both;
+}
+
+.animate-backdrop-fade {
+  animation: sinspot-backdrop-fade 150ms var(--spring-settle) both;
+}
+
+.animate-alive-pulse {
+  animation: sinspot-alive-pulse 3.6s ease-in-out infinite;
+}
+
+.animate-alive-float {
+  animation: sinspot-alive-float 4.4s ease-in-out infinite;
+}
+
+.animate-alive-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sinspot-alive-halo 3.8s ease-in-out infinite;
+}
+
+.animate-alive-scan {
+  animation: sinspot-alive-scan 4.2s ease-in-out infinite;
+}
+
+.animate-alive-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: sinspot-alive-bar 2.8s ease-in-out infinite;
 }
 
 .paper-shimmer {
   background: linear-gradient(
     90deg,
-    var(--shimmer-base) 25%,
+    var(--shimmer-base) 20%,
     var(--shimmer-peak) 50%,
-    var(--shimmer-base) 75%
+    var(--shimmer-base) 80%
   );
-  background-size: 200% 100%;
-  animation: sinspot-paper-shimmer 1.4s ease-in-out infinite;
+  animation: sinspot-paper-shimmer 1.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-pen-draw,
   .animate-pen-draw-echo {
-    animation: none;
-    stroke-dashoffset: 0;
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
   }
 
   .animate-stamp-slam {
-    animation: none;
-    opacity: 1;
-    transform: scale(1) rotate(var(--stamp-rot, -6deg));
+    animation: none !important;
+    opacity: 1 !important;
+    transform: scale(1) rotate(var(--stamp-rot, -6deg)) !important;
   }
 
   .animate-miss-shake,
+  .animate-paper-tremble,
   .animate-forest-pulse,
+  .animate-strike-pop,
+  .animate-pen-signoff,
+  .animate-sheet-in,
+  .animate-result-rise,
+  .animate-card-settle,
+  .animate-dialog-rise,
+  .animate-backdrop-fade {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .animate-pen-idle,
+  .animate-pen-strike,
+  .animate-alive-pulse,
+  .animate-alive-float,
+  .animate-alive-halo,
+  .animate-alive-scan,
+  .animate-alive-bar,
   .paper-shimmer {
-    animation: none;
+    animation: none !important;
   }
 
-  .btn-press {
-    transition: none;
+  .btn-press,
+  .btn-primary-squash,
+  .btn-secondary-quiet,
+  .kit-tappable {
+    transition-duration: 0.01ms !important;
   }
 
-  .btn-press:active:not(:disabled) {
-    transform: none;
+  .btn-press:hover:not(:disabled),
+  .btn-press:active:not(:disabled),
+  .btn-primary-squash:hover:not(:disabled),
+  .btn-primary-squash:active:not(:disabled),
+  .btn-secondary-quiet:hover:not(:disabled),
+  .btn-secondary-quiet:active:not(:disabled),
+  .kit-tappable:active {
+    transform: none !important;
   }
 }
 

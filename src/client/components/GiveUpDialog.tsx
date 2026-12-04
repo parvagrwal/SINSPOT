@@ -31,9 +31,9 @@ export function GiveUpDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="give-up-title"
-      className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/45 backdrop-blur-[1px]"
+      className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/45 backdrop-blur-[1px] animate-backdrop-fade"
     >
-      <div className="surface-paper rounded-xl p-5 max-w-sm w-full space-y-4 shadow-[var(--shadow-device)]">
+      <div className="surface-paper rounded-xl p-5 max-w-sm w-full space-y-4 shadow-[var(--shadow-device)] animate-dialog-rise">
         <div className="space-y-1.5">
           <div className="font-spec text-[10.5px] uppercase text-[var(--proof-red)] font-bold">
             Confirm Early End

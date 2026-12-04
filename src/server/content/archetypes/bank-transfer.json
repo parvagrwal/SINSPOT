@@ -1,0 +1,203 @@
+{
+  "archetypeId": "bank-transfer",
+  "productName": "Northstar Bank",
+  "category": "FINTECH",
+  "palettes": ["ledger-slate", "midnight-cobalt"],
+  "root": {
+    "id": "bt-screen",
+    "type": "screen",
+    "role": "header",
+    "location": "Account header, top bar",
+    "title": "Send Money",
+    "subtitle": "Checking ••4821 · Instant",
+    "leadingIcon": "arrow-left",
+    "trailingIcon": "shield",
+    "children": [
+      {
+        "id": "bt-recipient-card",
+        "type": "row",
+        "role": "card",
+        "location": "Recipient card, top summary",
+        "surface": "card",
+        "padding": "sm",
+        "justify": "between",
+        "children": [
+          {
+            "id": "bt-recipient-left",
+            "type": "row",
+            "gap": "sm",
+            "children": [
+              {
+                "id": "bt-recipient-avatar",
+                "type": "avatar",
+                "initials": "MP",
+                "name": "Maya Patel",
+                "status": "online"
+              },
+              {
+                "id": "bt-recipient-info",
+                "type": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "id": "bt-recipient-name",
+                    "type": "text",
+                    "role": "title",
+                    "location": "Recipient name, transfer card",
+                    "text": "Maya Patel",
+                    "variant": "heading",
+                    "truncate": true
+                  },
+                  {
+                    "id": "bt-recipient-handle",
+                    "type": "text",
+                    "role": "secondary-text",
+                    "location": "Recipient handle, transfer card",
+                    "text": "@mayapatel · Verified bank",
+                    "variant": "caption",
+                    "tone": "secondary",
+                    "truncate": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bt-edit-recipient",
+            "type": "icon",
+            "role": "icon-action",
+            "location": "Change recipient edit icon, card right",
+            "name": "edit",
+            "size": "md",
+            "interactive": true,
+            "containerSurface": "subtle",
+            "label": "Change recipient"
+          }
+        ]
+      },
+      {
+        "id": "bt-balance-chart",
+        "type": "image",
+        "role": "media",
+        "location": "Balance trend sparkline, middle card",
+        "art": "sparkline",
+        "aspect": "banner",
+        "caption": "Available balance: $4,280.40"
+      },
+      {
+        "id": "bt-amount-box",
+        "type": "stack",
+        "role": "card",
+        "location": "Transfer amount box",
+        "surface": "card",
+        "padding": "sm",
+        "gap": "sm",
+        "children": [
+          {
+            "id": "bt-amount-head",
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "id": "bt-amount-label",
+                "type": "text",
+                "role": "label",
+                "location": "Amount label, transfer card",
+                "text": "Amount to send",
+                "variant": "label",
+                "tone": "secondary"
+              },
+              {
+                "id": "bt-amount-val",
+                "type": "text",
+                "role": "price",
+                "location": "Transfer amount figure, amount card",
+                "text": "$450.00",
+                "variant": "title"
+              }
+            ]
+          },
+          {
+            "id": "bt-preset-chips",
+            "type": "row",
+            "gap": "xs",
+            "wrap": true,
+            "children": [
+              {
+                "id": "bt-chip-50",
+                "type": "chip",
+                "role": "chip",
+                "location": "$50 preset chip, amount card",
+                "label": "$50"
+              },
+              {
+                "id": "bt-chip-150",
+                "type": "chip",
+                "label": "$150"
+              },
+              {
+                "id": "bt-chip-450",
+                "type": "chip",
+                "role": "badge",
+                "location": "Selected $450 preset chip",
+                "label": "$450",
+                "tone": "accent",
+                "active": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bt-memo-input",
+        "type": "input",
+        "role": "input",
+        "location": "Transfer note input field",
+        "label": "Reference memo",
+        "value": "March studio utilities",
+        "placeholder": "Add a note",
+        "leadingIcon": "message"
+      },
+      {
+        "id": "bt-fee-row",
+        "type": "row",
+        "role": "row-item",
+        "location": "Transfer fee line, summary strip",
+        "surface": "subtle",
+        "padding": "sm",
+        "justify": "between",
+        "children": [
+          {
+            "id": "bt-fee-label",
+            "type": "text",
+            "role": "label",
+            "location": "Fee label, summary strip",
+            "text": "Instant wire fee",
+            "variant": "caption",
+            "tone": "secondary"
+          },
+          {
+            "id": "bt-fee-val",
+            "type": "text",
+            "role": "price",
+            "location": "Fee amount, summary strip",
+            "text": "$0.00",
+            "variant": "price",
+            "tone": "success"
+          }
+        ]
+      },
+      {
+        "id": "bt-send-cta",
+        "type": "button",
+        "role": "cta",
+        "location": "Primary Send button, bottom bar",
+        "label": "Send $450.00 Now",
+        "variant": "primary",
+        "size": "lg",
+        "fullWidth": true,
+        "icon": "send"
+      }
+    ]
+  }
+}

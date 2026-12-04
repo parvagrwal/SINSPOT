@@ -1,0 +1,214 @@
+{
+  "archetypeId": "transit-departures",
+  "productName": "MetroBoard",
+  "category": "TRANSIT",
+  "palettes": ["transit-board", "sky-daylight"],
+  "root": {
+    "id": "td-screen",
+    "type": "screen",
+    "role": "header",
+    "location": "Station concourse header, top bar",
+    "title": "Central Station",
+    "subtitle": "Live Departures · Concourse B",
+    "leadingIcon": "train",
+    "trailingIcon": "bell",
+    "children": [
+      {
+        "id": "td-filter-tabs",
+        "type": "tabs",
+        "role": "nav-tab",
+        "location": "Train filter tabs, top strip",
+        "activeId": "all",
+        "items": [
+          { "id": "all", "label": "All Lines", "icon": "train" },
+          { "id": "express", "label": "Express", "icon": "zap" },
+          { "id": "airport", "label": "Airport", "icon": "arrow-right" }
+        ]
+      },
+      {
+        "id": "td-corridor-bar",
+        "type": "row",
+        "surface": "subtle",
+        "padding": "sm",
+        "justify": "between",
+        "children": [
+          {
+            "id": "td-corridor-chips",
+            "type": "row",
+            "gap": "xs",
+            "children": [
+              {
+                "id": "td-live-chip",
+                "type": "chip",
+                "role": "badge",
+                "location": "Live feed indicator chip, route strip",
+                "label": "LIVE",
+                "tone": "success"
+              },
+              {
+                "id": "td-route-text",
+                "type": "text",
+                "role": "secondary-text",
+                "location": "Corridor route summary, top strip",
+                "text": "Zone 1 → North Terminal",
+                "variant": "caption",
+                "tone": "secondary",
+                "truncate": true
+              }
+            ]
+          },
+          {
+            "id": "td-search-btn",
+            "type": "icon",
+            "role": "icon-action",
+            "location": "Search station icon, route strip",
+            "name": "search",
+            "size": "sm",
+            "interactive": true,
+            "containerSurface": "subtle",
+            "label": "Search stations"
+          }
+        ]
+      },
+      {
+        "id": "td-board-list",
+        "type": "list",
+        "role": "card",
+        "location": "Live departures board card",
+        "divided": true,
+        "surface": "card",
+        "padding": "sm",
+        "children": [
+          {
+            "id": "td-dep-1",
+            "type": "row",
+            "role": "row-item",
+            "location": "First train row, departure board",
+            "justify": "between",
+            "children": [
+              {
+                "id": "td-dep-1-left",
+                "type": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "id": "td-dep-1-title",
+                    "type": "text",
+                    "role": "title",
+                    "location": "Airport Express title, first row",
+                    "text": "EXP 402 · Airport",
+                    "variant": "heading",
+                    "truncate": true
+                  },
+                  {
+                    "id": "td-dep-1-plat",
+                    "type": "text",
+                    "text": "Platform 4 · Departs in 3 min",
+                    "variant": "caption",
+                    "tone": "success"
+                  }
+                ]
+              },
+              {
+                "id": "td-dep-1-fare",
+                "type": "text",
+                "role": "price",
+                "location": "Express single fare, first row",
+                "text": "$14.50",
+                "variant": "price"
+              }
+            ]
+          },
+          {
+            "id": "td-dep-2",
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "id": "td-dep-2-left",
+                "type": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "id": "td-dep-2-title",
+                    "type": "text",
+                    "role": "label",
+                    "location": "Harbor Loop train title, second row",
+                    "text": "REG 118 · Harbor Loop",
+                    "variant": "heading",
+                    "truncate": true
+                  },
+                  {
+                    "id": "td-dep-2-plat",
+                    "type": "text",
+                    "text": "Platform 7 · Departs in 8 min",
+                    "variant": "caption",
+                    "tone": "secondary"
+                  }
+                ]
+              },
+              {
+                "id": "td-dep-2-fare",
+                "type": "text",
+                "text": "$4.20",
+                "variant": "price"
+              }
+            ]
+          },
+          {
+            "id": "td-dep-3",
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "id": "td-dep-3-left",
+                "type": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "id": "td-dep-3-title",
+                    "type": "text",
+                    "text": "LOC 205 · University",
+                    "variant": "heading",
+                    "truncate": true
+                  },
+                  {
+                    "id": "td-dep-3-plat",
+                    "type": "text",
+                    "text": "Platform 2 · Departs in 15 min",
+                    "variant": "caption",
+                    "tone": "secondary"
+                  }
+                ]
+              },
+              {
+                "id": "td-dep-3-fare",
+                "type": "text",
+                "text": "$3.00",
+                "variant": "price"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "td-service-note",
+        "type": "text",
+        "text": "Escalators at West Exit running normally.",
+        "variant": "caption",
+        "tone": "secondary"
+      },
+      {
+        "id": "td-ticket-cta",
+        "type": "button",
+        "role": "cta",
+        "location": "Primary Buy Ticket CTA, bottom bar",
+        "label": "Buy Single Ticket · $14.50",
+        "variant": "primary",
+        "size": "lg",
+        "fullWidth": true,
+        "icon": "credit-card"
+      }
+    ]
+  }
+}

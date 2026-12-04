@@ -6,6 +6,7 @@ export interface IllustrationProps {
   palette: ProductPalette;
   broken?: boolean;
   stretched?: boolean;
+  alive?: boolean;
   className?: string;
 }
 
@@ -72,6 +73,7 @@ export function ProductIllustration({
   palette,
   broken = false,
   stretched = false,
+  alive = true,
   className = '',
 }: IllustrationProps) {
   const uid = useId().replace(/:/g, '');
@@ -102,6 +104,11 @@ export function ProductIllustration({
           <circle cx="108" cy="54" r="1.4" fill="#292524" />
           <circle cx="126" cy="58" r="1.4" fill="#292524" />
           <circle cx="120" cy="49" r="1.4" fill="#292524" />
+          {/* Calm ambient steam wisps */}
+          <g className={alive ? 'animate-alive-float' : undefined}>
+            <path d="M 102 36 C 98 28, 105 22, 101 15" stroke={palette.surface} strokeWidth="2.2" strokeLinecap="round" opacity="0.72" />
+            <path d="M 122 33 C 118 25, 125 19, 121 12" stroke={palette.surface} strokeWidth="2" strokeLinecap="round" opacity="0.62" />
+          </g>
           {/* Chopsticks accent */}
           <line x1="158" y1="20" x2="210" y2="34" stroke={palette.accent} strokeWidth="3" strokeLinecap="round" opacity="0.7" />
           <line x1="162" y1="28" x2="212" y2="44" stroke={palette.accent} strokeWidth="2.5" strokeLinecap="round" opacity="0.5" />
@@ -131,6 +138,10 @@ export function ProductIllustration({
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+          {/* Destination beacon ring */}
+          {alive ? (
+            <circle cx="194" cy="28" r="12" stroke={palette.accent} strokeWidth="2" className="animate-alive-halo" />
+          ) : null}
           {/* Origin & Destination pins */}
           <circle cx="46" cy="94" r="7" fill={palette.surface} stroke={palette.accent} strokeWidth="3" />
           <circle cx="194" cy="28" r="8" fill={palette.accent} />
@@ -149,7 +160,7 @@ export function ProductIllustration({
           </defs>
           <rect width="240" height="120" fill={`url(#album-${uid})`} />
           <circle cx="120" cy="60" r="46" fill="#0F172A" opacity="0.28" />
-          <circle cx="120" cy="60" r="34" stroke="#FFFFFF" strokeWidth="1.5" strokeOpacity="0.45" />
+          <circle cx="120" cy="60" r="34" stroke="#FFFFFF" strokeWidth="1.5" strokeOpacity="0.45" className={alive ? 'animate-alive-pulse' : undefined} />
           <circle cx="120" cy="60" r="22" stroke="#FFFFFF" strokeWidth="1.2" strokeOpacity="0.3" />
           <circle cx="120" cy="60" r="10" fill={palette.surface} />
           <rect x="20" y="20" width="32" height="4" rx="2" fill="#FFFFFF" opacity="0.55" />
@@ -171,6 +182,17 @@ export function ProductIllustration({
               <rect key={idx} x={x} y={10} width={w} height={46} rx="0.5" />
             ))}
           </g>
+          {alive ? (
+            <rect
+              x="16"
+              y="32"
+              width="208"
+              height="2"
+              rx="1"
+              fill={palette.accent}
+              className="animate-alive-scan"
+            />
+          ) : null}
           <text
             x="120"
             y="70"
@@ -202,6 +224,9 @@ export function ProductIllustration({
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+          {alive ? (
+            <circle cx="202" cy="20" r="8" stroke={palette.accent} strokeWidth="2" className="animate-alive-halo" />
+          ) : null}
           <circle cx="202" cy="20" r="4.5" fill={palette.surface} stroke={palette.accent} strokeWidth="2.5" />
         </svg>
       );
@@ -217,8 +242,8 @@ export function ProductIllustration({
           </defs>
           <rect width="240" height="110" fill={`url(#sky-${uid})`} />
           {/* Sun */}
+          <circle cx="158" cy="40" r="28" fill="#F59E0B" opacity="0.18" className={alive ? 'animate-alive-halo' : undefined} />
           <circle cx="158" cy="40" r="20" fill="#F59E0B" />
-          <circle cx="158" cy="40" r="28" fill="#F59E0B" opacity="0.18" />
           {/* Crisp layered cloud */}
           <path
             d="M 74 78 H 152 C 162 78, 168 71, 168 62 C 168 53, 160 47, 151 48 C 147 36, 136 30, 124 32 C 113 33, 105 41, 103 51 C 94 49, 84 54, 80 62 C 72 62, 66 68, 66 74 C 66 76.5, 69.5 78, 74 78 Z"
@@ -243,6 +268,10 @@ export function ProductIllustration({
           <rect width="240" height="120" fill={`url(#video-${uid})`} />
           {/* Scenic mountain silhouette */}
           <path d="M 0 120 L 65 58 L 116 96 L 166 48 L 240 110 L 240 120 Z" fill="#09090B" opacity="0.45" />
+          {/* Play emblem halo */}
+          {alive ? (
+            <circle cx="120" cy="56" r="24" stroke="#FFFFFF" strokeWidth="2" className="animate-alive-halo" />
+          ) : null}
           {/* Play emblem */}
           <circle cx="120" cy="56" r="19" fill="#FFFFFF" fillOpacity="0.92" />
           <path d="M 115 47 L 130 56 L 115 65 Z" fill="#18181B" />

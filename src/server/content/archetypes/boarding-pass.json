@@ -1,0 +1,199 @@
+{
+  "archetypeId": "boarding-pass",
+  "productName": "Skyline Air",
+  "category": "TRAVEL",
+  "palettes": ["sky-daylight", "midnight-cobalt"],
+  "root": {
+    "id": "bp-screen",
+    "type": "screen",
+    "role": "header",
+    "location": "Flight header, top bar",
+    "title": "Boarding Pass",
+    "subtitle": "Flight UA 418 · Terminal 2",
+    "leadingIcon": "arrow-left",
+    "trailingIcon": "bell",
+    "children": [
+      {
+        "id": "bp-flight-card",
+        "type": "stack",
+        "role": "card",
+        "location": "Flight itinerary card, top section",
+        "surface": "card",
+        "padding": "sm",
+        "gap": "sm",
+        "children": [
+          {
+            "id": "bp-route-row",
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "id": "bp-route-title",
+                "type": "text",
+                "role": "title",
+                "location": "Airport route code, itinerary card",
+                "text": "SFO → SEA",
+                "variant": "title"
+              },
+              {
+                "id": "bp-status-chip",
+                "type": "chip",
+                "role": "badge",
+                "location": "Flight status pill, itinerary card",
+                "label": "ON TIME",
+                "tone": "success"
+              }
+            ]
+          },
+          {
+            "id": "bp-aircraft-sub",
+            "type": "text",
+            "role": "secondary-text",
+            "location": "City pair & aircraft caption",
+            "text": "San Francisco to Seattle · Boeing 737 MAX",
+            "variant": "caption",
+            "tone": "secondary"
+          },
+          {
+            "id": "bp-details-grid",
+            "type": "grid",
+            "columns": 3,
+            "gap": "xs",
+            "surface": "subtle",
+            "padding": "sm",
+            "children": [
+              {
+                "id": "bp-gate-col",
+                "type": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "id": "bp-gate-label",
+                    "type": "text",
+                    "role": "label",
+                    "location": "Gate label, flight grid",
+                    "text": "GATE",
+                    "variant": "label",
+                    "tone": "muted"
+                  },
+                  {
+                    "id": "bp-gate-val",
+                    "type": "text",
+                    "text": "B14",
+                    "variant": "heading"
+                  }
+                ]
+              },
+              {
+                "id": "bp-board-col",
+                "type": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "id": "bp-board-label",
+                    "type": "text",
+                    "text": "BOARD",
+                    "variant": "label",
+                    "tone": "muted"
+                  },
+                  {
+                    "id": "bp-board-val",
+                    "type": "text",
+                    "text": "09:20",
+                    "variant": "mono",
+                    "weight": "bold"
+                  }
+                ]
+              },
+              {
+                "id": "bp-seat-col",
+                "type": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "id": "bp-seat-label",
+                    "type": "text",
+                    "text": "SEAT",
+                    "variant": "label",
+                    "tone": "muted"
+                  },
+                  {
+                    "id": "bp-seat-val",
+                    "type": "text",
+                    "text": "14A",
+                    "variant": "heading"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bp-passenger-row",
+        "type": "row",
+        "role": "row-item",
+        "location": "Passenger details row, middle section",
+        "surface": "subtle",
+        "padding": "sm",
+        "justify": "between",
+        "children": [
+          {
+            "id": "bp-passenger-meta",
+            "type": "stack",
+            "gap": "none",
+            "children": [
+              {
+                "id": "bp-passenger-name",
+                "type": "text",
+                "text": "Elena Vance · Zone 2",
+                "variant": "heading",
+                "truncate": true
+              },
+              {
+                "id": "bp-baggage-fee",
+                "type": "text",
+                "role": "price",
+                "location": "Priority upgrade fee caption",
+                "text": "Carry-on included · Upgrade $29.00",
+                "variant": "caption",
+                "tone": "secondary"
+              }
+            ]
+          },
+          {
+            "id": "bp-seat-edit",
+            "type": "icon",
+            "role": "icon-action",
+            "location": "Change seat edit icon, passenger row",
+            "name": "edit",
+            "size": "md",
+            "interactive": true,
+            "containerSurface": "subtle",
+            "label": "Change seat"
+          }
+        ]
+      },
+      {
+        "id": "bp-barcode-art",
+        "type": "image",
+        "role": "media",
+        "location": "Gate scanner barcode, bottom card",
+        "art": "barcode",
+        "aspect": "banner",
+        "caption": "Hold pass steady under Terminal 2 scanner"
+      },
+      {
+        "id": "bp-wallet-cta",
+        "type": "button",
+        "role": "cta",
+        "location": "Primary Add to Wallet CTA, bottom bar",
+        "label": "Add to Mobile Wallet",
+        "variant": "primary",
+        "size": "lg",
+        "fullWidth": true,
+        "icon": "credit-card"
+      }
+    ]
+  }
+}

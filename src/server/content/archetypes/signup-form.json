@@ -1,0 +1,122 @@
+{
+  "archetypeId": "signup-form",
+  "productName": "Foundry Cloud",
+  "category": "ONBOARDING",
+  "palettes": ["botanical-mint", "ledger-slate"],
+  "root": {
+    "id": "sf-screen",
+    "type": "screen",
+    "role": "header",
+    "location": "Onboarding header, top bar",
+    "title": "Create Account",
+    "subtitle": "Step 2 of 2 · Team workspace",
+    "leadingIcon": "arrow-left",
+    "trailingIcon": "sparkles",
+    "children": [
+      {
+        "id": "sf-progress",
+        "type": "progress",
+        "role": "badge",
+        "location": "Setup completion meter, top",
+        "label": "Profile setup",
+        "valueLabel": "80%",
+        "value": 80,
+        "tone": "success"
+      },
+      {
+        "id": "sf-form-card",
+        "type": "stack",
+        "role": "card",
+        "location": "Account form card, middle section",
+        "surface": "card",
+        "padding": "sm",
+        "gap": "sm",
+        "children": [
+          {
+            "id": "sf-name-input",
+            "type": "input",
+            "role": "input",
+            "location": "Full name field, signup form",
+            "label": "Full name",
+            "value": "Rohan Verma",
+            "placeholder": "Enter your name",
+            "leadingIcon": "user"
+          },
+          {
+            "id": "sf-email-input",
+            "type": "input",
+            "role": "title",
+            "location": "Work email field, signup form",
+            "label": "Work email",
+            "value": "rohan@foundry.co",
+            "placeholder": "you@company.com",
+            "leadingIcon": "send",
+            "trailingIcon": "check"
+          },
+          {
+            "id": "sf-url-input",
+            "type": "input",
+            "role": "label",
+            "location": "Workspace URL field, signup form",
+            "label": "Workspace handle",
+            "value": "foundry.co/north-studio",
+            "leadingIcon": "home"
+          }
+        ]
+      },
+      {
+        "id": "sf-consent-box",
+        "type": "stack",
+        "role": "row-item",
+        "location": "Release notes consent row, below form",
+        "surface": "subtle",
+        "padding": "sm",
+        "children": [
+          {
+            "id": "sf-consent-toggle",
+            "type": "toggle",
+            "label": "Send release notes",
+            "description": "Quarterly changelogs only · Unsubscribe anytime",
+            "checked": true
+          }
+        ]
+      },
+      {
+        "id": "sf-trial-row",
+        "type": "row",
+        "justify": "between",
+        "children": [
+          {
+            "id": "sf-trial-label",
+            "type": "text",
+            "role": "secondary-text",
+            "location": "Trial summary label, above CTA",
+            "text": "Starter plan · 14-day free trial",
+            "variant": "caption",
+            "tone": "secondary"
+          },
+          {
+            "id": "sf-trial-price",
+            "type": "text",
+            "role": "price",
+            "location": "Due today price figure, above CTA",
+            "text": "$0.00 today",
+            "variant": "price",
+            "tone": "success"
+          }
+        ]
+      },
+      {
+        "id": "sf-create-cta",
+        "type": "button",
+        "role": "cta",
+        "location": "Primary Create Workspace CTA, bottom bar",
+        "label": "Create Workspace",
+        "variant": "primary",
+        "size": "lg",
+        "fullWidth": true,
+        "icon": "arrow-right"
+      }
+    ]
+  }
+}

@@ -19,15 +19,15 @@ export function CoachMark({
   return (
     <div
       role="note"
-      className={`pointer-events-auto surface-tag rounded-xl pl-3 pr-2 py-2.5 flex items-center gap-2.5 border border-[var(--proof-red)] ${className}`}
+      className={`pointer-events-auto surface-tag rounded-xl pl-2.5 pr-2 py-2 flex items-center gap-2 border border-[var(--proof-red)] animate-dialog-rise ${className}`}
     >
-      <ProofArrow direction="up" className="w-6 h-7 shrink-0" />
+      <ProofArrow direction="up" className="w-5 h-6 shrink-0" />
 
       <div className="min-w-0 flex-1 space-y-0.5">
-        <p className="font-margin text-[15px] leading-snug text-[var(--proof-red)] m-0">
+        <p className="font-margin text-[13.5px] leading-tight text-[var(--proof-red)] m-0">
           {message}
         </p>
-        <div className="font-spec text-[10px] font-bold tracking-wide text-[var(--ink-secondary)]">
+        <div className="font-spec text-[9.5px] font-bold tracking-wide text-[var(--ink-secondary)]">
           {ruleText}
         </div>
       </div>

@@ -92,11 +92,14 @@ const ICON_MAP: Record<IconName, LucideIcon> = {
 
 export interface RenderContext {
   palette: ProductPalette;
+  archetypeId?: string | undefined;
   foundSinIds?: ReadonlySet<string> | undefined;
   foundSinOrder?: ReadonlyMap<string, number> | undefined;
   coachSinId?: string | undefined;
+  missedNid?: string | undefined;
   symbolsMode?: boolean | undefined;
   compact?: boolean | undefined;
+  interactive?: boolean | undefined;
 }
 
 const GAP_CLASSES: Record<SpacingToken, string> = {
@@ -227,6 +230,7 @@ function SinOvalMark({ node, ctx }: { node: SceneNode; ctx: RenderContext }) {
       variant={ovalVariantForId(node.id)}
       animated={!ctx.compact}
       tag={tag}
+      tagPosition={node.type === 'icon' ? 'bottom-left' : 'top-left'}
       className="absolute -inset-1.5 w-[calc(100%+12px)] h-[calc(100%+12px)] z-20"
     />
   );
@@ -270,9 +274,13 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
   const sClass = sinClasses(flags);
   const marked = Boolean(ctx.foundSinIds?.has(node.id) || ctx.coachSinId === node.id);
   const relClass = marked ? 'relative' : '';
+  const missClass = ctx.missedNid === node.id ? 'animate-miss-shake' : '';
+  const tapClass = ctx.interactive ? 'kit-tappable' : '';
+  const alive = !ctx.compact;
 
   switch (node.type) {
     case 'screen': {
+      const pulseTrailing = alive && node.id === 'ps-screen';
       return (
         <div
           data-nid={node.id}
@@ -281,7 +289,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
             color: palette.textPrimary,
             fontFamily: 'var(--font-sans)',
           }}
-          className={`px-3.5 pb-3.5 pt-1 space-y-2.5 ${relClass}`}
+          className={`px-3.5 pb-3.5 pt-1 space-y-2.5 ${relClass} ${missClass}`}
         >
           {(node.title || node.leadingIcon || node.trailingIcon) ? (
             <div
@@ -324,7 +332,11 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
                   }}
                   className="inline-flex items-center justify-center w-7 h-7 rounded-lg shrink-0"
                 >
-                  <MockIcon name={node.trailingIcon} size={14} />
+                  <MockIcon
+                    name={node.trailingIcon}
+                    size={14}
+                    className={pulseTrailing ? 'animate-alive-pulse' : ''}
+                  />
                 </span>
               ) : null}
             </div>
@@ -353,7 +365,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
         <div
           data-nid={node.id}
           style={resolveSurfaceStyle(palette, node.surface)}
-          className={`flex flex-col ${align} ${GAP_CLASSES[node.gap ?? 'sm']} ${PAD_CLASSES[node.padding ?? 'none']} ${RADIUS_CLASSES[node.radius ?? 'md']} ${relClass} ${sClass}`}
+          className={`min-w-0 flex flex-col ${align} ${GAP_CLASSES[node.gap ?? 'sm']} ${PAD_CLASSES[node.padding ?? 'none']} ${RADIUS_CLASSES[node.radius ?? 'md']} ${relClass} ${sClass}`}
         >
           {node.children.map((child) => (
             <SceneNodeView key={child.id} node={child} ctx={ctx} />
@@ -380,11 +392,12 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
             : node.justify === 'center'
               ? 'justify-center'
               : 'justify-start';
+      const rowInteractive = node.role === 'row-item' || node.role === 'card' ? tapClass : '';
       return (
         <div
           data-nid={node.id}
           style={resolveSurfaceStyle(palette, node.surface)}
-          className={`flex ${node.wrap ? 'flex-wrap' : 'flex-nowrap'} ${align} ${justify} ${GAP_CLASSES[node.gap ?? 'sm']} ${PAD_CLASSES[node.padding ?? 'none']} ${RADIUS_CLASSES[node.radius ?? 'md']} ${relClass} ${sClass}`}
+          className={`min-w-0 flex ${node.wrap ? 'flex-wrap' : 'flex-nowrap'} ${align} ${justify} ${GAP_CLASSES[node.gap ?? 'sm']} ${PAD_CLASSES[node.padding ?? 'none']} ${RADIUS_CLASSES[node.radius ?? 'md']} ${relClass} ${rowInteractive} ${missClass} ${sClass}`}
         >
           {node.children.map((child) => (
             <SceneNodeView key={child.id} node={child} ctx={ctx} />
@@ -411,11 +424,12 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
     }
 
     case 'list': {
+      const showTypingRow = alive && node.id === 'ct-messages-list';
       return (
         <div
           data-nid={node.id}
           style={resolveSurfaceStyle(palette, node.surface ?? 'card')}
-          className={`flex flex-col ${PAD_CLASSES[node.padding ?? 'xs']} ${RADIUS_CLASSES[node.radius ?? 'md']} ${relClass} ${sClass}`}
+          className={`flex flex-col ${PAD_CLASSES[node.padding ?? 'xs']} ${RADIUS_CLASSES[node.radius ?? 'md']} ${relClass} ${missClass} ${sClass}`}
         >
           {node.children.map((child, idx) => (
             <div
@@ -430,6 +444,28 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
               <SceneNodeView node={child} ctx={ctx} />
             </div>
           ))}
+          {showTypingRow ? (
+            <div
+              style={{ borderTop: `1px solid ${palette.border}`, color: palette.textSecondary }}
+              className="pt-2 mt-2 flex items-center gap-2 text-[10.5px]"
+            >
+              <span className="inline-flex items-center gap-1" aria-hidden="true">
+                <span
+                  style={{ backgroundColor: palette.accent }}
+                  className="w-1.5 h-1.5 rounded-full animate-alive-pulse"
+                />
+                <span
+                  style={{ backgroundColor: palette.accent, animationDelay: '350ms' }}
+                  className="w-1.5 h-1.5 rounded-full animate-alive-pulse"
+                />
+                <span
+                  style={{ backgroundColor: palette.accent, animationDelay: '700ms' }}
+                  className="w-1.5 h-1.5 rounded-full animate-alive-pulse"
+                />
+              </span>
+              <span>Mina is typing…</span>
+            </div>
+          ) : null}
           <SinOvalMark node={node} ctx={ctx} />
         </div>
       );
@@ -467,13 +503,42 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
             ? 'text-right'
             : 'text-left';
 
+      const showEqualizer = alive && node.id === 'mp-track-title';
+      const showTransitDot = alive && node.id === 'td-dep-1-plat';
       return (
         <span
           data-nid={node.id}
           style={{ color: resolveToneColor(palette, node.tone, lowContrast) }}
-          className={`block min-w-0 ${variantClass} ${weightClass} ${alignClass} ${node.truncate ? 'truncate' : ''} ${relClass} ${sClass}`}
+          className={`block min-w-0 ${variantClass} ${weightClass} ${alignClass} ${node.truncate ? 'truncate' : ''} ${relClass} ${missClass} ${sClass}`}
         >
-          {node.text}
+          {showEqualizer || showTransitDot ? (
+            <span className="inline-flex items-center gap-1.5 max-w-full">
+              {showTransitDot ? (
+                <span
+                  aria-hidden="true"
+                  style={{ backgroundColor: palette.success }}
+                  className="w-1.5 h-1.5 rounded-full animate-alive-pulse shrink-0"
+                />
+              ) : null}
+              <span className={node.truncate ? 'truncate' : undefined}>{node.text}</span>
+              {showEqualizer ? (
+                <svg
+                  aria-hidden="true"
+                  width="14"
+                  height="12"
+                  viewBox="0 0 14 12"
+                  className="shrink-0"
+                  fill="none"
+                >
+                  <rect x="1" y="4" width="2.5" height="8" rx="1" fill={palette.success} className="animate-alive-bar" />
+                  <rect x="5.5" y="1" width="2.5" height="11" rx="1" fill={palette.success} className="animate-alive-bar" style={{ animationDelay: '450ms' }} />
+                  <rect x="10" y="3" width="2.5" height="9" rx="1" fill={palette.success} className="animate-alive-bar" style={{ animationDelay: '900ms' }} />
+                </svg>
+              ) : null}
+            </span>
+          ) : (
+            node.text
+          )}
           <SinOvalMark node={node} ctx={ctx} />
         </span>
       );
@@ -523,8 +588,8 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
             border,
           }}
           className={`relative inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold select-none cursor-pointer ${
-            node.fullWidth && !tiny ? 'w-full' : ''
-          } ${sizeClass} ${node.disabled ? 'opacity-50' : ''} ${sClass}`}
+            node.fullWidth && !tiny ? 'w-full' : 'shrink-0 whitespace-nowrap'
+          } ${sizeClass} ${node.disabled ? 'opacity-50' : ''} ${tapClass || 'kit-tappable'} ${missClass} ${sClass}`}
         >
           {node.icon ? <MockIcon name={node.icon} size={tiny ? 11 : 14} /> : null}
           {!tiny ? <span>{node.label}</span> : null}
@@ -552,6 +617,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
             : 'transparent';
       const fg = resolveToneColor(palette, node.tone ?? 'primary', lowContrast);
 
+      const iconAlive = alive && node.id === 'rs-msg-driver';
       return (
         <span
           data-nid={node.id}
@@ -559,8 +625,8 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
           aria-label={node.label}
           style={{ backgroundColor: bg, color: fg }}
           className={`relative inline-flex items-center justify-center rounded-lg shrink-0 ${boxClass} ${
-            node.interactive ? 'cursor-pointer' : ''
-          } ${sClass}`}
+            node.interactive ? `cursor-pointer ${tapClass || 'kit-tappable'}` : ''
+          } ${missClass} ${sClass}`}
         >
           <MockIcon
             name={node.name}
@@ -568,6 +634,13 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
             strokeWidth={inconsistent ? 3 : 1.9}
             fill={inconsistent ? fg : 'none'}
           />
+          {iconAlive ? (
+            <span
+              aria-hidden="true"
+              style={{ backgroundColor: palette.success }}
+              className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full animate-alive-pulse"
+            />
+          ) : null}
           <SinOvalMark node={node} ctx={ctx} />
         </span>
       );
@@ -588,11 +661,20 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
       return (
         <div
           data-nid={node.id}
-          style={{ border: `1px solid ${palette.border}`, backgroundColor: palette.surfaceSubtle }}
-          className={`relative w-full flex flex-col overflow-hidden ${RADIUS_CLASSES[node.radius ?? 'md']} ${sClass}`}
+          style={{
+            border: `1px solid ${palette.border}`,
+            backgroundColor: node.art === 'barcode' ? palette.surface : palette.surfaceSubtle,
+          }}
+          className={`relative w-full flex flex-col overflow-hidden ${RADIUS_CLASSES[node.radius ?? 'md']} ${missClass} ${sClass}`}
         >
           <div className={`w-full overflow-hidden ${aspectClass}`}>
-            <ProductIllustration art={node.art} palette={palette} broken={broken} stretched={stretched} />
+            <ProductIllustration
+              art={node.art}
+              palette={palette}
+              broken={broken}
+              stretched={stretched}
+              alive={alive}
+            />
           </div>
           {node.caption ? (
             <div
@@ -608,8 +690,9 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
     }
 
     case 'input': {
+      const pulseCheck = alive && (node.id === 'sc-promo-input' || node.id === 'sf-email-input');
       return (
-        <div data-nid={node.id} className={`relative space-y-1 ${sClass}`}>
+        <div data-nid={node.id} className={`relative space-y-1 ${tapClass} ${missClass} ${sClass}`}>
           {node.label ? (
             <div
               style={{ color: resolveToneColor(palette, 'secondary', lowContrast) }}
@@ -631,7 +714,12 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
             ) : null}
             <span className="flex-1 truncate">{node.value || node.placeholder || ''}</span>
             {node.trailingIcon ? (
-              <MockIcon name={node.trailingIcon} size={13} color={palette.textMuted} />
+              <MockIcon
+                name={node.trailingIcon}
+                size={13}
+                color={pulseCheck ? palette.success : palette.textMuted}
+                className={pulseCheck ? 'animate-alive-pulse' : ''}
+              />
             ) : null}
           </div>
           {node.error ? (
@@ -662,6 +750,16 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
                 ? palette.accent
                 : palette.textSecondary;
 
+      const liveDotChip =
+        alive &&
+        (node.id === 'fc-chip-eta' ||
+          node.id === 'bp-status-chip' ||
+          node.id === 'wd-aqi-chip' ||
+          node.id === 'td-live-chip' ||
+          node.id === 'ce-confirmed-chip' ||
+          node.id === 'se-chip-match');
+      const heartPulse = alive && node.id === 'fs-hr-chip';
+
       return (
         <span
           data-nid={node.id}
@@ -670,9 +768,22 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
             color: fg,
             border: `1px solid ${node.active ? palette.accent : palette.border}`,
           }}
-          className={`relative inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold whitespace-nowrap ${sClass}`}
+          className={`relative inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold whitespace-nowrap ${tapClass} ${missClass} ${sClass}`}
         >
-          {node.icon ? <MockIcon name={node.icon} size={11} /> : null}
+          {liveDotChip ? (
+            <span
+              aria-hidden="true"
+              style={{ backgroundColor: fg }}
+              className="w-1.5 h-1.5 rounded-full animate-alive-pulse shrink-0"
+            />
+          ) : null}
+          {node.icon ? (
+            <MockIcon
+              name={node.icon}
+              size={11}
+              className={heartPulse ? 'animate-alive-pulse' : ''}
+            />
+          ) : null}
           <span>{node.label}</span>
           <SinOvalMark node={node} ctx={ctx} />
         </span>
@@ -682,6 +793,13 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
     case 'avatar': {
       const box =
         node.size === 'lg' ? 'w-10 h-10 text-xs' : node.size === 'sm' ? 'w-6 h-6 text-[9.5px]' : 'w-8 h-8 text-[11px]';
+      const pulseOnline =
+        alive &&
+        node.status === 'online' &&
+        (node.id === 'bt-recipient-avatar' ||
+          node.id === 'ce-guest-1-av' ||
+          node.id === 'ct-msg-1-av' ||
+          node.id === 'ps-avatar');
       return (
         <div
           data-nid={node.id}
@@ -690,7 +808,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
             color: palette.accent,
             border: `1px solid ${palette.border}`,
           }}
-          className={`relative inline-flex items-center justify-center rounded-full font-bold shrink-0 ${box} ${sClass}`}
+          className={`relative inline-flex items-center justify-center rounded-full font-bold shrink-0 ${box} ${missClass} ${sClass}`}
         >
           <span>{node.initials}</span>
           {node.status && node.status !== 'none' ? (
@@ -699,7 +817,9 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
                 backgroundColor: node.status === 'online' ? palette.success : palette.textMuted,
                 border: `1.5px solid ${palette.surface}`,
               }}
-              className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full"
+              className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${
+                pulseOnline ? 'animate-alive-pulse' : ''
+              }`}
             />
           ) : null}
           <SinOvalMark node={node} ctx={ctx} />
@@ -748,7 +868,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
       return (
         <div
           data-nid={node.id}
-          className={`relative flex items-center justify-between gap-3 py-0.5 ${sClass}`}
+          className={`relative flex items-center justify-between gap-3 py-0.5 ${tapClass} ${missClass} ${sClass}`}
         >
           <div className="min-w-0">
             <div
@@ -796,9 +916,10 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
           : node.tone === 'warning'
             ? palette.warning
             : palette.accent;
+      const liveProgress = alive && (node.id === 'sc-shipping-progress' || node.id === 'sf-progress');
 
       return (
-        <div data-nid={node.id} className={`relative space-y-1.5 ${sClass}`}>
+        <div data-nid={node.id} className={`relative space-y-1.5 ${missClass} ${sClass}`}>
           {(node.label || node.valueLabel) ? (
             <div className="flex items-center justify-between text-[10.5px]">
               <span style={{ color: resolveToneColor(palette, 'secondary', lowContrast) }}>
@@ -806,9 +927,16 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
               </span>
               <span
                 style={{ color: resolveToneColor(palette, 'primary', lowContrast) }}
-                className="font-spec font-bold"
+                className="font-spec font-bold inline-flex items-center gap-1.5"
               >
-                {node.valueLabel ?? `${pct}%`}
+                {liveProgress ? (
+                  <span
+                    aria-hidden="true"
+                    style={{ backgroundColor: barColor }}
+                    className="w-1.5 h-1.5 rounded-full animate-alive-pulse"
+                  />
+                ) : null}
+                <span>{node.valueLabel ?? `${pct}%`}</span>
               </span>
             </div>
           ) : null}
@@ -831,7 +959,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
             backgroundColor: palette.surfaceSubtle,
             border: `1px solid ${palette.border}`,
           }}
-          className={`relative grid grid-flow-col auto-cols-fr gap-1 rounded-lg p-1 ${sClass}`}
+          className={`relative grid grid-flow-col auto-cols-fr gap-1 rounded-lg p-1 ${tapClass} ${missClass} ${sClass}`}
         >
           {node.items.map((item) => {
             const active = item.id === node.activeId;

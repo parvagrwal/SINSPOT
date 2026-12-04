@@ -1,0 +1,206 @@
+{
+  "archetypeId": "shopping-cart",
+  "productName": "Canvas & Loom",
+  "category": "ECOMMERCE",
+  "palettes": ["editorial-mono", "warm-stone"],
+  "root": {
+    "id": "sc-screen",
+    "type": "screen",
+    "role": "header",
+    "location": "Shopping bag header, top bar",
+    "title": "Your Bag",
+    "subtitle": "2 items · Free shipping unlocked",
+    "leadingIcon": "arrow-left",
+    "trailingIcon": "search",
+    "children": [
+      {
+        "id": "sc-shipping-card",
+        "type": "stack",
+        "role": "badge",
+        "location": "Free shipping progress banner, top",
+        "surface": "subtle",
+        "padding": "sm",
+        "gap": "xs",
+        "children": [
+          {
+            "id": "sc-shipping-progress",
+            "type": "progress",
+            "label": "Express shipping threshold",
+            "valueLabel": "$94 / $75",
+            "value": 100,
+            "tone": "success"
+          }
+        ]
+      },
+      {
+        "id": "sc-items-list",
+        "type": "list",
+        "role": "card",
+        "location": "Bag items list, center card",
+        "divided": true,
+        "surface": "card",
+        "padding": "sm",
+        "children": [
+          {
+            "id": "sc-item-1",
+            "type": "row",
+            "role": "row-item",
+            "location": "Jacket row, bag items list",
+            "justify": "between",
+            "children": [
+              {
+                "id": "sc-item-1-meta",
+                "type": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "id": "sc-item-1-title",
+                    "type": "text",
+                    "role": "title",
+                    "location": "Jacket title, first item row",
+                    "text": "Merino Field Jacket",
+                    "variant": "heading",
+                    "truncate": true
+                  },
+                  {
+                    "id": "sc-item-1-sub",
+                    "type": "text",
+                    "role": "secondary-text",
+                    "location": "Jacket variant note, first row",
+                    "text": "Slate Olive · Size M · Qty 1",
+                    "variant": "caption",
+                    "tone": "secondary"
+                  }
+                ]
+              },
+              {
+                "id": "sc-item-1-right",
+                "type": "row",
+                "gap": "xs",
+                "children": [
+                  {
+                    "id": "sc-item-1-price",
+                    "type": "text",
+                    "role": "price",
+                    "location": "Jacket price, first item row",
+                    "text": "$68.00",
+                    "variant": "price"
+                  },
+                  {
+                    "id": "sc-item-1-remove",
+                    "type": "icon",
+                    "role": "icon-action",
+                    "location": "Remove jacket icon, first row",
+                    "name": "trash",
+                    "size": "sm",
+                    "interactive": true,
+                    "containerSurface": "subtle",
+                    "label": "Remove jacket"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sc-item-2",
+            "type": "row",
+            "role": "row-item",
+            "location": "Socks row, bag items list",
+            "justify": "between",
+            "children": [
+              {
+                "id": "sc-item-2-meta",
+                "type": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "id": "sc-item-2-title",
+                    "type": "text",
+                    "role": "label",
+                    "location": "Socks title, second item row",
+                    "text": "Ribbed Crew Socks",
+                    "variant": "heading",
+                    "truncate": true
+                  },
+                  {
+                    "id": "sc-item-2-sub",
+                    "type": "text",
+                    "text": "2-Pack Oat · Size L · Qty 1",
+                    "variant": "caption",
+                    "tone": "secondary"
+                  }
+                ]
+              },
+              {
+                "id": "sc-item-2-right",
+                "type": "row",
+                "gap": "xs",
+                "children": [
+                  {
+                    "id": "sc-item-2-price",
+                    "type": "text",
+                    "text": "$26.00",
+                    "variant": "price"
+                  },
+                  {
+                    "id": "sc-item-2-add",
+                    "type": "icon",
+                    "role": "icon-action",
+                    "location": "Increment quantity icon, second row",
+                    "name": "plus",
+                    "size": "sm",
+                    "interactive": true,
+                    "containerSurface": "subtle",
+                    "label": "Add another pair"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sc-promo-input",
+        "type": "input",
+        "role": "input",
+        "location": "Promo code input field, below bag list",
+        "label": "Discount code",
+        "value": "SPRING15",
+        "placeholder": "Enter promo code",
+        "trailingIcon": "check"
+      },
+      {
+        "id": "sc-total-row",
+        "type": "row",
+        "justify": "between",
+        "children": [
+          {
+            "id": "sc-total-label",
+            "type": "text",
+            "text": "Estimated Total",
+            "variant": "heading"
+          },
+          {
+            "id": "sc-total-val",
+            "type": "text",
+            "role": "price",
+            "location": "Estimated total figure, bottom summary",
+            "text": "$94.00",
+            "variant": "price"
+          }
+        ]
+      },
+      {
+        "id": "sc-checkout-cta",
+        "type": "button",
+        "role": "cta",
+        "location": "Primary Checkout CTA, bottom bar",
+        "label": "Checkout · $94.00",
+        "variant": "primary",
+        "size": "lg",
+        "fullWidth": true,
+        "icon": "credit-card"
+      }
+    ]
+  }
+}

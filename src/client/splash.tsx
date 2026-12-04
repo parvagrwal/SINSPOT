@@ -10,6 +10,7 @@ import {
   type ScreenStateId,
 } from './fixtures/mockStates';
 import { getHostContext, openExpandedGame, openRedditUrl } from './lib/host';
+import { playPaperFlip } from './lib/sound';
 
 function resolveInitialSplashState(): MockScreenState {
   const host = getHostContext();
@@ -43,10 +44,17 @@ export function Splash() {
       <StartCard
         state={state}
         onStart={(event) => {
+          playPaperFlip(true);
           openExpandedGame(event.nativeEvent, 'game', 'SINSPOT');
         }}
-        onPractice={() => setState(MOCK_STATES.practice)}
-        onPlayToday={() => setState(MOCK_STATES['start-fresh'])}
+        onPractice={() => {
+          playPaperFlip(true);
+          setState(MOCK_STATES.practice);
+        }}
+        onPlayToday={() => {
+          playPaperFlip(true);
+          setState(MOCK_STATES['start-fresh']);
+        }}
         onFallbackAction={() => openRedditUrl('https://www.reddit.com/r/sinspot_daily')}
       />
     </div>

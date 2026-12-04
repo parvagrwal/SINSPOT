@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 export interface SinspotWordmarkProps {
   size?: 'sm' | 'md' | 'lg';
@@ -10,10 +10,15 @@ export interface SinspotWordmarkProps {
  * paired with Ortica wordmark and a hand-drawn red-pen proof underline.
  */
 export function SinspotWordmark({ size = 'md', className = '' }: SinspotWordmarkProps) {
-  const iconSize = size === 'sm' ? 'w-5 h-5' : size === 'lg' ? 'w-7 h-7' : 'w-6 h-6';
+  const iconSize =
+    size === 'sm'
+      ? 'w-4 h-4 @[420px]:w-5 @[420px]:h-5'
+      : size === 'lg'
+        ? 'w-7 h-7'
+        : 'w-6 h-6';
   const textClass =
     size === 'sm'
-      ? 'text-base @[420px]:text-lg'
+      ? 'text-[14px] @[420px]:text-lg'
       : size === 'lg'
         ? 'text-[28px]'
         : 'text-2xl';
@@ -73,9 +78,11 @@ export interface RedPenOvalProps {
   className?: string;
   variant?: 0 | 1 | 2;
   animated?: boolean;
+  delayMs?: number;
   strokeWidth?: number;
   color?: string;
   tag?: string | undefined;
+  tagPosition?: 'top-left' | 'top-right' | 'bottom-left';
 }
 
 const OVAL_PATHS: readonly [
@@ -111,14 +118,24 @@ export function RedPenOval({
   className = '',
   variant = 0,
   animated = true,
+  delayMs,
   strokeWidth = 2.4,
   color = 'var(--proof-red)',
   tag,
+  tagPosition = 'top-left',
 }: RedPenOvalProps) {
   const { primary, echo } = OVAL_PATHS[variant];
+  const delayStyle = delayMs !== undefined ? ({ '--anim-delay': `${delayMs}ms` } as CSSProperties) : undefined;
+  const tagPosClass =
+    tagPosition === 'bottom-left'
+      ? '-bottom-2.5 -left-2'
+      : tagPosition === 'top-right'
+        ? '-top-2 -right-1'
+        : '-top-2.5 left-1.5';
   return (
     <span
       aria-hidden="true"
+      style={delayStyle}
       className={`pointer-events-none block ${className}`}
     >
       <svg
@@ -151,7 +168,9 @@ export function RedPenOval({
         />
       </svg>
       {tag ? (
-        <span className="absolute -top-2 -right-1 font-spec text-[9px] font-bold leading-none px-1 py-0.5 rounded bg-[var(--proof-red)] text-white shadow-sm">
+        <span
+          className={`absolute ${tagPosClass} font-spec text-[9px] font-bold leading-none px-1.5 py-0.5 rounded bg-[var(--proof-red)] text-white shadow-sm whitespace-nowrap`}
+        >
           {tag}
         </span>
       ) : null}
@@ -336,6 +355,7 @@ export interface RubberStampProps {
   subtext?: string;
   tone?: 'red' | 'forest' | 'ochre';
   animated?: boolean;
+  delayMs?: number;
   rotationDeg?: number;
   className?: string;
   label?: string;
@@ -355,6 +375,7 @@ export function RubberStamp({
   subtext,
   tone = 'red',
   animated = true,
+  delayMs,
   rotationDeg = -6,
   className = '',
   label,
@@ -362,6 +383,7 @@ export function RubberStamp({
   const { ink, wash } = STAMP_TONE[tone];
   const style = {
     '--stamp-rot': `${rotationDeg}deg`,
+    ...(delayMs !== undefined ? { '--anim-delay': `${delayMs}ms` } : {}),
     transform: `rotate(${rotationDeg}deg)`,
     color: ink,
   } as CSSProperties;
@@ -470,6 +492,7 @@ export interface ProofTileProps {
   status: 'found' | 'missed' | 'strike' | 'pending';
   size?: 'sm' | 'md' | 'lg';
   animated?: boolean;
+  delayMs?: number;
   showCode?: boolean;
   className?: string;
   label?: string;
@@ -495,6 +518,7 @@ export function ProofTile({
   status,
   size = 'md',
   animated = false,
+  delayMs,
   showCode = false,
   className = '',
   label,
@@ -507,12 +531,14 @@ export function ProofTile({
         : status === 'strike'
           ? 'border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] text-[var(--warning-ochre)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
           : 'border-dashed border-[var(--border-strong)] bg-transparent text-[var(--ink-muted)]';
+  const delayStyle = delayMs !== undefined ? ({ '--anim-delay': `${delayMs}ms` } as CSSProperties) : undefined;
 
   return (
     <span
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
+      style={delayStyle}
       className={`relative inline-flex flex-col items-center justify-center border-[1.5px] shrink-0 overflow-hidden ${TILE_SIZES[size]} ${toneClass} ${animated ? 'animate-forest-pulse' : ''} ${className}`}
     >
       <svg
@@ -578,18 +604,37 @@ export interface DeviceStatusBarProps {
   className?: string;
 }
 
+function formatDeviceClock(): string {
+  const now = new Date();
+  const h = now.getHours();
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const displayHour = h % 12 === 0 ? 12 : h % 12;
+  return `${displayHour}:${m}`;
+}
+
 /**
  * Minimal phone status bar inside the mock device frame.
- * Strictly follows the mock screen's own light/dark polarity.
+ * Displays the real live local clock unless overridden, strictly following mock polarity.
  */
 export function DeviceStatusBar({
   polarity = 'light',
-  time = '9:41',
+  time,
   notch = false,
   className = '',
 }: DeviceStatusBarProps) {
+  const [liveTime, setLiveTime] = useState<string>(() => formatDeviceClock());
+
+  useEffect(() => {
+    if (time !== undefined) return;
+    const timerId = window.setInterval(() => {
+      setLiveTime(formatDeviceClock());
+    }, 15000);
+    return () => window.clearInterval(timerId);
+  }, [time]);
+
   const fg = polarity === 'dark' ? '#F4F4F5' : '#18181B';
   const pillBg = polarity === 'dark' ? '#09090B' : '#18181B';
+  const displayTime = time ?? liveTime;
 
   return (
     <div
@@ -597,7 +642,7 @@ export function DeviceStatusBar({
       style={{ color: fg }}
       className={`relative flex items-center justify-between px-4 pt-2 pb-1.5 select-none text-[11px] font-semibold tracking-tight ${className}`}
     >
-      <span className="font-spec leading-none text-[10.5px] font-bold">{time}</span>
+      <span className="font-spec leading-none text-[10.5px] font-bold">{displayTime}</span>
 
       {notch ? (
         <span
@@ -661,5 +706,110 @@ export function DeviceStatusBar({
         </svg>
       </div>
     </div>
+  );
+}
+
+export interface ProofPenProps {
+  state?: 'idle' | 'strike' | 'signoff';
+  strikeDx?: number;
+  strikeDy?: number;
+  className?: string;
+}
+
+/**
+ * The recurring proofreader red-ink pen character across Start, Play, and Result screens.
+ * Idles softly in the margin, strikes toward a tap point via GPU transform, and signs off at round end.
+ */
+export function ProofPen({
+  state = 'idle',
+  strikeDx = 0,
+  strikeDy = 0,
+  className = '',
+}: ProofPenProps) {
+  const animClass =
+    state === 'strike'
+      ? 'animate-pen-strike'
+      : state === 'signoff'
+        ? 'animate-pen-signoff'
+        : 'animate-pen-idle';
+
+  const style =
+    state === 'strike'
+      ? ({
+          '--pen-dx': `${Math.round(strikeDx)}px`,
+          '--pen-dy': `${Math.round(strikeDy)}px`,
+        } as CSSProperties)
+      : undefined;
+
+  return (
+    <span
+      aria-hidden="true"
+      style={style}
+      className={`pointer-events-none inline-block select-none will-change-transform ${animClass} ${className}`}
+    >
+      <svg
+        viewBox="0 0 44 44"
+        fill="none"
+        className="w-full h-full overflow-visible drop-shadow-[0_3px_5px_rgba(22,19,17,0.22)]"
+      >
+        {/* Subtle ink nib shadow & red ink bead at bottom-left tip */}
+        <circle cx="5.5" cy="38.5" r="2.2" fill="var(--proof-red)" opacity="0.28" />
+
+        {/* Pen barrel body rotated cleanly along diagonal */}
+        <g transform="rotate(45 22 22)">
+          {/* Rounded barrel */}
+          <rect
+            x="18.2"
+            y="4"
+            width="7.6"
+            height="24.5"
+            rx="3.4"
+            fill="var(--proof-red)"
+            stroke="var(--ink-primary)"
+            strokeWidth="1.2"
+          />
+          {/* Specular gleam along barrel */}
+          <line
+            x1="20.2"
+            y1="7"
+            x2="20.2"
+            y2="25.5"
+            stroke="#FFFFFF"
+            strokeWidth="1.15"
+            strokeLinecap="round"
+            opacity="0.45"
+          />
+          {/* Brass pocket clip */}
+          <path
+            d="M 25.8 7.5 H 27.6 V 18.5"
+            stroke="var(--warning-ochre)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Warm brass grip collar */}
+          <rect
+            x="18"
+            y="27"
+            width="8"
+            height="3.2"
+            rx="1"
+            fill="var(--warning-ochre)"
+            stroke="var(--ink-primary)"
+            strokeWidth="1"
+          />
+          {/* Tapered nib cone */}
+          <path
+            d="M 18.4 30.2 L 22 39.2 L 25.6 30.2 Z"
+            fill="#F3EFE6"
+            stroke="var(--ink-primary)"
+            strokeWidth="1.15"
+            strokeLinejoin="round"
+          />
+          {/* Fine proofreader nib tip */}
+          <path d="M 20.6 35.8 L 22 39.6 L 23.4 35.8 Z" fill="var(--proof-red)" />
+        </g>
+      </svg>
+    </span>
   );
 }

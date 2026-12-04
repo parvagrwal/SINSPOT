@@ -1,0 +1,233 @@
+{
+  "archetypeId": "weather-dashboard",
+  "productName": "Nimbus",
+  "category": "WEATHER",
+  "palettes": ["sky-daylight", "midnight-cobalt"],
+  "root": {
+    "id": "wd-screen",
+    "type": "screen",
+    "role": "header",
+    "location": "City weather header, top bar",
+    "title": "San Francisco",
+    "subtitle": "Updated 2 min ago · Sea Cliff",
+    "leadingIcon": "map-pin",
+    "trailingIcon": "search",
+    "children": [
+      {
+        "id": "wd-sky-art",
+        "type": "image",
+        "role": "media",
+        "location": "Sky forecast banner, top visual",
+        "art": "weather-sky",
+        "aspect": "wide",
+        "caption": "Clear afternoon · Light coastal breeze"
+      },
+      {
+        "id": "wd-temp-card",
+        "type": "row",
+        "role": "card",
+        "location": "Current temperature card, middle top",
+        "surface": "card",
+        "padding": "sm",
+        "justify": "between",
+        "children": [
+          {
+            "id": "wd-temp-left",
+            "type": "stack",
+            "gap": "none",
+            "children": [
+              {
+                "id": "wd-temp-now",
+                "type": "text",
+                "role": "title",
+                "location": "Current temperature readout, hero card",
+                "text": "19°C · Mostly Clear",
+                "variant": "title"
+              },
+              {
+                "id": "wd-temp-feels",
+                "type": "text",
+                "role": "secondary-text",
+                "location": "Feels like subtitle, hero card",
+                "text": "Feels like 18° · High 21° / Low 12°",
+                "variant": "caption",
+                "tone": "secondary"
+              }
+            ]
+          },
+          {
+            "id": "wd-aqi-chip",
+            "type": "chip",
+            "role": "badge",
+            "location": "Air quality badge, hero card right",
+            "label": "AQI 24",
+            "tone": "success"
+          }
+        ]
+      },
+      {
+        "id": "wd-metrics-grid",
+        "type": "grid",
+        "columns": 3,
+        "gap": "xs",
+        "children": [
+          {
+            "id": "wd-uv-box",
+            "type": "stack",
+            "surface": "subtle",
+            "padding": "sm",
+            "gap": "none",
+            "children": [
+              {
+                "id": "wd-uv-label",
+                "type": "text",
+                "role": "label",
+                "location": "UV label, metrics grid",
+                "text": "UV INDEX",
+                "variant": "label",
+                "tone": "muted"
+              },
+              {
+                "id": "wd-uv-val",
+                "type": "text",
+                "text": "5 Moderate",
+                "variant": "caption",
+                "weight": "bold"
+              }
+            ]
+          },
+          {
+            "id": "wd-hum-box",
+            "type": "stack",
+            "surface": "subtle",
+            "padding": "sm",
+            "gap": "none",
+            "children": [
+              {
+                "id": "wd-hum-label",
+                "type": "text",
+                "text": "HUMIDITY",
+                "variant": "label",
+                "tone": "muted"
+              },
+              {
+                "id": "wd-hum-val",
+                "type": "text",
+                "text": "62%",
+                "variant": "caption",
+                "weight": "bold"
+              }
+            ]
+          },
+          {
+            "id": "wd-wind-box",
+            "type": "stack",
+            "surface": "subtle",
+            "padding": "sm",
+            "gap": "none",
+            "children": [
+              {
+                "id": "wd-wind-label",
+                "type": "text",
+                "text": "WIND",
+                "variant": "label",
+                "tone": "muted"
+              },
+              {
+                "id": "wd-wind-val",
+                "type": "text",
+                "text": "14 km/h",
+                "variant": "caption",
+                "weight": "bold"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wd-hourly-list",
+        "type": "list",
+        "divided": true,
+        "surface": "card",
+        "padding": "sm",
+        "children": [
+          {
+            "id": "wd-hr-1",
+            "type": "row",
+            "role": "row-item",
+            "location": "12:00 hourly forecast row",
+            "justify": "between",
+            "children": [
+              {
+                "id": "wd-hr-1-time",
+                "type": "text",
+                "text": "12:00 · Clear Sky",
+                "variant": "body"
+              },
+              {
+                "id": "wd-hr-1-temp",
+                "type": "text",
+                "role": "price",
+                "location": "Noon forecast temperature",
+                "text": "19°C",
+                "variant": "mono",
+                "weight": "bold"
+              }
+            ]
+          },
+          {
+            "id": "wd-hr-2",
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "id": "wd-hr-2-time",
+                "type": "text",
+                "text": "15:00 · Warm Sun",
+                "variant": "body"
+              },
+              {
+                "id": "wd-hr-2-temp",
+                "type": "text",
+                "text": "21°C",
+                "variant": "mono",
+                "weight": "bold"
+              }
+            ]
+          },
+          {
+            "id": "wd-hr-3",
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "id": "wd-hr-3-time",
+                "type": "text",
+                "text": "18:00 · Bay Breeze",
+                "variant": "body"
+              },
+              {
+                "id": "wd-hr-3-temp",
+                "type": "text",
+                "text": "16°C",
+                "variant": "mono",
+                "weight": "bold"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wd-outlook-cta",
+        "type": "button",
+        "role": "cta",
+        "location": "Primary 7-Day Outlook CTA, bottom bar",
+        "label": "Open 7-Day Forecast",
+        "variant": "primary",
+        "size": "lg",
+        "fullWidth": true,
+        "icon": "sun"
+      }
+    ]
+  }
+}

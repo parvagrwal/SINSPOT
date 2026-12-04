@@ -1,0 +1,195 @@
+{
+  "archetypeId": "ride-summary",
+  "productName": "MetroHop",
+  "category": "MOBILITY",
+  "palettes": ["midnight-cobalt", "ledger-slate"],
+  "root": {
+    "id": "rs-screen",
+    "type": "screen",
+    "role": "header",
+    "location": "Trip receipt header, top bar",
+    "title": "Trip Summary",
+    "subtitle": "Completed · Today, 08:42",
+    "leadingIcon": "arrow-left",
+    "trailingIcon": "share",
+    "children": [
+      {
+        "id": "rs-map-art",
+        "type": "image",
+        "role": "media",
+        "location": "Trip route map preview, top card",
+        "art": "map-route",
+        "aspect": "wide",
+        "caption": "Union Station → Pier 27 · 4.8 km · 14 min"
+      },
+      {
+        "id": "rs-driver-card",
+        "type": "row",
+        "role": "card",
+        "location": "Driver details card, middle section",
+        "surface": "card",
+        "padding": "sm",
+        "justify": "between",
+        "children": [
+          {
+            "id": "rs-driver-left",
+            "type": "row",
+            "gap": "sm",
+            "children": [
+              {
+                "id": "rs-driver-avatar",
+                "type": "avatar",
+                "initials": "DK",
+                "name": "Devon Kim",
+                "status": "none"
+              },
+              {
+                "id": "rs-driver-info",
+                "type": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "id": "rs-driver-name",
+                    "type": "text",
+                    "role": "title",
+                    "location": "Driver name & car, driver card",
+                    "text": "Devon K. · Silver Ioniq",
+                    "variant": "heading",
+                    "truncate": true
+                  },
+                  {
+                    "id": "rs-driver-rating",
+                    "type": "text",
+                    "role": "secondary-text",
+                    "location": "Driver rating caption, driver card",
+                    "text": "4.96 Rating · 1,420 completed trips",
+                    "variant": "caption",
+                    "tone": "secondary",
+                    "truncate": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "rs-msg-driver",
+            "type": "icon",
+            "role": "icon-action",
+            "location": "Message driver button, driver card",
+            "name": "message",
+            "size": "md",
+            "interactive": true,
+            "containerSurface": "subtle",
+            "label": "Message driver"
+          }
+        ]
+      },
+      {
+        "id": "rs-fare-list",
+        "type": "list",
+        "divided": true,
+        "surface": "subtle",
+        "padding": "sm",
+        "children": [
+          {
+            "id": "rs-base-row",
+            "type": "row",
+            "role": "row-item",
+            "location": "Base fare row, receipt breakdown",
+            "justify": "between",
+            "children": [
+              {
+                "id": "rs-base-label",
+                "type": "text",
+                "role": "label",
+                "location": "Base fare label, receipt list",
+                "text": "Base pickup fare",
+                "variant": "body",
+                "tone": "secondary"
+              },
+              {
+                "id": "rs-base-val",
+                "type": "text",
+                "text": "$6.50",
+                "variant": "price"
+              }
+            ]
+          },
+          {
+            "id": "rs-dist-row",
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "id": "rs-dist-label",
+                "type": "text",
+                "text": "Distance & time (4.8 km)",
+                "variant": "body",
+                "tone": "secondary"
+              },
+              {
+                "id": "rs-dist-val",
+                "type": "text",
+                "role": "price",
+                "location": "Trip distance charge, receipt list",
+                "text": "$11.40",
+                "variant": "price"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rs-tip-row",
+        "type": "row",
+        "justify": "between",
+        "children": [
+          {
+            "id": "rs-tip-label",
+            "type": "text",
+            "text": "Add Driver Tip",
+            "variant": "label",
+            "tone": "secondary"
+          },
+          {
+            "id": "rs-tip-chips",
+            "type": "row",
+            "gap": "xs",
+            "children": [
+              {
+                "id": "rs-tip-2",
+                "type": "chip",
+                "role": "chip",
+                "location": "$2 tip pill, tip selector",
+                "label": "$2"
+              },
+              {
+                "id": "rs-tip-4",
+                "type": "chip",
+                "label": "$4",
+                "tone": "accent",
+                "active": true
+              },
+              {
+                "id": "rs-tip-6",
+                "type": "chip",
+                "label": "$6"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rs-done-cta",
+        "type": "button",
+        "role": "cta",
+        "location": "Primary Done receipt CTA, bottom bar",
+        "label": "Confirm Receipt · $21.90",
+        "variant": "primary",
+        "size": "lg",
+        "fullWidth": true,
+        "icon": "check"
+      }
+    ]
+  }
+}

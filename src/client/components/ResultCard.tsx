@@ -5,7 +5,7 @@ import { Avatar } from './Avatar';
 import { CommunityRow } from './CommunityRow';
 import { UnsavedStreakBanner } from './ErrorState';
 import { LeadersRow } from './LeadersRow';
-import { ProofTile, RubberStamp } from './ProofMarks';
+import { ProofPen, ProofTile, RubberStamp } from './ProofMarks';
 import { PracticeBanner } from './StartCard';
 import { WorstSinVote } from './WorstSinVote';
 
@@ -109,7 +109,7 @@ export function ResultCard({
   return (
     <div className="@container surface-desk relative h-full w-full overflow-hidden">
       <div className="h-full w-full overflow-y-auto p-3 @[640px]:p-4">
-        <div className="max-w-2xl mx-auto surface-paper rounded-xl overflow-hidden">
+        <div className="max-w-2xl mx-auto surface-paper rounded-xl overflow-hidden animate-result-rise">
           <div
             aria-hidden="true"
             className={`h-1.5 w-full ${
@@ -162,13 +162,19 @@ export function ResultCard({
                 </div>
               </div>
 
-              <div className="flex flex-col items-end shrink-0">
+              <div className="relative flex flex-col items-end shrink-0">
+                <ProofPen
+                  key={`pen-${replayKey}`}
+                  state="signoff"
+                  className="z-20 absolute -top-2 -left-3 @[640px]:-left-5 w-6 h-6 @[640px]:w-7 @[640px]:h-7 pointer-events-none"
+                />
                 <RubberStamp
                   key={replayKey}
                   text={stampText}
                   subtext={stampSubtext}
                   tone={isSweep ? 'red' : 'ochre'}
                   animated
+                  delayMs={Math.min(280, foundCount * 95 + 60)}
                   className="scale-[0.74] @[640px]:scale-95 origin-top-right -mr-1 @[640px]:mr-0"
                 />
               </div>
@@ -180,12 +186,13 @@ export function ResultCard({
                 className="flex items-center gap-1.5"
                 aria-label={`Proof strip: ${foundCount} of ${state.sins.length} sins found`}
               >
-                {state.sins.map((sin) => (
+                {state.sins.map((sin, idx) => (
                   <ProofTile
                     key={sin.id}
                     status={sin.found ? 'found' : 'missed'}
                     size="md"
                     animated={sin.found}
+                    delayMs={idx * 95}
                     showCode={symbolsMode}
                   />
                 ))}
@@ -254,7 +261,7 @@ export function ResultCard({
                       type="button"
                       aria-expanded={isExpanded}
                       onClick={() => setExpandedSinId((prev) => (prev === sin.id ? null : sin.id))}
-                      className="w-full min-h-11 px-3 py-2 text-left transition-colors hover:bg-[var(--bg-paper)] cursor-pointer"
+                      className="btn-press w-full min-h-11 px-3 py-2 text-left transition-colors hover:bg-[var(--bg-paper)] cursor-pointer"
                     >
                       <div className="flex items-center justify-between gap-2.5">
                         <div className="flex items-center gap-2.5 min-w-0">

@@ -13,6 +13,14 @@ import {
   SIN_PREVIEW_OPTIONS,
 } from '../src/client/fixtures/kitShowcase';
 import {
+  ARCHETYPE_ORDER,
+  buildSceneForTemplate,
+  T11_VIEWPORT_PRESETS,
+  TEMPLATE_GALLERY,
+  type ArchetypeId,
+  type T11ViewportPresetId,
+} from '../src/client/fixtures/templateGallery';
+import {
   MOCK_STATE_ORDER,
   MOCK_STATES,
   VIEWPORT_PRESETS,
@@ -22,6 +30,7 @@ import {
   type WorkbenchTheme,
 } from '../src/client/fixtures/mockStates';
 import { SceneView } from '../src/client/kit/SceneView';
+import { playPaperFlip, playPenHit, playStampThud } from '../src/client/lib/sound';
 import type { IllustrationId, ProductPaletteId, SinVisualFlag } from '../src/shared/scene';
 
 function getInitialParam<T extends string>(
@@ -59,12 +68,22 @@ function WorkbenchStagePreview({
       <StartCard
         state={state}
         replayKey={replayKey}
-        onStart={() =>
-          onSelectState(state.round.status === 'clean-sweep' ? 'result-sweep' : 'active-play')
-        }
-        onPractice={() => onSelectState('practice')}
-        onPlayToday={() => onSelectState('start-fresh')}
-        onFallbackAction={() => onSelectState('start-fresh')}
+        onStart={() => {
+          playPaperFlip(soundEnabled);
+          onSelectState(state.round.status === 'clean-sweep' ? 'result-sweep' : 'active-play');
+        }}
+        onPractice={() => {
+          playPaperFlip(soundEnabled);
+          onSelectState('practice');
+        }}
+        onPlayToday={() => {
+          playPaperFlip(soundEnabled);
+          onSelectState('start-fresh');
+        }}
+        onFallbackAction={() => {
+          playPaperFlip(soundEnabled);
+          onSelectState('start-fresh');
+        }}
       />
     );
   }
@@ -119,32 +138,57 @@ function WorkbenchStagePreview({
   }
 
   return (
-    <PlayStage
-      state={state}
-      replayKey={replayKey}
-      soundEnabled={soundEnabled}
-      timerHidden={timerHidden}
-      symbolsMode={symbolsMode}
-      onToggleSound={() => setSoundEnabled((v) => !v)}
-      onToggleTimer={() => setTimerHidden((v) => !v)}
-      onToggleSymbols={() => setSymbolsMode((v) => !v)}
-      onOpenGiveUp={() => onSelectState('give-up-confirm')}
-      onCancelGiveUp={() => onSelectState('active-play')}
-      onConfirmGiveUp={() => onSelectState('result-strikes')}
-      onDismissCoachMark={() => onSelectState('active-play')}
-      onDismissMarginNote={() => onSelectState('active-play')}
-      onRequestHint={() => onSelectState('tap-feedback-hit')}
-    />
+      <PlayStage
+        state={state}
+        replayKey={replayKey}
+        soundEnabled={soundEnabled}
+        timerHidden={timerHidden}
+        symbolsMode={symbolsMode}
+        onToggleSound={() => {
+          const next = !soundEnabled;
+          setSoundEnabled(next);
+          if (next) playPaperFlip(true);
+        }}
+        onToggleTimer={() => setTimerHidden((v) => !v)}
+        onToggleSymbols={() => setSymbolsMode((v) => !v)}
+        onOpenGiveUp={() => {
+          playPaperFlip(soundEnabled);
+          onSelectState('give-up-confirm');
+        }}
+        onCancelGiveUp={() => {
+          playPaperFlip(soundEnabled);
+          onSelectState('active-play');
+        }}
+        onConfirmGiveUp={() => {
+          playPaperFlip(soundEnabled);
+          playStampThud(soundEnabled, 0.22);
+          onSelectState('result-strikes');
+        }}
+        onDismissCoachMark={() => onSelectState('active-play')}
+        onDismissMarginNote={() => onSelectState('active-play')}
+        onRequestHint={() => {
+          playPenHit(soundEnabled);
+          onSelectState('tap-feedback-hit');
+        }}
+      />
   );
 }
 
 export function WorkbenchApp() {
-  const [wbMode, setWbMode] = useState<'states' | 'kit'>(() =>
-    getInitialParam('mode', ['states', 'kit'] as const, 'states'),
+  const [wbMode, setWbMode] = useState<'states' | 'kit' | 'templates'>(() =>
+    getInitialParam('mode', ['states', 'kit', 'templates'] as const, 'states'),
   );
   const [stateId, setStateId] = useState<ScreenStateId>(() =>
     getInitialParam('state', MOCK_STATE_ORDER, 'start-fresh'),
   );
+  const [templateId, setTemplateId] = useState<ArchetypeId>(() =>
+    getInitialParam('template', ARCHETYPE_ORDER, 'food-checkout'),
+  );
+  const [templatePaletteSlot, setTemplatePaletteSlot] = useState<0 | 1>(0);
+  const [t11ViewportId, setT11ViewportId] = useState<T11ViewportPresetId>(() =>
+    getInitialParam('t11vp', ['t11-320', 't11-390', 't11-880'] as const, 't11-390'),
+  );
+  const [lastTemplateNid, setLastTemplateNid] = useState<string | null>(null);
   const [kitArt, setKitArt] = useState<IllustrationId>('food-bowl');
   const [kitPalette, setKitPalette] = useState<ProductPaletteId>('warm-stone');
   const [kitSin, setKitSin] = useState<'clean' | SinVisualFlag>('clean');
@@ -176,9 +220,17 @@ export function WorkbenchApp() {
   }, []);
 
   const currentState = MOCK_STATES[stateId];
-  const currentPreset =
-    VIEWPORT_PRESETS.find((preset) => preset.id === viewportId) ?? VIEWPORT_PRESETS[0]!;
+  const currentTemplateItem =
+    TEMPLATE_GALLERY.find((item) => item.archetype.archetypeId === templateId) ?? TEMPLATE_GALLERY[0]!;
+  const templateScene = buildSceneForTemplate(currentTemplateItem.archetype, templatePaletteSlot);
+  const t11Preset =
+    T11_VIEWPORT_PRESETS.find((preset) => preset.id === t11ViewportId) ?? T11_VIEWPORT_PRESETS[1]!;
+  const activePreset =
+    wbMode === 'templates'
+      ? { ...t11Preset, surface: 'template' as const }
+      : (VIEWPORT_PRESETS.find((preset) => preset.id === viewportId) ?? VIEWPORT_PRESETS[0]!);
   const stateIdx = MOCK_STATE_ORDER.indexOf(stateId);
+  const templateIdx = ARCHETYPE_ORDER.indexOf(templateId);
   const kitScene = buildKitSampleScene({ art: kitArt, paletteId: kitPalette, sin: kitSin });
   const activeSinSpec =
     SIN_PREVIEW_OPTIONS.find((s) => s.id === kitSin) ?? SIN_PREVIEW_OPTIONS[0]!;
@@ -191,10 +243,19 @@ export function WorkbenchApp() {
     }
   };
 
+  const stepTemplate = (delta: number) => {
+    const nextIdx = (templateIdx + delta + ARCHETYPE_ORDER.length) % ARCHETYPE_ORDER.length;
+    const nextId = ARCHETYPE_ORDER[nextIdx];
+    if (nextId) {
+      setTemplateId(nextId);
+      setLastTemplateNid(null);
+    }
+  };
+
   const availableWidth = Math.max(280, windowWidth - 48);
   const scale =
-    fitToWindow && currentPreset.width > availableWidth
-      ? Math.min(1, availableWidth / currentPreset.width)
+    fitToWindow && activePreset.width > availableWidth
+      ? Math.min(1, availableWidth / activePreset.width)
       : 1;
 
   return (
@@ -222,6 +283,7 @@ export function WorkbenchApp() {
                 [
                   { id: 'states', label: 'App States' },
                   { id: 'kit', label: 'T10 Kit & Sins' },
+                  { id: 'templates', label: 'T11 Templates' },
                 ] as const
               ).map((m) => (
                 <button
@@ -274,6 +336,66 @@ export function WorkbenchApp() {
                 >
                   ›
                 </button>
+              </div>
+            ) : wbMode === 'templates' ? (
+              /* T11 14-Template Gallery selectors */
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label="Previous template"
+                  onClick={() => stepTemplate(-1)}
+                  className="h-9 px-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] font-spec text-xs cursor-pointer"
+                >
+                  ‹
+                </button>
+                <label htmlFor="wb-template-select" className="sr-only">
+                  Product Template
+                </label>
+                <select
+                  id="wb-template-select"
+                  value={templateId}
+                  onChange={(e) => {
+                    setTemplateId(e.target.value as ArchetypeId);
+                    setLastTemplateNid(null);
+                  }}
+                  className="h-9 px-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-xs font-medium text-[var(--ink-primary)] cursor-pointer"
+                >
+                  {TEMPLATE_GALLERY.map((item, idx) => (
+                    <option key={item.archetype.archetypeId} value={item.archetype.archetypeId}>
+                      {idx + 1}/14 · {item.archetype.productName} ({item.archetype.archetypeId})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  aria-label="Next template"
+                  onClick={() => stepTemplate(1)}
+                  className="h-9 px-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] font-spec text-xs cursor-pointer"
+                >
+                  ›
+                </button>
+
+                <div
+                  role="group"
+                  aria-label="Paired palette"
+                  className="inline-flex rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-sunk)] p-0.5"
+                >
+                  {([0, 1] as const).map((slot) => (
+                    <button
+                      key={slot}
+                      type="button"
+                      aria-pressed={templatePaletteSlot === slot}
+                      onClick={() => setTemplatePaletteSlot(slot)}
+                      className={`h-8 px-2 rounded text-[11px] font-spec cursor-pointer transition-colors ${
+                        templatePaletteSlot === slot
+                          ? 'bg-[var(--ink-primary)] text-[var(--bg-paper)] font-bold'
+                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      {slot === 0 ? 'A' : 'B'}: {currentTemplateItem.archetype.palettes[slot]}
+                    </button>
+                  ))}
+                </div>
               </div>
             ) : (
               /* T10 Kit & Sins selectors */
@@ -328,24 +450,43 @@ export function WorkbenchApp() {
               aria-label="Viewport size"
               className="inline-flex rounded-md border border-[var(--border-strong)] bg-[var(--bg-paper-sunk)] p-0.5"
             >
-              {VIEWPORT_PRESETS.map((preset) => {
-                const active = preset.id === viewportId;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setViewportId(preset.id)}
-                    className={`h-8 px-2.5 rounded text-[11px] font-spec cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-[var(--ink-primary)] text-[var(--bg-paper)] font-bold'
-                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
+              {wbMode === 'templates'
+                ? T11_VIEWPORT_PRESETS.map((preset) => {
+                    const active = preset.id === t11ViewportId;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setT11ViewportId(preset.id)}
+                        className={`h-8 px-2.5 rounded text-[11px] font-spec cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-[var(--ink-primary)] text-[var(--bg-paper)] font-bold'
+                            : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })
+                : VIEWPORT_PRESETS.map((preset) => {
+                    const active = preset.id === viewportId;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setViewportId(preset.id)}
+                        className={`h-8 px-2.5 rounded text-[11px] font-spec cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-[var(--ink-primary)] text-[var(--bg-paper)] font-bold'
+                            : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
             </div>
 
             {/* Theme toggle */}
@@ -398,22 +539,30 @@ export function WorkbenchApp() {
         <div className="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
             <span className="font-spec px-1.5 py-0.5 rounded bg-[var(--bg-paper-sunk)] border border-[var(--border-hairline)] text-[var(--ink-secondary)]">
-              {wbMode === 'kit' ? `T10 · ${activeSinSpec.level}` : currentState.sectionRef}
+              {wbMode === 'kit'
+                ? `T10 · ${activeSinSpec.level}`
+                : wbMode === 'templates'
+                  ? `T11 · ${currentTemplateItem.archetype.category}`
+                  : currentState.sectionRef}
             </span>
             <span className="font-medium">
-              {wbMode === 'kit' ? activeSinSpec.note : currentState.description}
+              {wbMode === 'kit'
+                ? activeSinSpec.note
+                : wbMode === 'templates'
+                  ? `${currentTemplateItem.archetype.productName} — ${currentTemplateItem.slots.length} role-tagged slots · Palette: ${templateScene.paletteId}`
+                  : currentState.description}
             </span>
           </div>
           <span className="font-spec text-[var(--ink-secondary)]">
-            {currentPreset.width}×{currentPreset.height}px · {currentPreset.surface.toUpperCase()}
+            {activePreset.width}×{activePreset.height}px · {activePreset.surface.toUpperCase()}
             {scale < 1 ? ` · SCALE ${Math.round(scale * 100)}%` : ''}
           </span>
         </div>
 
         <div
           style={{
-            width: Math.round(currentPreset.width * scale),
-            height: Math.round(currentPreset.height * scale),
+            width: Math.round(activePreset.width * scale),
+            height: Math.round(activePreset.height * scale),
           }}
           className="relative shrink-0"
         >
@@ -421,8 +570,8 @@ export function WorkbenchApp() {
             data-testid="workbench-viewport"
             data-theme={theme}
             style={{
-              width: currentPreset.width,
-              height: currentPreset.height,
+              width: activePreset.width,
+              height: activePreset.height,
               transform: scale < 1 ? `scale(${scale})` : undefined,
               transformOrigin: 'top left',
             }}
@@ -440,6 +589,60 @@ export function WorkbenchApp() {
                 <div className="font-spec text-[10.5px] text-[var(--ink-secondary)]">
                   {lastKitNid ? `LAST TAPPED [data-nid]: ${lastKitNid}` : 'TAP ANY ELEMENT TO TEST [data-nid]'}
                 </div>
+              </div>
+            ) : wbMode === 'templates' ? (
+              <div className="surface-desk h-full w-full overflow-y-auto p-3 flex items-start justify-center gap-4">
+                <div
+                  className={`w-full shrink-0 flex flex-col items-center gap-2 ${
+                    activePreset.width >= 380 ? 'max-w-[336px]' : 'max-w-[300px]'
+                  }`}
+                >
+                  <div className="w-full">
+                    <SceneView
+                      scene={templateScene}
+                      replayKey={replayKey}
+                      onTapNode={(nid) => setLastTemplateNid(nid)}
+                    />
+                  </div>
+                  <div className="font-spec text-[10px] text-[var(--ink-secondary)] text-center">
+                    {lastTemplateNid
+                      ? `TAPPED [data-nid]: ${lastTemplateNid}`
+                      : 'TAP ANY ELEMENT TO INSPECT SLOT & DATA-NID'}
+                  </div>
+                </div>
+
+                {activePreset.width >= 760 ? (
+                  <aside className="w-80 shrink-0 surface-paper rounded-xl p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2">
+                      <span className="font-spec text-[10.5px] font-bold uppercase text-[var(--ink-primary)]">
+                        Role Slots ({currentTemplateItem.slots.length})
+                      </span>
+                      <span className="font-spec text-[10px] text-[var(--approval-forest)] font-bold">
+                        {currentTemplateItem.slots.length >= 8 ? 'PASS ≥8' : 'FAIL <8'}
+                      </span>
+                    </div>
+                    <ul className="space-y-1 max-h-[380px] overflow-y-auto m-0 p-0 list-none">
+                      {currentTemplateItem.slots.map((slot) => {
+                        const isSelected = lastTemplateNid === slot.id;
+                        return (
+                          <li
+                            key={slot.id}
+                            className={`rounded px-2 py-1 text-[11px] flex items-center justify-between gap-2 ${
+                              isSelected
+                                ? 'bg-[var(--proof-red-soft)] text-[var(--ink-primary)]'
+                                : 'bg-[var(--bg-paper-elevated)] text-[var(--ink-secondary)]'
+                            }`}
+                          >
+                            <span className="truncate">{slot.location}</span>
+                            <span className="font-spec text-[9.5px] font-bold uppercase text-[var(--ink-muted)] shrink-0">
+                              {slot.role}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </aside>
+                ) : null}
               </div>
             ) : (
               <WorkbenchStagePreview

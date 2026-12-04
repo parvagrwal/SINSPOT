@@ -21,7 +21,7 @@ export function ErrorState({ error, onPrimary, onSecondary }: ErrorStateProps) {
 
   return (
     <div className="@container surface-desk h-full w-full p-4 @[640px]:p-6 flex items-center justify-center overflow-hidden">
-      <div className="surface-paper rounded-xl p-5 max-w-md w-full space-y-4">
+      <div className="surface-paper rounded-xl p-5 max-w-md w-full space-y-4 animate-card-settle">
         <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
           <SinspotWordmark size="sm" />
           <span className="font-spec text-[10.5px] font-bold uppercase px-2 py-0.5 rounded border border-[var(--proof-red)] bg-[var(--proof-red-soft)] text-[var(--proof-red)]">

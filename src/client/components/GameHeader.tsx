@@ -52,7 +52,7 @@ export function GameHeader({
             {issueCode}
           </span>
           {isPractice ? (
-            <span className="font-spec text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] text-[var(--warning-ochre)] shrink-0">
+            <span className="hidden @[440px]:inline font-spec text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] text-[var(--warning-ochre)] shrink-0">
               PRACTICE
             </span>
           ) : null}

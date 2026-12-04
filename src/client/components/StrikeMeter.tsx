@@ -33,11 +33,11 @@ export function StrikeMeter({
           <span
             key={idx}
             aria-hidden="true"
-            className={`relative inline-flex items-center justify-center w-4 h-4 rounded-full border transition-all duration-150 ${
+            className={`relative inline-flex items-center justify-center w-4 h-4 rounded-full border transition-transform duration-150 ${
               used
                 ? 'bg-[var(--proof-red)] border-[var(--proof-red)] text-white shadow-[0_1px_3px_rgba(224,62,45,0.3)]'
                 : 'bg-[var(--bg-paper-sunk)] border-[var(--border-strong)] text-[var(--ink-muted)]'
-            } ${isLatestStrike ? 'ring-2 ring-[var(--proof-red)] scale-110' : ''}`}
+            } ${isLatestStrike ? 'ring-2 ring-[var(--proof-red)] animate-strike-pop' : ''}`}
           >
             {used ? (
               <svg viewBox="0 0 12 12" className="w-2.5 h-2.5" fill="none">
@@ -57,7 +57,7 @@ export function StrikeMeter({
         );
       })}
       {symbolsMode ? (
-        <span className="font-spec text-[9.5px] font-bold text-[var(--ink-secondary)] ml-0.5">
+        <span className="hidden @[440px]:inline font-spec text-[9.5px] font-bold text-[var(--ink-secondary)] ml-0.5">
           {clamped}/{maxStrikes}X
         </span>
       ) : null}

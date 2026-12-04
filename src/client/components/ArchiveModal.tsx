@@ -98,9 +98,9 @@ export function ArchiveModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="archive-modal-title"
-      className="absolute inset-0 z-40 flex items-end @[640px]:items-center justify-center p-0 @[640px]:p-4 bg-black/50 backdrop-blur-[1px]"
+      className="absolute inset-0 z-40 flex items-end @[640px]:items-center justify-center p-0 @[640px]:p-4 bg-black/50 backdrop-blur-[1px] animate-backdrop-fade"
     >
-      <div className="surface-paper rounded-t-2xl @[640px]:rounded-xl max-w-lg w-full max-h-[82vh] flex flex-col overflow-hidden shadow-[var(--shadow-device)]">
+      <div className="surface-paper rounded-t-2xl @[640px]:rounded-xl max-w-lg w-full max-h-[82vh] flex flex-col overflow-hidden shadow-[var(--shadow-device)] animate-dialog-rise">
         <header className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-3 shrink-0">
           <div>
             <div className="font-spec text-[10.5px] uppercase text-[var(--ink-secondary)]">

@@ -4,6 +4,7 @@ import { Avatar } from './Avatar';
 import {
   CornerCropMarks,
   DeviceStatusBar,
+  ProofPen,
   ProofTile,
   RedPenOval,
   RubberStamp,
@@ -363,7 +364,7 @@ export function StartCard({
       </header>
 
       {/* Main content area: stacked on <640px, balanced 2-column at >=640px */}
-      <div className="my-auto grid grid-cols-1 @[640px]:grid-cols-[1.06fr_0.94fr] gap-4 @[640px]:gap-7 items-center">
+      <div className="my-auto grid grid-cols-1 @[640px]:grid-cols-[1.06fr_0.94fr] gap-4 @[640px]:gap-7 items-center animate-card-settle">
         <div className="space-y-2.5 @[640px]:space-y-3 min-w-0">
           {state.isPractice && <PracticeBanner onPlayToday={onPlayToday} />}
 
@@ -448,19 +449,31 @@ export function StartCard({
             )}
             <CornerCropMarks className="z-10" />
             {isCompleted ? (
-              <div className="z-20 absolute -bottom-3 -right-2 pointer-events-none">
-                <RubberStamp
-                  text={isSweep ? 'SINSPOTTED' : 'CLOSED'}
-                  tone={isSweep ? 'red' : 'ochre'}
-                  animated={false}
-                  rotationDeg={-5}
-                  className="scale-[0.62] origin-bottom-right"
+              <>
+                <ProofPen
+                  state="idle"
+                  className="z-20 absolute -top-3 -left-3 w-7 h-7 pointer-events-none"
                 />
-              </div>
+                <div className="z-20 absolute -bottom-3 -right-2 pointer-events-none">
+                  <RubberStamp
+                    text={isSweep ? 'SINSPOTTED' : 'CLOSED'}
+                    tone={isSweep ? 'red' : 'ochre'}
+                    animated={false}
+                    rotationDeg={-5}
+                    className="scale-[0.62] origin-bottom-right"
+                  />
+                </div>
+              </>
             ) : (
-              <span className="z-20 absolute -top-2.5 right-2 rotate-[1.5deg] font-spec text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--proof-red)] text-white border border-white/25 shadow-[var(--shadow-tag)]">
-                {state.puzzle.sinCount} SINS HIDING
-              </span>
+              <>
+                <span className="z-20 absolute -top-2.5 right-2 rotate-[1.5deg] font-spec text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--proof-red)] text-white border border-white/25 shadow-[var(--shadow-tag)]">
+                  {state.puzzle.sinCount} SINS HIDING
+                </span>
+                <ProofPen
+                  state="idle"
+                  className="z-20 absolute -bottom-3 -left-3 w-7 h-7 @[640px]:w-8 @[640px]:h-8 pointer-events-none"
+                />
+              </>
             )}
           </div>
         </div>

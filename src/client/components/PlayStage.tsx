@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { MockScreenState } from '../fixtures/mockStates';
 import { CoachMark } from './CoachMark';
 import { GameHeader } from './GameHeader';
 import { GiveUpDialog } from './GiveUpDialog';
 import { MarginNote } from './MarginNote';
-import { DeviceStatusBar, RedPenOval } from './ProofMarks';
+import { DeviceStatusBar, ProofPen, RedPenOval } from './ProofMarks';
 
 export interface PlayStageProps {
   state: MockScreenState;
@@ -30,11 +30,13 @@ function MockAuditPhone({
   state,
   replayKey,
   symbolsMode = false,
+  missedNid,
   onTapElement,
 }: {
   state: MockScreenState;
   replayKey: number;
   symbolsMode?: boolean;
+  missedNid?: string | undefined;
   onTapElement?: ((elementId: string) => void) | undefined;
 }) {
   const foundMap = new Map<string, number>();
@@ -47,11 +49,15 @@ function MockAuditPhone({
   }
   const showCoach = state.round.showCoachMark;
   const isShake = state.tapFeedback?.kind === 'miss';
+  const isTremble = state.tapFeedback?.kind === 'hit';
   const isBank = state.puzzle.archetypeId === 'bank-transfer';
 
   const handleTap = (elementId: string) => {
     onTapElement?.(elementId);
   };
+
+  const missClassFor = (elementId: string) =>
+    isShake && missedNid === elementId ? 'animate-miss-shake' : '';
 
   const tagFor = (elementId: string): string | undefined => {
     if (!symbolsMode) return undefined;
@@ -65,24 +71,28 @@ function MockAuditPhone({
     <div
       key={replayKey}
       className={`mock-screen-isolated rounded-2xl overflow-hidden border border-[#d6d3cd] bg-[#ffffff] text-[#18181b] shadow-[var(--shadow-device)] select-none ${
-        isShake ? 'animate-miss-shake' : ''
+        isShake ? 'animate-miss-shake' : isTremble ? 'animate-paper-tremble' : ''
       }`}
     >
       <DeviceStatusBar polarity={state.puzzle.polarity} notch />
 
-      <div className="px-4 pb-4 pt-1.5 space-y-3">
-        <div className="flex items-center justify-between border-b border-[#eceae4] pb-2.5">
+      <div className="px-3.5 pb-3 pt-1.5 space-y-2.5">
+        <div className="flex items-center justify-between border-b border-[#eceae4] pb-2">
           <button
             type="button"
             data-nid="merchant-header"
             onClick={() => handleTap('merchant-header')}
-            className="text-left bg-transparent border-0 p-0 cursor-pointer"
+            className={`btn-press text-left bg-transparent border-0 p-0 cursor-pointer ${missClassFor('merchant-header')}`}
           >
             <div className="text-[12.5px] font-bold tracking-tight text-[#18181b]">
               {isBank ? 'Northstar Bank' : 'Bento & Bowl'}
             </div>
-            <div className="text-[10.5px] text-[#71717a]">
-              {isBank ? 'Instant transfer · Checking' : 'Delivery in 20–30 min'}
+            <div className="text-[10.5px] text-[#71717a] inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="w-1.5 h-1.5 rounded-full bg-[#16a34a] animate-alive-pulse shrink-0"
+              />
+              <span>{isBank ? 'Instant transfer · Checking' : 'Delivery in 20–30 min'}</span>
             </div>
           </button>
 
@@ -91,14 +101,15 @@ function MockAuditPhone({
             data-nid="edit-note-btn"
             aria-label="Edit order note"
             onClick={() => handleTap('edit-note-btn')}
-            className="relative inline-flex items-center justify-center w-5 h-5 rounded bg-[#f4f4f5] text-[10px] font-bold text-[#3f3f46] border-0 cursor-pointer"
+            className={`btn-press relative inline-flex items-center justify-center w-5 h-5 rounded bg-[#f4f4f5] text-[10px] font-bold text-[#3f3f46] border-0 cursor-pointer ${missClassFor('edit-note-btn')}`}
           >
             ✎
             {foundMap.has('edit-note-btn') ? (
               <RedPenOval
                 variant={1}
                 tag={tagFor('edit-note-btn')}
-                className="absolute -inset-2 w-[calc(100%+16px)] h-[calc(100%+16px)]"
+                tagPosition="bottom-left"
+                className="absolute -inset-1.5 w-[calc(100%+12px)] h-[calc(100%+12px)]"
               />
             ) : null}
           </button>
@@ -108,7 +119,7 @@ function MockAuditPhone({
           type="button"
           data-nid="address-row"
           onClick={() => handleTap('address-row')}
-          className="w-full text-left rounded-lg bg-[#fafaf9] border border-[#eceae4] px-3 py-2 cursor-pointer"
+          className={`btn-press w-full text-left rounded-lg bg-[#fafaf9] border border-[#eceae4] px-3 py-1.5 cursor-pointer ${missClassFor('address-row')}`}
         >
           <div className="text-[10px] uppercase tracking-wider text-[#71717a] font-semibold">
             {isBank ? 'Recipient' : 'Deliver to'}
@@ -118,12 +129,12 @@ function MockAuditPhone({
           </div>
         </button>
 
-        <div className="rounded-lg bg-[#fafaf9] border border-[#eceae4] p-3 space-y-2 text-[11.5px]">
+        <div className="rounded-lg bg-[#fafaf9] border border-[#eceae4] p-2.5 space-y-1.5 text-[11.5px]">
           <button
             type="button"
             data-nid="dish-row"
             onClick={() => handleTap('dish-row')}
-            className="w-full flex justify-between bg-transparent border-0 p-0 text-left cursor-pointer"
+            className={`btn-press w-full flex justify-between bg-transparent border-0 p-0 text-left cursor-pointer ${missClassFor('dish-row')}`}
           >
             <span className="text-[#52525b]">
               {isBank ? 'Transfer amount' : 'Spicy Katsu Bowl'}
@@ -137,7 +148,7 @@ function MockAuditPhone({
             type="button"
             data-nid="service-fee-value"
             onClick={() => handleTap('service-fee-value')}
-            className="w-full flex justify-between bg-transparent border-0 p-0 text-left cursor-pointer"
+            className={`btn-press w-full flex justify-between bg-transparent border-0 p-0 text-left cursor-pointer ${missClassFor('service-fee-value')}`}
           >
             <span className="text-[#a1a1aa]">{isBank ? 'Routing fee' : 'Service fee'}</span>
             <span className="relative font-medium text-[#a1a1aa] px-1">
@@ -156,7 +167,7 @@ function MockAuditPhone({
             type="button"
             data-nid="total-row"
             onClick={() => handleTap('total-row')}
-            className="w-full flex justify-between border-t border-[#eceae4] pt-2 font-semibold bg-transparent border-x-0 border-b-0 px-0 pb-0 text-left cursor-pointer"
+            className={`btn-press w-full flex justify-between border-t border-[#eceae4] pt-2 font-semibold bg-transparent border-x-0 border-b-0 px-0 pb-0 text-left cursor-pointer ${missClassFor('total-row')}`}
           >
             <span className="text-[#18181b]">Total</span>
             <span className="text-[#18181b]">{isBank ? '$240.00' : '$19.75'}</span>
@@ -168,7 +179,7 @@ function MockAuditPhone({
             type="button"
             data-nid="checkout-cta"
             onClick={() => handleTap('checkout-cta')}
-            className="relative w-full rounded-lg bg-[#18181b] text-white text-center font-semibold text-xs py-2.5 translate-x-3 border-0 cursor-pointer"
+            className={`btn-press relative w-full rounded-lg bg-[#18181b] text-white text-center font-semibold text-xs py-2.5 translate-x-3 border-0 cursor-pointer ${missClassFor('checkout-cta')}`}
           >
             {isBank ? 'Send $240.00 Now' : 'Place Order · $19.75'}
             {foundMap.has('checkout-cta') || showCoach ? (
@@ -208,10 +219,51 @@ export function PlayStage({
   onCancelGiveUp,
   onConfirmGiveUp,
 }: PlayStageProps) {
+  const penAnchorRef = useRef<HTMLDivElement>(null);
+  const strikeTimerRef = useRef<number | null>(null);
+  const [lastTappedNid, setLastTappedNid] = useState<string | undefined>(undefined);
+  const [penStrike, setPenStrike] = useState<{ key: number; dx: number; dy: number } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (strikeTimerRef.current !== null) {
+        window.clearTimeout(strikeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handlePhonePointerTap = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (target instanceof Element) {
+      const nid = target.closest('[data-nid]')?.getAttribute('data-nid');
+      if (nid) setLastTappedNid(nid);
+    }
+
+    const anchor = penAnchorRef.current;
+    if (!anchor) return;
+    const rect = anchor.getBoundingClientRect();
+    const cx = rect.left + rect.width * 0.25;
+    const cy = rect.top + rect.height * 0.75;
+    const dx = event.clientX - cx;
+    const dy = event.clientY - cy;
+
+    if (strikeTimerRef.current !== null) {
+      window.clearTimeout(strikeTimerRef.current);
+    }
+    setPenStrike({ key: Date.now(), dx, dy });
+    strikeTimerRef.current = window.setTimeout(() => {
+      setPenStrike(null);
+      strikeTimerRef.current = null;
+    }, 240);
+  };
+
   const foundCount = state.sins.filter((s) => s.found).length;
   const remaining = Math.max(0, state.puzzle.sinCount - foundCount);
   const justFound = state.tapFeedback?.kind === 'hit';
   const justMissed = state.tapFeedback?.kind === 'miss';
+  const activeMissedNid = justMissed
+    ? (state.tapFeedback?.targetElementId ?? lastTappedNid)
+    : undefined;
 
   return (
     <div className="@container surface-desk relative h-full w-full flex flex-col justify-between overflow-hidden">
@@ -230,46 +282,64 @@ export function PlayStage({
         symbolsMode={symbolsMode}
       />
 
-      <main className="flex-1 overflow-y-auto px-3 @[640px]:px-6 py-3.5 flex flex-col items-center justify-center gap-3 min-h-0">
-        <div className="w-full max-w-[312px]">
-          {screenSlot ?? (
-            <MockAuditPhone
-              state={state}
-              replayKey={replayKey}
-              symbolsMode={symbolsMode}
-              onTapElement={onTapElement}
-            />
-          )}
-        </div>
-
-        <div className="w-full max-w-[312px] pointer-events-none">
-          {state.round.showCoachMark ? (
-            <CoachMark onDismiss={onDismissCoachMark} />
-          ) : activeHint ? (
-            <div className="pointer-events-auto">
-              <MarginNote
-                kind="hint"
-                headline="Proof hint"
-                spec="IDLE AID"
-                deltaBadge="! HINT"
-                detail={activeHint}
-                onDismiss={onDismissMarginNote}
+      <main className="flex-1 overflow-y-auto px-3 @[640px]:px-6 py-3 flex flex-col items-center justify-start min-h-0">
+        <div className="w-full max-w-[312px] my-auto flex flex-col gap-2.5 animate-sheet-in">
+          <div onClick={handlePhonePointerTap} className="relative w-full">
+            <div
+              ref={penAnchorRef}
+              className="z-30 pointer-events-none absolute -right-2 -top-6 @[420px]:-right-10 @[420px]:top-3 @[640px]:-right-11 w-8 h-8 @[640px]:w-9 @[640px]:h-9"
+            >
+              <ProofPen
+                key={penStrike ? `strike-${penStrike.key}` : 'pen-idle'}
+                state={penStrike ? 'strike' : 'idle'}
+                strikeDx={penStrike?.dx ?? 0}
+                strikeDy={penStrike?.dy ?? 0}
+                className="w-full h-full"
               />
             </div>
-          ) : state.tapFeedback ? (
-            <div className="pointer-events-auto">
-              <MarginNote
-                kind={state.tapFeedback.kind}
-                headline={state.tapFeedback.headline}
-                spec={state.tapFeedback.spec}
-                deltaBadge={
-                  state.tapFeedback.kind === 'hit'
-                    ? `✓ +1 · ${remaining} LEFT`
-                    : `✕ −1 LIFE`
-                }
-                detail={state.tapFeedback.detail}
-                onDismiss={onDismissMarginNote}
+
+            {screenSlot ?? (
+              <MockAuditPhone
+                state={state}
+                replayKey={replayKey}
+                symbolsMode={symbolsMode}
+                missedNid={activeMissedNid}
+                onTapElement={onTapElement}
               />
+            )}
+          </div>
+
+          {state.round.showCoachMark || activeHint || state.tapFeedback ? (
+            <div className="pointer-events-none">
+              {state.round.showCoachMark ? (
+                <CoachMark onDismiss={onDismissCoachMark} />
+              ) : activeHint ? (
+                <div className="pointer-events-auto">
+                  <MarginNote
+                    kind="hint"
+                    headline="Proof hint"
+                    spec="IDLE AID"
+                    deltaBadge="! HINT"
+                    detail={activeHint}
+                    onDismiss={onDismissMarginNote}
+                  />
+                </div>
+              ) : state.tapFeedback ? (
+                <div className="pointer-events-auto">
+                  <MarginNote
+                    kind={state.tapFeedback.kind}
+                    headline={state.tapFeedback.headline}
+                    spec={state.tapFeedback.spec}
+                    deltaBadge={
+                      state.tapFeedback.kind === 'hit'
+                        ? `✓ +1 · ${remaining} LEFT`
+                        : `✕ −1 LIFE`
+                    }
+                    detail={state.tapFeedback.detail}
+                    onDismiss={onDismissMarginNote}
+                  />
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>

@@ -1,0 +1,175 @@
+{
+  "archetypeId": "music-player",
+  "productName": "Wavecraft",
+  "category": "AUDIO",
+  "palettes": ["studio-obsidian", "editorial-mono"],
+  "root": {
+    "id": "mp-screen",
+    "type": "screen",
+    "role": "header",
+    "location": "Now Playing header, top bar",
+    "title": "Now Playing",
+    "subtitle": "Late Night Analog Mix",
+    "leadingIcon": "arrow-left",
+    "trailingIcon": "settings",
+    "children": [
+      {
+        "id": "mp-cover-art",
+        "type": "image",
+        "role": "media",
+        "location": "Album cover artwork, center stage",
+        "art": "album-cover",
+        "aspect": "tall"
+      },
+      {
+        "id": "mp-track-row",
+        "type": "row",
+        "role": "card",
+        "location": "Track metadata row, below artwork",
+        "justify": "between",
+        "children": [
+          {
+            "id": "mp-track-meta",
+            "type": "stack",
+            "gap": "none",
+            "children": [
+              {
+                "id": "mp-track-title",
+                "type": "text",
+                "role": "title",
+                "location": "Track title, player header",
+                "text": "Midnight Echoes",
+                "variant": "title",
+                "truncate": true
+              },
+              {
+                "id": "mp-artist-name",
+                "type": "text",
+                "role": "secondary-text",
+                "location": "Artist subtitle, below track title",
+                "text": "Solis Quartet · Lossless 24-bit",
+                "variant": "caption",
+                "tone": "secondary",
+                "truncate": true
+              }
+            ]
+          },
+          {
+            "id": "mp-like-btn",
+            "type": "icon",
+            "role": "icon-action",
+            "location": "Like track heart icon, track row",
+            "name": "heart",
+            "size": "md",
+            "interactive": true,
+            "containerSurface": "subtle",
+            "label": "Like track"
+          }
+        ]
+      },
+      {
+        "id": "mp-scrub-bar",
+        "type": "progress",
+        "role": "label",
+        "location": "Playback scrubber, middle bar",
+        "label": "01:58",
+        "valueLabel": "03:44",
+        "value": 53,
+        "tone": "accent"
+      },
+      {
+        "id": "mp-controls-row",
+        "type": "row",
+        "surface": "card",
+        "padding": "sm",
+        "justify": "between",
+        "children": [
+          {
+            "id": "mp-vol-btn",
+            "type": "icon",
+            "role": "icon-action",
+            "location": "Volume button, transport strip",
+            "name": "volume",
+            "size": "md",
+            "interactive": true,
+            "containerSurface": "subtle",
+            "label": "Audio output"
+          },
+          {
+            "id": "mp-save-btn",
+            "type": "icon",
+            "role": "icon-action",
+            "location": "Bookmark track icon, transport strip",
+            "name": "bookmark",
+            "size": "md",
+            "interactive": true,
+            "containerSurface": "subtle",
+            "label": "Save to crate"
+          },
+          {
+            "id": "mp-play-cta",
+            "type": "button",
+            "role": "cta",
+            "location": "Primary Pause button, transport center",
+            "label": "Pause",
+            "variant": "primary",
+            "size": "md",
+            "icon": "pause"
+          },
+          {
+            "id": "mp-next-btn",
+            "type": "icon",
+            "role": "icon-action",
+            "location": "Skip forward icon, transport strip",
+            "name": "skip-forward",
+            "size": "md",
+            "interactive": true,
+            "containerSurface": "subtle",
+            "label": "Next track"
+          },
+          {
+            "id": "mp-share-btn",
+            "type": "icon",
+            "role": "icon-action",
+            "location": "Share track icon, transport strip",
+            "name": "share",
+            "size": "md",
+            "interactive": true,
+            "containerSurface": "subtle",
+            "label": "Share track"
+          }
+        ]
+      },
+      {
+        "id": "mp-queue-row",
+        "type": "row",
+        "role": "row-item",
+        "location": "Up Next queue strip, bottom card",
+        "surface": "subtle",
+        "padding": "sm",
+        "justify": "between",
+        "children": [
+          {
+            "id": "mp-queue-label",
+            "type": "text",
+            "role": "badge",
+            "location": "Up Next label, queue row",
+            "text": "UP NEXT · Glass Harbor",
+            "variant": "caption",
+            "tone": "secondary",
+            "truncate": true
+          },
+          {
+            "id": "mp-queue-time",
+            "type": "text",
+            "role": "price",
+            "location": "Next track runtime, queue row",
+            "text": "04:12",
+            "variant": "mono",
+            "tone": "secondary"
+          }
+        ]
+      }
+    ]
+  }
+}

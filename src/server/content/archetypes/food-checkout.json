@@ -1,0 +1,204 @@
+{
+  "archetypeId": "food-checkout",
+  "productName": "Bento & Bowl",
+  "category": "CHECKOUT",
+  "palettes": ["warm-stone", "studio-obsidian"],
+  "root": {
+    "id": "fc-screen",
+    "type": "screen",
+    "role": "header",
+    "location": "Merchant header, top bar",
+    "title": "Bento & Bowl",
+    "subtitle": "Delivery in 20–30 min",
+    "leadingIcon": "arrow-left",
+    "trailingIcon": "shopping-bag",
+    "children": [
+      {
+        "id": "fc-tabs",
+        "type": "tabs",
+        "role": "nav-tab",
+        "location": "Fulfillment switcher, below header",
+        "activeId": "delivery",
+        "items": [
+          { "id": "delivery", "label": "Delivery", "icon": "shopping-bag" },
+          { "id": "pickup", "label": "Pickup", "icon": "map-pin" }
+        ]
+      },
+      {
+        "id": "fc-hero-art",
+        "type": "image",
+        "role": "media",
+        "location": "Dish preview photo, top card",
+        "art": "food-bowl",
+        "aspect": "wide",
+        "caption": "Spicy Katsu Bowl · Sesame Slaw"
+      },
+      {
+        "id": "fc-order-card",
+        "type": "stack",
+        "role": "card",
+        "location": "Order item card, middle section",
+        "surface": "card",
+        "padding": "sm",
+        "gap": "xs",
+        "children": [
+          {
+            "id": "fc-item-row",
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "id": "fc-item-title",
+                "type": "text",
+                "role": "title",
+                "location": "Dish title, order card",
+                "text": "Spicy Katsu Bowl",
+                "variant": "heading",
+                "truncate": true
+              },
+              {
+                "id": "fc-fav-btn",
+                "type": "icon",
+                "role": "icon-action",
+                "location": "Save dish heart icon, item row",
+                "name": "heart",
+                "size": "md",
+                "interactive": true,
+                "containerSurface": "subtle",
+                "label": "Save dish"
+              }
+            ]
+          },
+          {
+            "id": "fc-item-note",
+            "type": "text",
+            "role": "secondary-text",
+            "location": "Kitchen note caption, item card",
+            "text": "Extra chili crisp · No peanuts · Leave at front desk",
+            "variant": "caption",
+            "tone": "secondary"
+          },
+          {
+            "id": "fc-meta-chips",
+            "type": "row",
+            "gap": "xs",
+            "wrap": true,
+            "children": [
+              {
+                "id": "fc-chip-eta",
+                "type": "chip",
+                "role": "chip",
+                "location": "ETA badge, order card",
+                "label": "20–30 min",
+                "icon": "clock",
+                "tone": "success"
+              },
+              {
+                "id": "fc-chip-rating",
+                "type": "chip",
+                "role": "badge",
+                "location": "Rating badge, order card",
+                "label": "4.9 Rating",
+                "icon": "star",
+                "tone": "neutral"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fc-totals-list",
+        "type": "list",
+        "divided": true,
+        "surface": "subtle",
+        "padding": "sm",
+        "children": [
+          {
+            "id": "fc-subtotal-row",
+            "type": "row",
+            "role": "row-item",
+            "location": "Subtotal row, totals summary",
+            "justify": "between",
+            "children": [
+              {
+                "id": "fc-subtotal-label",
+                "type": "text",
+                "role": "label",
+                "location": "Subtotal label, fee summary",
+                "text": "Order subtotal",
+                "variant": "body",
+                "tone": "secondary"
+              },
+              {
+                "id": "fc-subtotal-val",
+                "type": "text",
+                "role": "price",
+                "location": "Subtotal amount, fee summary",
+                "text": "$16.50",
+                "variant": "price"
+              }
+            ]
+          },
+          {
+            "id": "fc-fee-row",
+            "type": "row",
+            "role": "row-item",
+            "location": "Service fee row, totals summary",
+            "justify": "between",
+            "children": [
+              {
+                "id": "fc-fee-label",
+                "type": "text",
+                "role": "label",
+                "location": "Service fee label, fee summary",
+                "text": "Service fee",
+                "variant": "body",
+                "tone": "secondary"
+              },
+              {
+                "id": "fc-fee-val",
+                "type": "text",
+                "role": "price",
+                "location": "Service fee amount, fee summary",
+                "text": "$3.25",
+                "variant": "price"
+              }
+            ]
+          },
+          {
+            "id": "fc-total-row",
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "id": "fc-total-label",
+                "type": "text",
+                "text": "Total",
+                "variant": "heading"
+              },
+              {
+                "id": "fc-total-val",
+                "type": "text",
+                "role": "price",
+                "location": "Final total amount, totals summary",
+                "text": "$19.75",
+                "variant": "price"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fc-place-cta",
+        "type": "button",
+        "role": "cta",
+        "location": "Primary Place Order CTA, bottom bar",
+        "label": "Place Order · $19.75",
+        "variant": "primary",
+        "size": "lg",
+        "fullWidth": true,
+        "icon": "lock"
+      }
+    ]
+  }
+}

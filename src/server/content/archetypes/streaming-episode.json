@@ -1,0 +1,159 @@
+{
+  "archetypeId": "streaming-episode",
+  "productName": "CineReel",
+  "category": "STREAMING",
+  "palettes": ["studio-obsidian", "sky-daylight"],
+  "root": {
+    "id": "se-screen",
+    "type": "screen",
+    "role": "header",
+    "location": "Episode header, top bar",
+    "title": "The Lighthouse Archive",
+    "subtitle": "Season 2 · Episode 4 · 48m",
+    "leadingIcon": "arrow-left",
+    "trailingIcon": "bookmark",
+    "children": [
+      {
+        "id": "se-video-art",
+        "type": "image",
+        "role": "media",
+        "location": "Episode player thumbnail, top card",
+        "art": "video-thumb",
+        "aspect": "wide",
+        "caption": "S2 E4: Glass Signal · 26m remaining"
+      },
+      {
+        "id": "se-title-block",
+        "type": "stack",
+        "gap": "xs",
+        "children": [
+          {
+            "id": "se-ep-title",
+            "type": "text",
+            "role": "title",
+            "location": "Episode title heading, below player",
+            "text": "Glass Signal",
+            "variant": "title"
+          },
+          {
+            "id": "se-spec-chips",
+            "type": "row",
+            "gap": "xs",
+            "wrap": true,
+            "children": [
+              {
+                "id": "se-chip-match",
+                "type": "chip",
+                "role": "badge",
+                "location": "Match score chip, metadata strip",
+                "label": "94% Match",
+                "tone": "success"
+              },
+              {
+                "id": "se-chip-4k",
+                "type": "chip",
+                "role": "chip",
+                "location": "Video quality pill, metadata strip",
+                "label": "4K HDR"
+              },
+              {
+                "id": "se-chip-cc",
+                "type": "chip",
+                "label": "CC Subtitles"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "se-action-row",
+        "type": "row",
+        "gap": "sm",
+        "children": [
+          {
+            "id": "se-resume-cta",
+            "type": "button",
+            "role": "cta",
+            "location": "Primary Resume button, below episode header",
+            "label": "Resume Episode",
+            "variant": "primary",
+            "size": "md",
+            "fullWidth": true,
+            "icon": "play"
+          },
+          {
+            "id": "se-watchlist-btn",
+            "type": "button",
+            "role": "label",
+            "location": "Watchlist secondary button, action row",
+            "label": "Watchlist",
+            "variant": "secondary",
+            "size": "md",
+            "icon": "plus"
+          }
+        ]
+      },
+      {
+        "id": "se-notes-card",
+        "type": "stack",
+        "role": "card",
+        "location": "Episode synopsis card",
+        "surface": "card",
+        "padding": "sm",
+        "gap": "xs",
+        "children": [
+          {
+            "id": "se-notes-head",
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "id": "se-notes-title",
+                "type": "text",
+                "text": "Episode Synopsis",
+                "variant": "heading"
+              },
+              {
+                "id": "se-share-btn",
+                "type": "icon",
+                "role": "icon-action",
+                "location": "Share episode icon, synopsis header",
+                "name": "share",
+                "size": "sm",
+                "interactive": true,
+                "containerSurface": "subtle",
+                "label": "Share episode"
+              }
+            ]
+          },
+          {
+            "id": "se-notes-body",
+            "type": "text",
+            "role": "secondary-text",
+            "location": "Episode description text, synopsis card",
+            "text": "Mira decodes the offshore beacon log before coastal maintenance cuts power to Sector 4.",
+            "variant": "body",
+            "tone": "secondary"
+          }
+        ]
+      },
+      {
+        "id": "se-download-row",
+        "type": "stack",
+        "role": "row-item",
+        "location": "Offline download toggle, bottom card",
+        "surface": "subtle",
+        "padding": "sm",
+        "children": [
+          {
+            "id": "se-download-toggle",
+            "type": "toggle",
+            "label": "Auto-download next episode",
+            "description": "Wi-Fi only · 680 MB available",
+            "checked": true
+          }
+        ]
+      }
+    ]
+  }
+}

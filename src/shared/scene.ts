@@ -462,3 +462,11 @@ export interface ProductScene {
   paletteId: ProductPaletteId;
   root: ScreenNode;
 }
+
+export interface ProductArchetype {
+  archetypeId: string;
+  productName: string;
+  category: string;
+  palettes: [ProductPaletteId, ProductPaletteId];
+  root: ScreenNode;
+}

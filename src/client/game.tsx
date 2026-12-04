@@ -18,7 +18,7 @@ import {
   openShareSheet,
   promptLogin,
 } from './lib/host';
-import { playMissThud, playPenHit } from './lib/sound';
+import { playMissThud, playPaperFlip, playPenHit, playStampThud } from './lib/sound';
 
 function createInitialGameState(): MockScreenState {
   const host = getHostContext();
@@ -91,6 +91,9 @@ export function App() {
       );
       const allFound = nextSins.every((s) => s.found);
       playPenHit(soundEnabled);
+      if (allFound) {
+        playStampThud(soundEnabled, 0.22);
+      }
       setReplayKey((k) => k + 1);
       setState((prev) => ({
         ...prev,
@@ -114,6 +117,9 @@ export function App() {
     const nextStrikes = Math.min(state.round.maxStrikes, state.round.strikes + 1);
     const outOfStrikes = nextStrikes >= state.round.maxStrikes;
     playMissThud(soundEnabled);
+    if (outOfStrikes) {
+      playStampThud(soundEnabled, 0.22);
+    }
     setReplayKey((k) => k + 1);
     setState((prev) => ({
       ...prev,
@@ -202,8 +208,14 @@ export function App() {
               },
             }))
           }
-          onSelectArchiveIssue={() => setState(MOCK_STATES['practice-result'])}
-          onPlayToday={() => setState(MOCK_STATES['active-play'])}
+          onSelectArchiveIssue={() => {
+            playPaperFlip(soundEnabled);
+            setState(MOCK_STATES['practice-result']);
+          }}
+          onPlayToday={() => {
+            playPaperFlip(soundEnabled);
+            setState(MOCK_STATES['active-play']);
+          }}
         />
       </div>
     );
@@ -218,7 +230,11 @@ export function App() {
         soundEnabled={soundEnabled}
         timerHidden={timerHidden}
         symbolsMode={symbolsMode}
-        onToggleSound={() => setSoundEnabled((v) => !v)}
+        onToggleSound={() => {
+          const next = !soundEnabled;
+          setSoundEnabled(next);
+          if (next) playPaperFlip(true);
+        }}
         onToggleTimer={() => setTimerHidden((v) => !v)}
         onToggleSymbols={() => setSymbolsMode((v) => !v)}
         onTapElement={handleTapElement}
@@ -240,19 +256,23 @@ export function App() {
             state.round.hintText ?? 'Inspect small interactive icons and subtle fee contrast.',
           )
         }
-        onOpenGiveUp={() =>
+        onOpenGiveUp={() => {
+          playPaperFlip(soundEnabled);
           setState((prev) => ({
             ...prev,
             round: { ...prev.round, showGiveUpConfirm: true },
-          }))
-        }
-        onCancelGiveUp={() =>
+          }));
+        }}
+        onCancelGiveUp={() => {
+          playPaperFlip(soundEnabled);
           setState((prev) => ({
             ...prev,
             round: { ...prev.round, showGiveUpConfirm: false },
-          }))
-        }
-        onConfirmGiveUp={() =>
+          }));
+        }}
+        onConfirmGiveUp={() => {
+          playPaperFlip(soundEnabled);
+          playStampThud(soundEnabled, 0.22);
           setState((prev) => ({
             ...prev,
             round: {
@@ -260,8 +280,8 @@ export function App() {
               showGiveUpConfirm: false,
               status: 'gave-up',
             },
-          }))
-        }
+          }));
+        }}
       />
     </div>
   );

@@ -42,7 +42,7 @@ export function MarginNote({
     <div
       role="status"
       aria-live="polite"
-      className={`surface-tag rounded-xl pl-3 pr-2 py-2.5 flex items-center gap-2.5 border-l-4 ${borderClass} ${className}`}
+      className={`surface-tag rounded-xl pl-3 pr-2 py-2.5 flex items-center gap-2.5 border-l-4 animate-dialog-rise ${borderClass} ${className}`}
     >
       <MarginBracket
         side="left"

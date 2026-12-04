@@ -8,9 +8,11 @@ export interface SceneViewProps {
   foundSinIds?: ReadonlySet<string> | undefined;
   foundSinOrder?: ReadonlyMap<string, number> | undefined;
   coachSinId?: string | undefined;
+  missedNid?: string | undefined;
   symbolsMode?: boolean | undefined;
   compact?: boolean;
   shake?: boolean;
+  tremble?: boolean;
   replayKey?: number;
   onTapNode?: ((nid: string) => void) | undefined;
   className?: string;
@@ -25,9 +27,11 @@ export function SceneView({
   foundSinIds,
   foundSinOrder,
   coachSinId,
+  missedNid,
   symbolsMode,
   compact = false,
   shake = false,
+  tremble = false,
   replayKey = 0,
   onTapNode,
   className = '',
@@ -55,7 +59,7 @@ export function SceneView({
         color: palette.textPrimary,
       }}
       className={`mock-screen-isolated rounded-2xl overflow-hidden border shadow-[var(--shadow-device)] select-none ${
-        shake ? 'animate-miss-shake' : ''
+        shake ? 'animate-miss-shake' : tremble ? 'animate-paper-tremble' : ''
       } ${onTapNode ? 'cursor-pointer' : ''} ${className}`}
     >
       <DeviceStatusBar polarity={palette.polarity} notch={!compact} />
@@ -63,11 +67,14 @@ export function SceneView({
         node={scene.root}
         ctx={{
           palette,
+          archetypeId: scene.archetypeId,
           foundSinIds,
           foundSinOrder,
           coachSinId,
+          missedNid,
           symbolsMode,
           compact,
+          interactive: Boolean(onTapNode),
         }}
       />
     </div>

@@ -53,8 +53,11 @@ export function WorstSinVote({
             >
               <span
                 aria-hidden="true"
-                style={{ width: `${pct}%` }}
-                className={`absolute inset-y-0 left-0 transition-all duration-300 ${
+                style={{
+                  transform: `scaleX(${pct / 100})`,
+                  transformOrigin: 'left',
+                }}
+                className={`w-full absolute inset-y-0 left-0 transition-transform duration-220 [transition-timing-function:var(--spring-settle)] ${
                   isSelected ? 'bg-[var(--proof-red-soft)]' : 'bg-[var(--bg-paper-sunk)]'
                 }`}
               />

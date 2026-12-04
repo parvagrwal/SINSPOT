@@ -1,0 +1,235 @@
+{
+  "archetypeId": "chat-thread",
+  "productName": "SignalDesk",
+  "category": "MESSAGING",
+  "palettes": ["ledger-slate", "botanical-mint"],
+  "root": {
+    "id": "ct-screen",
+    "type": "screen",
+    "role": "header",
+    "location": "Channel header, top bar",
+    "title": "#product-launch",
+    "subtitle": "4 members online · v2.4 Release",
+    "leadingIcon": "arrow-left",
+    "trailingIcon": "settings",
+    "children": [
+      {
+        "id": "ct-pinned-bar",
+        "type": "row",
+        "surface": "accent",
+        "padding": "xs",
+        "justify": "between",
+        "children": [
+          {
+            "id": "ct-pinned-text",
+            "type": "text",
+            "role": "badge",
+            "location": "Pinned release brief bar, top",
+            "text": "PINNED · Design spec v2.4 signed off",
+            "variant": "caption",
+            "tone": "primary",
+            "weight": "semibold",
+            "truncate": true
+          },
+          {
+            "id": "ct-pin-btn",
+            "type": "icon",
+            "role": "icon-action",
+            "location": "Bookmark pinned note icon, top bar",
+            "name": "bookmark",
+            "size": "sm",
+            "interactive": true,
+            "containerSurface": "none",
+            "label": "View pinned"
+          }
+        ]
+      },
+      {
+        "id": "ct-messages-list",
+        "type": "list",
+        "role": "card",
+        "location": "Conversation messages card",
+        "divided": true,
+        "surface": "card",
+        "padding": "sm",
+        "children": [
+          {
+            "id": "ct-msg-1",
+            "type": "row",
+            "role": "row-item",
+            "location": "First message row, thread list",
+            "align": "start",
+            "gap": "sm",
+            "children": [
+              {
+                "id": "ct-msg-1-av",
+                "type": "avatar",
+                "initials": "AL",
+                "size": "sm",
+                "status": "online"
+              },
+              {
+                "id": "ct-msg-1-body",
+                "type": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "id": "ct-msg-1-head",
+                    "type": "row",
+                    "justify": "between",
+                    "children": [
+                      {
+                        "id": "ct-msg-1-name",
+                        "type": "text",
+                        "role": "title",
+                        "location": "Sender name, first message",
+                        "text": "Avery Lin",
+                        "variant": "heading"
+                      },
+                      {
+                        "id": "ct-msg-1-time",
+                        "type": "text",
+                        "text": "09:41",
+                        "variant": "mono",
+                        "tone": "muted"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ct-msg-1-text",
+                    "type": "text",
+                    "role": "secondary-text",
+                    "location": "First message text, thread list",
+                    "text": "Header contrast clears 7.2:1 on mobile and desktop.",
+                    "variant": "body",
+                    "tone": "secondary"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ct-msg-2",
+            "type": "row",
+            "align": "start",
+            "gap": "sm",
+            "children": [
+              {
+                "id": "ct-msg-2-av",
+                "type": "avatar",
+                "initials": "JP",
+                "size": "sm",
+                "status": "online"
+              },
+              {
+                "id": "ct-msg-2-body",
+                "type": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "id": "ct-msg-2-head",
+                    "type": "row",
+                    "justify": "between",
+                    "children": [
+                      {
+                        "id": "ct-msg-2-name",
+                        "type": "text",
+                        "role": "label",
+                        "location": "Second sender name, thread list",
+                        "text": "Jordan Park",
+                        "variant": "heading"
+                      },
+                      {
+                        "id": "ct-msg-2-time",
+                        "type": "text",
+                        "text": "09:43",
+                        "variant": "mono",
+                        "tone": "muted"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ct-msg-2-text",
+                    "type": "text",
+                    "text": "All 14 screen templates passed 320px width checks.",
+                    "variant": "body",
+                    "tone": "secondary"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ct-msg-3",
+            "type": "row",
+            "align": "start",
+            "gap": "sm",
+            "children": [
+              {
+                "id": "ct-msg-3-av",
+                "type": "avatar",
+                "initials": "MK",
+                "size": "sm",
+                "status": "online"
+              },
+              {
+                "id": "ct-msg-3-body",
+                "type": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "id": "ct-msg-3-head",
+                    "type": "row",
+                    "justify": "between",
+                    "children": [
+                      {
+                        "id": "ct-msg-3-name",
+                        "type": "text",
+                        "text": "Mina Kaur",
+                        "variant": "heading"
+                      },
+                      {
+                        "id": "ct-msg-3-time",
+                        "type": "text",
+                        "text": "09:44",
+                        "variant": "mono",
+                        "tone": "muted"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ct-msg-3-text",
+                    "type": "text",
+                    "text": "Shipping release build right after final sign-off.",
+                    "variant": "body",
+                    "tone": "secondary"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ct-composer-input",
+        "type": "input",
+        "role": "input",
+        "location": "Message reply input, bottom bar",
+        "value": "Looks great — let us deploy at noon.",
+        "placeholder": "Write a reply...",
+        "trailingIcon": "sparkles"
+      },
+      {
+        "id": "ct-send-cta",
+        "type": "button",
+        "role": "cta",
+        "location": "Primary Send Reply CTA, bottom bar",
+        "label": "Send Reply",
+        "variant": "primary",
+        "size": "md",
+        "fullWidth": true,
+        "icon": "send"
+      }
+    ]
+  }
+}

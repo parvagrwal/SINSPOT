@@ -1,0 +1,216 @@
+{
+  "archetypeId": "fitness-summary",
+  "productName": "PaceLab",
+  "category": "HEALTH",
+  "palettes": ["botanical-mint", "studio-obsidian"],
+  "root": {
+    "id": "fs-screen",
+    "type": "screen",
+    "role": "header",
+    "location": "Workout header, top bar",
+    "title": "Morning Run",
+    "subtitle": "Riverside Loop · 06:30 AM",
+    "leadingIcon": "arrow-left",
+    "trailingIcon": "flame",
+    "children": [
+      {
+        "id": "fs-kpi-grid",
+        "type": "grid",
+        "columns": 3,
+        "gap": "sm",
+        "children": [
+          {
+            "id": "fs-kpi-dist",
+            "type": "stack",
+            "role": "card",
+            "location": "Distance metric tile, telemetry grid",
+            "surface": "card",
+            "padding": "sm",
+            "gap": "none",
+            "children": [
+              {
+                "id": "fs-dist-val",
+                "type": "text",
+                "role": "title",
+                "location": "Distance value, metric tile",
+                "text": "6.4 km",
+                "variant": "heading"
+              },
+              {
+                "id": "fs-dist-label",
+                "type": "text",
+                "role": "label",
+                "location": "Distance label, metric tile",
+                "text": "Distance",
+                "variant": "caption",
+                "tone": "secondary"
+              }
+            ]
+          },
+          {
+            "id": "fs-kpi-time",
+            "type": "stack",
+            "surface": "card",
+            "padding": "sm",
+            "gap": "none",
+            "children": [
+              {
+                "id": "fs-time-val",
+                "type": "text",
+                "role": "price",
+                "location": "Elapsed duration value, metric tile",
+                "text": "31:18",
+                "variant": "heading"
+              },
+              {
+                "id": "fs-time-label",
+                "type": "text",
+                "text": "Duration",
+                "variant": "caption",
+                "tone": "secondary"
+              }
+            ]
+          },
+          {
+            "id": "fs-kpi-pace",
+            "type": "stack",
+            "surface": "card",
+            "padding": "sm",
+            "gap": "none",
+            "children": [
+              {
+                "id": "fs-pace-val",
+                "type": "text",
+                "text": "4:53",
+                "variant": "heading"
+              },
+              {
+                "id": "fs-pace-label",
+                "type": "text",
+                "text": "Avg /km",
+                "variant": "caption",
+                "tone": "secondary"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fs-pace-art",
+        "type": "image",
+        "role": "media",
+        "location": "Pace split sparkline chart, middle card",
+        "art": "sparkline",
+        "aspect": "banner",
+        "caption": "Negative split across final 2 km"
+      },
+      {
+        "id": "fs-goal-card",
+        "type": "stack",
+        "surface": "card",
+        "padding": "sm",
+        "gap": "xs",
+        "children": [
+          {
+            "id": "fs-goal-progress",
+            "type": "progress",
+            "label": "Weekly distance target",
+            "valueLabel": "28 / 35 km",
+            "value": 80,
+            "tone": "success"
+          },
+          {
+            "id": "fs-goal-chips",
+            "type": "row",
+            "gap": "xs",
+            "wrap": true,
+            "children": [
+              {
+                "id": "fs-hr-chip",
+                "type": "chip",
+                "role": "badge",
+                "location": "Heart rate badge, weekly card",
+                "label": "Avg 152 bpm",
+                "icon": "heart",
+                "tone": "success"
+              },
+              {
+                "id": "fs-kcal-chip",
+                "type": "chip",
+                "role": "chip",
+                "location": "Calories pill, weekly card",
+                "label": "412 kcal",
+                "icon": "flame"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fs-splits-list",
+        "type": "list",
+        "divided": true,
+        "surface": "subtle",
+        "padding": "sm",
+        "children": [
+          {
+            "id": "fs-split-1",
+            "type": "row",
+            "role": "row-item",
+            "location": "First split row, splits list",
+            "justify": "between",
+            "children": [
+              {
+                "id": "fs-split-1-label",
+                "type": "text",
+                "role": "secondary-text",
+                "location": "Warmup split label, splits list",
+                "text": "KM 1–3 · Warmup",
+                "variant": "body",
+                "tone": "secondary"
+              },
+              {
+                "id": "fs-split-1-val",
+                "type": "text",
+                "text": "4:59 /km",
+                "variant": "mono"
+              }
+            ]
+          },
+          {
+            "id": "fs-split-2",
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "id": "fs-split-2-label",
+                "type": "text",
+                "text": "KM 4–6 · Tempo Finish",
+                "variant": "body",
+                "tone": "secondary"
+              },
+              {
+                "id": "fs-split-2-val",
+                "type": "text",
+                "text": "4:46 /km",
+                "variant": "mono",
+                "tone": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fs-save-cta",
+        "type": "button",
+        "role": "cta",
+        "location": "Primary Save Workout CTA, bottom bar",
+        "label": "Save Workout Log",
+        "variant": "primary",
+        "size": "lg",
+        "fullWidth": true,
+        "icon": "check"
+      }
+    ]
+  }
+}
