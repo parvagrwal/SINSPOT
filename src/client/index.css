@@ -1,2 +1,350 @@
 @import './fonts.css';
 @import 'tailwindcss';
+@source "./";
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, .dark, .dark *, .theme-dark, .theme-dark *));
+
+@theme {
+  --font-display: 'Ortica', 'Georgia', serif;
+  --font-display-angular: 'Ortica Angular', 'Ortica', 'Georgia', serif;
+  --font-sans: 'Apfel Grotezk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Commit Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-hand: 'Excalifont', 'Comic Sans MS', cursive;
+
+  --color-desk: var(--bg-desk);
+  --color-paper: var(--bg-paper);
+  --color-paper-sunk: var(--bg-paper-sunk);
+  --color-paper-elevated: var(--bg-paper-elevated);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-hairline: var(--border-hairline);
+  --color-hairline-strong: var(--border-strong);
+  --color-proof-red: var(--proof-red);
+  --color-proof-red-soft: var(--proof-red-soft);
+  --color-approval-forest: var(--approval-forest);
+  --color-approval-forest-soft: var(--approval-forest-soft);
+  --color-warning-ochre: var(--warning-ochre);
+  --color-warning-ochre-soft: var(--warning-ochre-soft);
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Archival proof paper & drafting dot-grid */
+  --bg-desk: #f4efe4;
+  --bg-paper: #faf7f0;
+  --bg-paper-sunk: #ece5d5;
+  --bg-paper-elevated: #fffdf8;
+  --dot-color: rgba(22, 19, 17, 0.11);
+  --dot-step: 16px;
+
+  /* Hairlines & rules */
+  --border-hairline: #dcd4c4;
+  --border-strong: #b9ae9a;
+
+  /* Charcoal ink hierarchy */
+  --ink-primary: #161311;
+  --ink-secondary: #686158;
+  --ink-muted: #8a8175;
+
+  /* Semantic proof inks */
+  --proof-red: #e03e2d;
+  --proof-red-soft: rgba(224, 62, 45, 0.1);
+  --approval-forest: #1b7a4e;
+  --approval-forest-soft: rgba(27, 122, 78, 0.11);
+  --warning-ochre: #c47f00;
+  --warning-ochre-soft: rgba(196, 127, 0, 0.12);
+
+  /* Tactile paper elevation */
+  --shadow-sheet:
+    0 1px 2px rgba(22, 19, 17, 0.06),
+    0 10px 26px -12px rgba(22, 19, 17, 0.14);
+  --shadow-tag: 0 2px 10px rgba(22, 19, 17, 0.1);
+  --shadow-device:
+    0 2px 4px rgba(22, 19, 17, 0.08),
+    0 18px 38px -14px rgba(22, 19, 17, 0.22);
+
+  /* Shimmer gradient stops */
+  --shimmer-base: rgba(220, 212, 196, 0.35);
+  --shimmer-peak: rgba(255, 253, 248, 0.75);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    /* Studio cutting mat */
+    --bg-desk: #151311;
+    --bg-paper: #1e1b18;
+    --bg-paper-sunk: #100e0c;
+    --bg-paper-elevated: #25211d;
+    --dot-color: rgba(244, 239, 228, 0.045);
+
+    --border-hairline: #302b25;
+    --border-strong: #4a4239;
+
+    --ink-primary: #ede7da;
+    --ink-secondary: #a79f93;
+    --ink-muted: #7c7469;
+
+    --proof-red: #ff5a43;
+    --proof-red-soft: rgba(255, 90, 67, 0.16);
+    --approval-forest: #2ba86e;
+    --approval-forest-soft: rgba(43, 168, 110, 0.16);
+    --warning-ochre: #e69f1a;
+    --warning-ochre-soft: rgba(230, 159, 26, 0.16);
+
+    --shadow-sheet:
+      0 1px 3px rgba(0, 0, 0, 0.4),
+      0 14px 32px -12px rgba(0, 0, 0, 0.65);
+    --shadow-tag: 0 4px 14px rgba(0, 0, 0, 0.5);
+    --shadow-device:
+      0 2px 6px rgba(0, 0, 0, 0.5),
+      0 20px 44px -12px rgba(0, 0, 0, 0.75);
+
+    --shimmer-base: rgba(48, 43, 37, 0.55);
+    --shimmer-peak: rgba(74, 66, 57, 0.45);
+  }
+}
+
+[data-theme='dark'],
+.dark,
+.theme-dark {
+  color-scheme: dark;
+
+  --bg-desk: #151311;
+  --bg-paper: #1e1b18;
+  --bg-paper-sunk: #100e0c;
+  --bg-paper-elevated: #25211d;
+  --dot-color: rgba(244, 239, 228, 0.045);
+
+  --border-hairline: #302b25;
+  --border-strong: #4a4239;
+
+  --ink-primary: #ede7da;
+  --ink-secondary: #a79f93;
+  --ink-muted: #7c7469;
+
+  --proof-red: #ff5a43;
+  --proof-red-soft: rgba(255, 90, 67, 0.16);
+  --approval-forest: #2ba86e;
+  --approval-forest-soft: rgba(43, 168, 110, 0.16);
+  --warning-ochre: #e69f1a;
+  --warning-ochre-soft: rgba(230, 159, 26, 0.16);
+
+  --shadow-sheet:
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    0 14px 32px -12px rgba(0, 0, 0, 0.65);
+  --shadow-tag: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --shadow-device:
+    0 2px 6px rgba(0, 0, 0, 0.5),
+    0 20px 44px -12px rgba(0, 0, 0, 0.75);
+
+  --shimmer-base: rgba(48, 43, 37, 0.55);
+  --shimmer-peak: rgba(74, 66, 57, 0.45);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-desk);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  a,
+  [role='button'] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--proof-red);
+    outline-offset: 2px;
+  }
+}
+
+/* Tactile drafting desk & archival proof surfaces */
+.surface-desk {
+  background-color: var(--bg-desk);
+  background-image: radial-gradient(circle, var(--dot-color) 1px, transparent 1px);
+  background-size: var(--dot-step) var(--dot-step);
+  background-position: 0 0;
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+}
+
+.surface-paper {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-sheet);
+  color: var(--ink-primary);
+}
+
+.surface-paper-sunk {
+  background-color: var(--bg-paper-sunk);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+}
+
+.surface-tag {
+  background-color: var(--bg-paper-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-tag);
+  color: var(--ink-primary);
+}
+
+/* Mock screens inside device frame always retain their own curated palette */
+.mock-screen-isolated {
+  color-scheme: normal;
+  isolation: isolate;
+}
+
+/* Typography helpers */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.font-display-angular {
+  font-family: var(--font-display-angular);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.font-sans-ui {
+  font-family: var(--font-sans);
+}
+
+.font-spec {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.font-margin {
+  font-family: var(--font-hand);
+}
+
+/* Signature craft animations */
+@keyframes sinspot-pen-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sinspot-stamp-slam {
+  0% {
+    opacity: 0;
+    transform: scale(1.22) rotate(var(--stamp-rot, -6deg));
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(var(--stamp-rot, -6deg));
+  }
+}
+
+@keyframes sinspot-miss-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes sinspot-forest-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--approval-forest-soft);
+  }
+  50% {
+    box-shadow: 0 0 0 6px var(--approval-forest-soft);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes sinspot-paper-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.animate-pen-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sinspot-pen-draw 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-stamp-slam {
+  animation: sinspot-stamp-slam 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-miss-shake {
+  animation: sinspot-miss-shake 120ms ease-in-out;
+}
+
+.animate-forest-pulse {
+  animation: sinspot-forest-pulse 280ms ease-out;
+}
+
+.paper-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--shimmer-base) 25%,
+    var(--shimmer-peak) 50%,
+    var(--shimmer-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: sinspot-paper-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pen-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .animate-stamp-slam {
+    animation: none;
+    opacity: 1;
+    transform: scale(1) rotate(var(--stamp-rot, -6deg));
+  }
+
+  .animate-miss-shake,
+  .animate-forest-pulse,
+  .paper-shimmer {
+    animation: none;
+  }
+}
