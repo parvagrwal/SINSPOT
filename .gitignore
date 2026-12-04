@@ -2,3 +2,9 @@ node_modules
 .DS_Store
 dist
 .env
+.env.*
+*.log
+coverage
+.vitest
+AGENTS.md
+SINSPOT-Visual-First-Implementation-Plan-FINAL.md
