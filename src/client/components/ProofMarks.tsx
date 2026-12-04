@@ -8,27 +8,43 @@ export interface RedPenOvalProps {
   color?: string;
 }
 
-const OVAL_PATHS: readonly [string, string, string] = [
-  // Variant 0: slightly tilted hand-drawn loop with natural tail overlap
-  'M 14 25 C 12 9, 44 4, 72 6 C 102 8, 114 18, 111 32 C 108 46, 78 52, 46 50 C 18 48, 6 38, 11 22 C 13 15, 22 10, 31 9',
-  // Variant 1: tighter sweep starting top-right
-  'M 96 12 C 114 18, 114 38, 92 47 C 66 54, 24 51, 10 38 C 2 28, 12 10, 44 6 C 72 3, 98 8, 106 18',
-  // Variant 2: brisk double-stroke editor loop
-  'M 20 13 C 46 4, 92 5, 108 19 C 118 30, 104 47, 68 50 C 32 53, 8 43, 8 28 C 8 15, 26 9, 52 8',
+const OVAL_PATHS: readonly [
+  { primary: string; echo: string },
+  { primary: string; echo: string },
+  { primary: string; echo: string },
+] = [
+  {
+    // Variant 0: natural full-loop sweep starting bottom-left with top-left tail overlap
+    primary:
+      'M 18 43 C 5 35, 5 16, 22 9 C 46 2, 88 3, 107 13 C 119 20, 117 38, 99 46 C 74 54, 29 52, 12 40 C 5 33, 8 18, 28 11 C 37 8, 46 7, 53 7',
+    echo: 'M 14 28 C 12 14, 38 6, 70 7 C 98 8, 113 18, 110 31',
+  },
+  {
+    // Variant 1: top-right entry with expressive bottom-right double pass
+    primary:
+      'M 96 10 C 115 17, 117 35, 99 45 C 76 54, 28 53, 11 41 C 2 33, 5 15, 29 8 C 58 2, 95 5, 109 18 C 115 24, 113 33, 104 39',
+    echo: 'M 25 47 C 52 52, 88 50, 105 39',
+  },
+  {
+    // Variant 2: brisk horizontal editor's circle with slight tilt
+    primary:
+      'M 22 10 C 52 3, 94 5, 110 18 C 119 27, 109 45, 76 50 C 42 54, 11 45, 8 30 C 6 17, 23 7, 56 6 C 72 6, 86 8, 94 11',
+    echo: 'M 10 29 C 12 41, 36 50, 68 49',
+  },
 ];
 
 /**
  * Animated hand-drawn red-pen oval that encircles a discovered UX sin.
- * Uses pathLength={1} with stroke-dashoffset animation over 180ms.
+ * Uses pathLength={1} with stroke-dashoffset animation and a subtle ink echo pass.
  */
 export function RedPenOval({
   className = '',
   variant = 0,
   animated = true,
-  strokeWidth = 2.5,
+  strokeWidth = 2.4,
   color = 'var(--proof-red)',
 }: RedPenOvalProps) {
-  const path = OVAL_PATHS[variant];
+  const { primary, echo } = OVAL_PATHS[variant];
   return (
     <svg
       viewBox="0 0 120 56"
@@ -37,7 +53,19 @@ export function RedPenOval({
       className={`pointer-events-none overflow-visible ${className}`}
     >
       <path
-        d={path}
+        d={echo}
+        fill="none"
+        stroke={color}
+        strokeWidth={strokeWidth * 0.55}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+        pathLength={1}
+        opacity={0.3}
+        className={animated ? 'animate-pen-draw-echo' : undefined}
+      />
+      <path
+        d={primary}
         fill="none"
         stroke={color}
         strokeWidth={strokeWidth}
@@ -58,7 +86,7 @@ export interface MarginBracketProps {
 }
 
 /**
- * Hand-drawn proofreader bracket / callout leader mark for margin notes.
+ * Organic hand-inked proofreader bracket for editorial margin notes.
  */
 export function MarginBracket({
   side = 'left',
@@ -77,9 +105,9 @@ export function MarginBracket({
         className={`pointer-events-none ${className}`}
       >
         <path
-          d="M 2 13 C 6 6, 16 7, 29 7 L 32 2 L 35 7 C 48 7, 58 6, 62 13"
+          d="M 2 13.5 C 5.5 6.5, 16 7.5, 28.5 7 C 30.5 6.9, 31.4 4.2, 32 2 C 32.7 4.4, 33.8 7, 36 7.1 C 48.5 7.5, 58 6.5, 62 13"
           stroke={color}
-          strokeWidth={1.75}
+          strokeWidth={1.85}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -97,9 +125,57 @@ export function MarginBracket({
       className={`pointer-events-none ${className}`}
     >
       <path
-        d="M 13 2 C 7 5, 8 13, 8 21 L 2 24 L 8 27 C 8 35, 7 43, 13 46"
+        d="M 13.5 2.5 C 7 5.2, 8.2 14, 7.8 21.2 C 7.6 22.8, 4.4 23.6, 2 24 C 4.4 24.4, 7.6 25.4, 7.9 27 C 8.3 34.4, 7.2 42.8, 13.2 45.8"
         stroke={color}
-        strokeWidth={1.75}
+        strokeWidth={1.85}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export interface ProofArrowProps {
+  direction?: 'up' | 'down' | 'left' | 'right';
+  className?: string;
+  color?: string;
+}
+
+/**
+ * Hand-drawn curved proofreader leader arrow pointing from a note to an element.
+ */
+export function ProofArrow({
+  direction = 'up',
+  className = '',
+  color = 'var(--proof-red)',
+}: ProofArrowProps) {
+  const rotation =
+    direction === 'up'
+      ? '0deg'
+      : direction === 'right'
+        ? '90deg'
+        : direction === 'down'
+          ? '180deg'
+          : '-90deg';
+
+  return (
+    <svg
+      viewBox="0 0 28 32"
+      fill="none"
+      aria-hidden="true"
+      style={{ transform: `rotate(${rotation})` }}
+      className={`pointer-events-none ${className}`}
+    >
+      <path
+        d="M 19 29 C 12 24, 10 15, 13 5"
+        stroke={color}
+        strokeWidth={1.9}
+        strokeLinecap="round"
+      />
+      <path
+        d="M 7.5 10.5 C 10.2 8.2, 12 5.8, 13.2 3.8 C 14.4 6.2, 16.5 8.5, 19.2 10.6"
+        stroke={color}
+        strokeWidth={1.9}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -115,40 +191,59 @@ export interface CornerCropMarksProps {
 }
 
 /**
- * Four crisp registration crop marks framing the tilted proof preview.
+ * Authentic print-proof overhanging registration crop marks around a proof preview.
  */
 export function CornerCropMarks({
   className = '',
-  size = 14,
-  strokeWidth = 1.75,
+  size = 18,
+  strokeWidth = 1.4,
   color = 'var(--proof-red)',
 }: CornerCropMarksProps) {
-  const corners: Array<{ pos: string; path: string }> = [
-    { pos: '-top-1.5 -left-1.5', path: `M 0 ${size} L 0 0 L ${size} 0` },
-    { pos: '-top-1.5 -right-1.5', path: `M 0 0 L ${size} 0 L ${size} ${size}` },
-    { pos: '-bottom-1.5 -left-1.5', path: `M 0 0 L 0 ${size} L ${size} ${size}` },
-    { pos: '-bottom-1.5 -right-1.5', path: `M ${size} 0 L ${size} ${size} L 0 ${size}` },
+  // Intersecting bleed crosshairs offset slightly from the artwork corner
+  const cornerMarks: Array<{
+    pos: string;
+    paths: readonly [string, string];
+  }> = [
+    {
+      pos: '-top-2.5 -left-2.5',
+      paths: [`M ${size * 0.38} 0 L ${size * 0.38} ${size}`, `M 0 ${size * 0.38} L ${size} ${size * 0.38}`],
+    },
+    {
+      pos: '-top-2.5 -right-2.5',
+      paths: [`M ${size * 0.62} 0 L ${size * 0.62} ${size}`, `M 0 ${size * 0.38} L ${size} ${size * 0.38}`],
+    },
+    {
+      pos: '-bottom-2.5 -left-2.5',
+      paths: [`M ${size * 0.38} 0 L ${size * 0.38} ${size}`, `M 0 ${size * 0.62} L ${size} ${size * 0.62}`],
+    },
+    {
+      pos: '-bottom-2.5 -right-2.5',
+      paths: [`M ${size * 0.62} 0 L ${size * 0.62} ${size}`, `M 0 ${size * 0.62} L ${size} ${size * 0.62}`],
+    },
   ];
 
   return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 ${className}`}
-    >
-      {corners.map((corner) => (
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${className}`}>
+      {cornerMarks.map((mark) => (
         <svg
-          key={corner.pos}
+          key={mark.pos}
           width={size}
           height={size}
           viewBox={`0 0 ${size} ${size}`}
           fill="none"
-          className={`absolute ${corner.pos}`}
+          className={`absolute ${mark.pos}`}
         >
           <path
-            d={corner.path}
+            d={mark.paths[0]}
             stroke={color}
             strokeWidth={strokeWidth}
-            strokeLinecap="square"
+            strokeLinecap="butt"
+          />
+          <path
+            d={mark.paths[1]}
+            stroke={color}
+            strokeWidth={strokeWidth}
+            strokeLinecap="butt"
           />
         </svg>
       ))}
@@ -166,14 +261,14 @@ export interface RubberStampProps {
   label?: string;
 }
 
-const STAMP_TONE: Record<'red' | 'forest' | 'ochre', string> = {
-  red: 'var(--proof-red)',
-  forest: 'var(--approval-forest)',
-  ochre: 'var(--warning-ochre)',
+const STAMP_TONE: Record<'red' | 'forest' | 'ochre', { ink: string; wash: string }> = {
+  red: { ink: 'var(--proof-red)', wash: 'var(--proof-red-soft)' },
+  forest: { ink: 'var(--approval-forest)', wash: 'var(--approval-forest-soft)' },
+  ochre: { ink: 'var(--warning-ochre)', wash: 'var(--warning-ochre-soft)' },
 };
 
 /**
- * Ink-textured rotated rubber stamp seal ("SINSPOTTED" / "CLOSED").
+ * Editorial ink-textured rubber stamp seal ("SINSPOTTED" / "CLOSED").
  */
 export function RubberStamp({
   text = 'SINSPOTTED',
@@ -184,12 +279,14 @@ export function RubberStamp({
   className = '',
   label,
 }: RubberStampProps) {
-  const color = STAMP_TONE[tone];
+  const { ink, wash } = STAMP_TONE[tone];
   const style = {
     '--stamp-rot': `${rotationDeg}deg`,
     transform: `rotate(${rotationDeg}deg)`,
-    color,
+    color: ink,
   } as CSSProperties;
+
+  const fontSize = text.length > 9 ? '18px' : '21px';
 
   return (
     <div
@@ -199,70 +296,90 @@ export function RubberStamp({
       style={style}
       className={`inline-block select-none ${animated ? 'animate-stamp-slam' : ''} ${className}`}
     >
-      <svg
-        viewBox="0 0 184 56"
-        className="w-[152px] h-[46px] overflow-visible"
-        fill="none"
-      >
-        {/* Outer distressed ink frame */}
+      <svg viewBox="0 0 204 62" className="w-[162px] h-[50px] overflow-visible" fill="none">
+        {/* Subtle translucent stamp pad wash */}
+        <rect x="4" y="4" width="196" height="54" rx="5" fill={wash} opacity="0.65" />
+
+        {/* Outer distressed stamp frame */}
         <rect
-          x="2"
-          y="2"
-          width="180"
-          height="52"
-          rx="5"
-          stroke={color}
-          strokeWidth="2.75"
-          strokeDasharray="38 2 52 1.5 44 2.5 34 1.5"
+          x="2.5"
+          y="2.5"
+          width="199"
+          height="57"
+          rx="5.5"
+          stroke={ink}
+          strokeWidth="2.6"
+          strokeDasharray="44 1.8 30 1.2 58 2 41 1.5"
         />
-        {/* Inner hairline rule */}
+
+        {/* Inner registration frame */}
         <rect
-          x="6.5"
-          y="6.5"
-          width="171"
-          height="43"
+          x="7"
+          y="7"
+          width="190"
+          height="48"
           rx="3"
-          stroke={color}
-          strokeWidth="1"
-          strokeDasharray="24 3 68 2 50 2"
-          opacity="0.78"
+          stroke={ink}
+          strokeWidth="1.05"
+          strokeDasharray="28 2.4 76 1.6 54 2"
+          opacity="0.82"
         />
-        {/* Subtle ink stipple marks for physical rubber stamp feel */}
-        <circle cx="16" cy="13" r="0.9" fill={color} opacity="0.45" />
-        <circle cx="168" cy="42" r="0.9" fill={color} opacity="0.45" />
-        <circle cx="152" cy="11" r="0.7" fill={color} opacity="0.35" />
-        <circle cx="29" cy="44" r="0.7" fill={color} opacity="0.35" />
+
+        {/* Corner registration ticks */}
+        <circle cx="14" cy="14" r="1.2" fill={ink} opacity="0.7" />
+        <circle cx="190" cy="14" r="1.2" fill={ink} opacity="0.7" />
+        <circle cx="14" cy="48" r="1.2" fill={ink} opacity="0.7" />
+        <circle cx="190" cy="48" r="1.2" fill={ink} opacity="0.7" />
+
+        {/* Subtle vector ink flecks */}
+        <circle cx="38" cy="10.5" r="0.75" fill={ink} opacity="0.4" />
+        <circle cx="164" cy="51.5" r="0.85" fill={ink} opacity="0.4" />
+        <rect x="148" y="2.2" width="3.5" height="1.2" fill="var(--bg-paper)" opacity="0.75" />
+        <rect x="52" y="58.4" width="2.5" height="1.4" fill="var(--bg-paper)" opacity="0.75" />
 
         <text
-          x="92"
-          y={subtext ? '30' : '35'}
+          x="102"
+          y={subtext ? '32' : '38'}
           textAnchor="middle"
-          fill={color}
+          fill={ink}
           style={{
             fontFamily: 'var(--font-mono)',
             fontWeight: 700,
-            fontSize: text.length > 9 ? '18px' : '21px',
-            letterSpacing: '0.14em',
+            fontSize,
+            letterSpacing: '0.13em',
           }}
         >
           {text}
         </text>
+
         {subtext ? (
-          <text
-            x="92"
-            y="43"
-            textAnchor="middle"
-            fill={color}
-            opacity="0.88"
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontWeight: 400,
-              fontSize: '8.5px',
-              letterSpacing: '0.18em',
-            }}
-          >
-            {subtext}
-          </text>
+          <>
+            <line
+              x1="28"
+              y1="38.5"
+              x2="176"
+              y2="38.5"
+              stroke={ink}
+              strokeWidth="0.75"
+              strokeDasharray="16 2 42 1.5 38 2"
+              opacity="0.6"
+            />
+            <text
+              x="102"
+              y="49"
+              textAnchor="middle"
+              fill={ink}
+              opacity="0.9"
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontWeight: 400,
+                fontSize: '8px',
+                letterSpacing: '0.16em',
+              }}
+            >
+              {subtext}
+            </text>
+          </>
         ) : null}
       </svg>
     </div>
@@ -284,7 +401,7 @@ const TILE_SIZES: Record<'sm' | 'md' | 'lg', string> = {
 };
 
 /**
- * Tactile square proof tile matching the Result Card proof strip and share grid.
+ * Tactile letterpress proof tile matching the Result Card proof strip and share grid.
  */
 export function ProofTile({
   status,
@@ -295,11 +412,11 @@ export function ProofTile({
 }: ProofTileProps) {
   const toneClass =
     status === 'found'
-      ? 'border-[var(--approval-forest)] bg-[var(--approval-forest-soft)] text-[var(--approval-forest)]'
+      ? 'border-[var(--approval-forest)] bg-[var(--approval-forest-soft)] text-[var(--approval-forest)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
       : status === 'missed'
-        ? 'border-[var(--proof-red)] bg-[var(--proof-red-soft)] text-[var(--proof-red)]'
+        ? 'border-[var(--proof-red)] bg-[var(--proof-red-soft)] text-[var(--proof-red)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
         : status === 'strike'
-          ? 'border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] text-[var(--warning-ochre)]'
+          ? 'border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] text-[var(--warning-ochre)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
           : 'border-dashed border-[var(--border-strong)] bg-transparent text-[var(--ink-muted)]';
 
   return (
@@ -307,14 +424,22 @@ export function ProofTile({
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className={`inline-flex items-center justify-center border-[1.5px] shrink-0 ${TILE_SIZES[size]} ${toneClass} ${animated ? 'animate-forest-pulse' : ''} ${className}`}
+      className={`relative inline-flex items-center justify-center border-[1.5px] shrink-0 overflow-hidden ${TILE_SIZES[size]} ${toneClass} ${animated ? 'animate-forest-pulse' : ''} ${className}`}
     >
-      <svg viewBox="0 0 20 20" className="w-[62%] h-[62%]" fill="none">
+      <svg viewBox="0 0 20 20" className="w-[66%] h-[66%]" fill="none">
+        {status === 'missed' && (
+          <g opacity="0.16" stroke="currentColor" strokeWidth="1">
+            <line x1="-2" y1="6" x2="6" y2="-2" />
+            <line x1="-2" y1="14" x2="14" y2="-2" />
+            <line x1="-2" y1="22" x2="22" y2="-2" />
+            <line x1="6" y1="22" x2="22" y2="6" />
+          </g>
+        )}
         {status === 'found' && (
           <path
-            d="M 4 10.5 L 8.2 14.5 L 16.2 5.5"
+            d="M 3.6 10.6 C 5.4 12.2, 6.8 13.8, 8.2 15.1 C 10.8 11.4, 13.6 7.8, 16.5 4.8"
             stroke="currentColor"
-            strokeWidth="2.4"
+            strokeWidth="2.45"
             strokeLinecap="round"
             strokeLinejoin="round"
             pathLength={1}
@@ -323,25 +448,25 @@ export function ProofTile({
         )}
         {status === 'missed' && (
           <path
-            d="M 5.2 5.2 L 14.8 14.8 M 14.8 5.2 L 5.2 14.8"
+            d="M 5 5.2 C 8.2 8.2, 11.8 11.8, 15 14.8 M 15.1 5 C 11.8 8.3, 8.2 11.8, 4.9 15"
             stroke="currentColor"
-            strokeWidth="2.3"
+            strokeWidth="2.35"
             strokeLinecap="round"
           />
         )}
         {status === 'strike' && (
           <>
             <path
-              d="M 10 4.5 L 10 11.5"
+              d="M 10 4.2 C 9.9 6.8, 10.1 9.2, 10 11.8"
               stroke="currentColor"
-              strokeWidth="2.4"
+              strokeWidth="2.5"
               strokeLinecap="round"
             />
-            <circle cx="10" cy="15.2" r="1.25" fill="currentColor" />
+            <circle cx="10" cy="15.4" r="1.35" fill="currentColor" />
           </>
         )}
         {status === 'pending' && (
-          <circle cx="10" cy="10" r="2" fill="currentColor" opacity="0.45" />
+          <circle cx="10" cy="10" r="1.9" fill="currentColor" opacity="0.5" />
         )}
       </svg>
     </span>
@@ -351,6 +476,7 @@ export function ProofTile({
 export interface DeviceStatusBarProps {
   polarity?: 'light' | 'dark';
   time?: string;
+  notch?: boolean;
   className?: string;
 }
 
@@ -361,43 +487,53 @@ export interface DeviceStatusBarProps {
 export function DeviceStatusBar({
   polarity = 'light',
   time = '9:41',
+  notch = false,
   className = '',
 }: DeviceStatusBarProps) {
   const fg = polarity === 'dark' ? '#F4F4F5' : '#18181B';
+  const pillBg = polarity === 'dark' ? '#09090B' : '#18181B';
 
   return (
     <div
       aria-hidden="true"
       style={{ color: fg }}
-      className={`flex items-center justify-between px-4 pt-2 pb-1.5 select-none text-[11px] font-semibold tracking-tight ${className}`}
+      className={`relative flex items-center justify-between px-4 pt-2 pb-1.5 select-none text-[11px] font-semibold tracking-tight ${className}`}
     >
-      <span className="font-spec leading-none">{time}</span>
+      <span className="font-spec leading-none text-[10.5px] font-bold">{time}</span>
+
+      {notch ? (
+        <span
+          style={{ backgroundColor: pillBg }}
+          className="h-[11px] w-[52px] rounded-full shrink-0"
+        />
+      ) : null}
+
       <div className="flex items-center gap-1.5">
         {/* Signal bars */}
         <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
-          <rect x="0.5" y="7" width="2.2" height="2.5" rx="0.6" fill="currentColor" />
-          <rect x="4" y="5" width="2.2" height="4.5" rx="0.6" fill="currentColor" />
-          <rect x="7.5" y="2.8" width="2.2" height="6.7" rx="0.6" fill="currentColor" />
+          <rect x="0.5" y="6.8" width="2.2" height="2.7" rx="0.6" fill="currentColor" />
+          <rect x="3.9" y="4.9" width="2.2" height="4.6" rx="0.6" fill="currentColor" />
+          <rect x="7.3" y="2.8" width="2.2" height="6.7" rx="0.6" fill="currentColor" />
           <rect
-            x="11"
-            y="0.5"
+            x="10.7"
+            y="0.6"
             width="2.2"
-            height="9"
+            height="8.9"
             rx="0.6"
             fill="currentColor"
-            opacity="0.35"
+            opacity="0.32"
           />
         </svg>
         {/* Wi-Fi */}
         <svg width="13" height="10" viewBox="0 0 13 10" fill="none">
           <path
-            d="M1.2 3.4C4.2 0.8 8.8 0.8 11.8 3.4"
+            d="M1.2 3.3C4.2 0.8 8.8 0.8 11.8 3.3"
             stroke="currentColor"
             strokeWidth="1.35"
             strokeLinecap="round"
           />
           <path
-            d="M3.2 5.8C5.1 4.1 7.9 4.1 9.8 5.8"
+            d="M3.2 5.7C5.1 4.1 7.9 4.1 9.8 5.7"
             stroke="currentColor"
             strokeWidth="1.35"
             strokeLinecap="round"
@@ -405,24 +541,24 @@ export function DeviceStatusBar({
           <circle cx="6.5" cy="8.2" r="1.15" fill="currentColor" />
         </svg>
         {/* Battery */}
-        <svg width="20" height="10" viewBox="0 0 20 10" fill="none">
+        <svg width="21" height="10" viewBox="0 0 21 10" fill="none">
           <rect
             x="0.75"
             y="1.25"
-            width="16"
+            width="16.2"
             height="7.5"
-            rx="2"
+            rx="2.1"
             stroke="currentColor"
             strokeWidth="1.1"
-            opacity="0.75"
+            opacity="0.78"
           />
-          <rect x="2.2" y="2.7" width="11.5" height="4.6" rx="0.9" fill="currentColor" />
+          <rect x="2.2" y="2.7" width="12.2" height="4.6" rx="0.9" fill="currentColor" />
           <path
-            d="M17.8 3.6C18.5 3.8 18.8 4.3 18.8 5C18.8 5.7 18.5 6.2 17.8 6.4"
+            d="M18.2 3.5C19 3.7 19.3 4.3 19.3 5C19.3 5.7 19 6.3 18.2 6.5"
             stroke="currentColor"
-            strokeWidth="1.2"
+            strokeWidth="1.25"
             strokeLinecap="round"
-            opacity="0.75"
+            opacity="0.78"
           />
         </svg>
       </div>

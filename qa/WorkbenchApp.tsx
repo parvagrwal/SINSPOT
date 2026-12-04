@@ -6,6 +6,7 @@ import {
   CornerCropMarks,
   DeviceStatusBar,
   MarginBracket,
+  ProofArrow,
   ProofTile,
   RedPenOval,
   RubberStamp,
@@ -59,7 +60,7 @@ function MiniScreenSample({
         isShake ? 'animate-miss-shake' : ''
       }`}
     >
-      <DeviceStatusBar polarity={state.puzzle.polarity} />
+      <DeviceStatusBar polarity={state.puzzle.polarity} notch={!compact} />
       <div className={compact ? 'px-3 pb-3 pt-1 space-y-2' : 'px-3.5 pb-3.5 pt-1.5 space-y-2.5'}>
         <div className="flex items-center justify-between border-b border-[#eceae4] pb-2">
           <div>
@@ -206,14 +207,18 @@ function WorkbenchStagePreview({
     const isCompleted = state.round.status === 'clean-sweep';
     return (
       <div className="surface-desk h-full w-full p-4 sm:p-5 flex flex-col justify-between overflow-hidden">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-baseline gap-2.5">
-            <span className="font-display text-2xl leading-none">SINSPOT</span>
-            <span className="font-spec text-[11px] text-[var(--ink-secondary)]">
+        <div className="flex items-start justify-between gap-2">
+          <div className={isWide ? 'flex items-baseline gap-2.5 min-w-0' : 'min-w-0'}>
+            <span className="font-display text-2xl leading-none block sm:inline">SINSPOT</span>
+            <span
+              className={`font-spec text-[10.5px] text-[var(--ink-secondary)] whitespace-nowrap ${
+                isWide ? '' : 'block mt-1'
+              }`}
+            >
               {state.puzzle.issueCode} · {state.puzzle.dateLabel}
             </span>
           </div>
-          <span className="font-spec text-[10px] uppercase px-2 py-0.5 rounded border border-[var(--border-strong)] text-[var(--ink-secondary)]">
+          <span className="font-spec text-[10px] uppercase px-2 py-0.5 rounded border border-[var(--border-strong)] bg-[var(--bg-paper)] text-[var(--ink-secondary)] shrink-0">
             {state.isPractice ? 'PRACTICE · NOT SCORED' : state.puzzle.category}
           </span>
         </div>
@@ -256,7 +261,7 @@ function WorkbenchStagePreview({
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
-                className="min-h-11 px-5 rounded-lg bg-[var(--proof-red)] text-white text-sm font-bold tracking-tight cursor-pointer"
+                className="btn-press min-h-11 px-5 rounded-lg bg-[var(--proof-red)] hover:bg-[var(--proof-red-hover)] text-white text-sm font-bold tracking-tight shadow-[var(--shadow-btn-red)] cursor-pointer"
               >
                 {isCompleted ? 'View Review' : 'Start Audit'}
               </button>
@@ -266,18 +271,18 @@ function WorkbenchStagePreview({
             </div>
           </div>
 
-          <div className={isWide ? 'relative px-3' : 'relative px-4 max-w-[260px] mx-auto w-full'}>
+          <div className={isWide ? 'relative px-3.5' : 'relative px-4 max-w-[254px] mx-auto w-full'}>
             <div className="relative -rotate-[1.5deg]">
               <MiniScreenSample state={state} compact replayKey={replayKey} />
               <CornerCropMarks className="z-10" />
-              <span className="z-20 absolute -top-2.5 right-2 font-spec text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--proof-red)] text-white shadow-sm">
+              <span className="z-20 absolute -top-2.5 right-2 rotate-[1.5deg] font-spec text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--proof-red)] text-white border border-white/25 shadow-[var(--shadow-tag)]">
                 {state.puzzle.sinCount} SINS HIDING
               </span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)] border-t border-[var(--border-hairline)] pt-2">
+        <div className="proof-rule flex items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)] pt-2">
           <span className="truncate">by u/{state.puzzle.builderName}</span>
           <span className="font-spec shrink-0">{state.puzzle.productName}</span>
         </div>
@@ -293,8 +298,8 @@ function WorkbenchStagePreview({
   if (isFinished) {
     const isSweep = state.round.status === 'clean-sweep';
     return (
-      <div className="surface-desk h-full w-full overflow-y-auto p-4 sm:p-6">
-        <div className="max-w-2xl mx-auto surface-paper rounded-xl p-4 sm:p-5 space-y-4">
+      <div className="surface-desk h-full w-full overflow-y-auto p-4 sm:p-5">
+        <div className="max-w-2xl mx-auto surface-paper rounded-xl p-4 sm:p-5 space-y-3.5">
           {state.error?.code === 'unsaved' && (
             <div className="rounded-lg border border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] px-3 py-2 text-xs">
               <strong className="font-medium">{state.error.title}:</strong> {state.error.message}
@@ -317,6 +322,11 @@ function WorkbenchStagePreview({
             <RubberStamp
               key={replayKey}
               text={isSweep ? 'SINSPOTTED' : 'CLOSED'}
+              subtext={
+                isSweep
+                  ? `${state.puzzle.issueCode} · CLEAN SWEEP`
+                  : `${state.round.strikes}/3 STRIKES`
+              }
               tone={isSweep ? 'red' : 'ochre'}
               animated
               className="shrink-0"
@@ -343,7 +353,7 @@ function WorkbenchStagePreview({
             ) : (
               <button
                 type="button"
-                className="min-h-11 px-3.5 rounded-lg border border-[var(--proof-red)] text-[var(--proof-red)] text-xs font-bold cursor-pointer"
+                className="btn-press min-h-11 px-3.5 rounded-lg border border-[var(--proof-red)] text-[var(--proof-red)] text-xs font-bold cursor-pointer"
               >
                 Sign in to save your streak
               </button>
@@ -374,7 +384,7 @@ function WorkbenchStagePreview({
             {state.sins.map((sin) => (
               <div
                 key={sin.id}
-                className="rounded-lg border border-[var(--border-hairline)] p-3 flex items-start gap-2.5"
+                className="rounded-lg border border-[var(--border-hairline)] p-2.5 flex items-start gap-2.5"
               >
                 <ProofTile status={sin.found ? 'found' : 'missed'} size="sm" />
                 <div className="min-w-0 flex-1 space-y-0.5">
@@ -392,34 +402,34 @@ function WorkbenchStagePreview({
             ))}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
             <button
               type="button"
-              className="min-h-11 rounded-lg bg-[var(--ink-primary)] text-[var(--bg-paper)] text-xs font-bold cursor-pointer"
+              className="btn-press min-h-11 rounded-lg bg-[var(--ink-primary)] text-[var(--bg-paper)] shadow-[var(--shadow-btn-ink)] text-xs font-bold cursor-pointer"
             >
               Copy result
             </button>
             <button
               type="button"
-              className="min-h-11 rounded-lg border border-[var(--border-strong)] text-xs font-medium cursor-pointer"
+              className="btn-press min-h-11 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-xs font-medium cursor-pointer"
             >
               Open comments
             </button>
             <button
               type="button"
-              className="min-h-11 rounded-lg border border-[var(--border-strong)] text-xs font-medium cursor-pointer"
+              className="btn-press min-h-11 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-xs font-medium cursor-pointer"
             >
               Share
             </button>
             <button
               type="button"
-              className="min-h-11 rounded-lg border border-[var(--border-strong)] text-xs font-medium cursor-pointer"
+              className="btn-press min-h-11 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-xs font-medium cursor-pointer"
             >
               Subscribe
             </button>
           </div>
 
-          <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] pt-1">
+          <div className="proof-rule-dashed flex items-center justify-between text-xs text-[var(--ink-muted)] pt-2">
             <span>{state.tomorrowHook}</span>
             <span className="underline">Practice past issues</span>
           </div>
@@ -463,8 +473,8 @@ function WorkbenchStagePreview({
         </div>
 
         {state.round.showCoachMark && (
-          <div className="surface-tag rounded-lg px-3 py-2 max-w-[300px] w-full flex items-center gap-2">
-            <MarginBracket side="left" className="w-3.5 h-9 shrink-0" />
+          <div className="surface-tag rounded-lg px-3 py-2 max-w-[300px] w-full flex items-center gap-2.5">
+            <ProofArrow direction="up" className="w-6 h-7 shrink-0" />
             <div className="text-xs">
               <div className="font-margin text-sm text-[var(--proof-red)]">
                 This button runs off the edge. Tap it!
