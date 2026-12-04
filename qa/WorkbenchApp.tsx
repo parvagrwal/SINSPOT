@@ -3,7 +3,6 @@ import './qa.css';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  CornerCropMarks,
   DeviceStatusBar,
   MarginBracket,
   ProofArrow,
@@ -11,6 +10,7 @@ import {
   RedPenOval,
   RubberStamp,
 } from '../src/client/components/ProofMarks';
+import { StartCard } from '../src/client/components/StartCard';
 import {
   MOCK_STATE_ORDER,
   MOCK_STATES,
@@ -137,32 +137,28 @@ function MiniScreenSample({
 
 function WorkbenchStagePreview({
   state,
-  isWide,
   replayKey,
+  onSelectState,
 }: {
   state: MockScreenState;
-  isWide: boolean;
   replayKey: number;
+  onSelectState: (id: ScreenStateId) => void;
 }) {
   const foundCount = state.sins.filter((s) => s.found).length;
   const isInline = state.surfaceMode === 'inline';
 
-  if (state.loading) {
+  if (isInline) {
     return (
-      <div className="surface-desk h-full w-full p-5 flex flex-col justify-between">
-        <div className="flex items-center justify-between">
-          <span className="font-display text-2xl">SINSPOT</span>
-          <span className="font-spec text-[11px] uppercase px-2 py-0.5 rounded border border-[var(--border-hairline)] text-[var(--ink-secondary)]">
-            {state.puzzle.issueCode} · {state.puzzle.dateLabel}
-          </span>
-        </div>
-        <div className="surface-paper rounded-xl p-4 space-y-3 my-auto">
-          <div className="h-4 w-3/4 rounded paper-shimmer" />
-          <div className="h-3 w-1/2 rounded paper-shimmer" />
-          <div className="h-40 w-full rounded-lg paper-shimmer" />
-        </div>
-        <div className="h-11 w-full rounded-lg paper-shimmer" />
-      </div>
+      <StartCard
+        state={state}
+        replayKey={replayKey}
+        onStart={() =>
+          onSelectState(state.round.status === 'clean-sweep' ? 'result-sweep' : 'active-play')
+        }
+        onPractice={() => onSelectState('practice')}
+        onPlayToday={() => onSelectState('start-fresh')}
+        onFallbackAction={() => onSelectState('start-fresh')}
+      />
     );
   }
 
@@ -198,93 +194,6 @@ function WorkbenchStagePreview({
               </button>
             )}
           </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (isInline) {
-    const isCompleted = state.round.status === 'clean-sweep';
-    return (
-      <div className="surface-desk h-full w-full p-4 sm:p-5 flex flex-col justify-between overflow-hidden">
-        <div className="flex items-start justify-between gap-2">
-          <div className={isWide ? 'flex items-baseline gap-2.5 min-w-0' : 'min-w-0'}>
-            <span className="font-display text-2xl leading-none block sm:inline">SINSPOT</span>
-            <span
-              className={`font-spec text-[10.5px] text-[var(--ink-secondary)] whitespace-nowrap ${
-                isWide ? '' : 'block mt-1'
-              }`}
-            >
-              {state.puzzle.issueCode} · {state.puzzle.dateLabel}
-            </span>
-          </div>
-          <span className="font-spec text-[10px] uppercase px-2 py-0.5 rounded border border-[var(--border-strong)] bg-[var(--bg-paper)] text-[var(--ink-secondary)] shrink-0">
-            {state.isPractice ? 'PRACTICE · NOT SCORED' : state.puzzle.category}
-          </span>
-        </div>
-
-        <div
-          className={`my-auto grid gap-4 items-center ${
-            isWide ? 'grid-cols-[1.1fr_0.9fr]' : 'grid-cols-1'
-          }`}
-        >
-          <div className="space-y-3">
-            <p className="text-sm leading-snug text-[var(--ink-primary)]">
-              {isCompleted
-                ? `Today’s audit logged: ${foundCount}/${state.puzzle.sinCount} sins in ${formatDuration(state.round.elapsedMs)}.`
-                : state.puzzle.premise}
-            </p>
-
-            {isCompleted ? (
-              <div className="surface-paper rounded-lg p-3 space-y-2">
-                <div className="flex items-center gap-2">
-                  {state.sins.map((sin) => (
-                    <ProofTile
-                      key={sin.id}
-                      status={sin.found ? 'found' : 'missed'}
-                      size="sm"
-                    />
-                  ))}
-                  <span className="font-spec text-xs text-[var(--ink-secondary)] ml-auto">
-                    NEXT IN {state.round.countdownUtc}
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-spec text-[11px] px-2.5 py-1 rounded-full surface-paper text-[var(--ink-primary)]">
-                  🔥 {state.user.streak}-DAY STREAK · BEST {state.user.bestStreak}
-                </span>
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                className="btn-press min-h-11 px-5 rounded-lg bg-[var(--proof-red)] hover:bg-[var(--proof-red-hover)] text-white text-sm font-bold tracking-tight shadow-[var(--shadow-btn-red)] cursor-pointer"
-              >
-                {isCompleted ? 'View Review' : 'Start Audit'}
-              </button>
-              <span className="text-xs underline text-[var(--ink-secondary)]">
-                {state.isPractice ? 'Play today’s issue' : 'Practice past issues'}
-              </span>
-            </div>
-          </div>
-
-          <div className={isWide ? 'relative px-3.5' : 'relative px-4 max-w-[254px] mx-auto w-full'}>
-            <div className="relative -rotate-[1.5deg]">
-              <MiniScreenSample state={state} compact replayKey={replayKey} />
-              <CornerCropMarks className="z-10" />
-              <span className="z-20 absolute -top-2.5 right-2 rotate-[1.5deg] font-spec text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--proof-red)] text-white border border-white/25 shadow-[var(--shadow-tag)]">
-                {state.puzzle.sinCount} SINS HIDING
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="proof-rule flex items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)] pt-2">
-          <span className="truncate">by u/{state.puzzle.builderName}</span>
-          <span className="font-spec shrink-0">{state.puzzle.productName}</span>
         </div>
       </div>
     );
@@ -747,8 +656,8 @@ export function WorkbenchApp() {
           >
             <WorkbenchStagePreview
               state={currentState}
-              isWide={currentPreset.width >= 640}
               replayKey={replayKey}
+              onSelectState={setStateId}
             />
           </div>
         </div>
