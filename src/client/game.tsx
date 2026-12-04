@@ -2,14 +2,22 @@ import './index.css';
 
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ErrorState } from './components/ErrorState';
 import { PlayStage } from './components/PlayStage';
+import { ResultCard } from './components/ResultCard';
 import {
   MOCK_STATE_ORDER,
   MOCK_STATES,
   type MockScreenState,
   type ScreenStateId,
 } from './fixtures/mockStates';
-import { getHostContext } from './lib/host';
+import {
+  getHostContext,
+  notifyToast,
+  openRedditUrl,
+  openShareSheet,
+  promptLogin,
+} from './lib/host';
 
 function createInitialGameState(): MockScreenState {
   const host = getHostContext();
@@ -33,10 +41,21 @@ function createInitialGameState(): MockScreenState {
   };
 }
 
+function buildShareText(state: MockScreenState): string {
+  const tiles = state.sins.map((s) => (s.found ? '🟩' : '🟥')).join('');
+  const found = state.sins.filter((s) => s.found).length;
+  const totalSec = Math.max(0, Math.floor(state.round.elapsedMs / 1000));
+  const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+  const ss = String(totalSec % 60).padStart(2, '0');
+  return `Sinspot #${state.puzzle.issueNumber} · ${state.puzzle.productName}\n${tiles} ${found}/${state.puzzle.sinCount} · ${mm}:${ss} · ${state.round.strikes} strike${state.round.strikes === 1 ? '' : 's'}`;
+}
+
 export function App() {
   const [state, setState] = useState<MockScreenState>(createInitialGameState);
   const [replayKey, setReplayKey] = useState(0);
   const [activeHint, setActiveHint] = useState<string | undefined>(undefined);
+  const [copied, setCopied] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
 
   useEffect(() => {
     if (state.round.status !== 'playing') return;
@@ -106,6 +125,81 @@ export function App() {
       },
     }));
   };
+
+  const handleCopy = () => {
+    const shareText = buildShareText(state);
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(shareText).catch(() => {});
+    }
+    setCopied(true);
+    notifyToast('Copied score card!');
+    window.setTimeout(() => setCopied(false), 2200);
+  };
+
+  const handleShare = () => {
+    void openShareSheet({
+      title: `SINSPOT ${state.puzzle.issueCode}`,
+      text: buildShareText(state),
+    }).then((opened) => {
+      if (!opened) handleCopy();
+    });
+  };
+
+  if (state.error && state.error.code !== 'unsaved') {
+    return (
+      <div className="h-dvh w-full overflow-hidden">
+        <ErrorState
+          error={state.error}
+          onPrimary={() => setState(MOCK_STATES['active-play'])}
+          onSecondary={() => setState(MOCK_STATES['result-sweep'])}
+        />
+      </div>
+    );
+  }
+
+  const isFinished =
+    state.round.status === 'clean-sweep' ||
+    state.round.status === 'out-of-strikes' ||
+    state.round.status === 'gave-up';
+
+  if (isFinished) {
+    return (
+      <div className="h-dvh w-full overflow-hidden">
+        <ResultCard
+          state={state}
+          replayKey={replayKey}
+          copied={copied}
+          subscribed={subscribed}
+          onCopyResult={handleCopy}
+          onOpenComments={() => openRedditUrl('https://www.reddit.com/r/sinspot_daily')}
+          onShare={handleShare}
+          onSubscribe={() => {
+            setSubscribed(true);
+            notifyToast('Subscribed to r/sinspot_daily');
+          }}
+          onSignIn={() => {
+            void promptLogin();
+          }}
+          onVoteSin={(sinId) =>
+            setState((prev) => ({
+              ...prev,
+              sins: prev.sins.map((s) =>
+                s.id === sinId && prev.community.userVoteId !== sinId
+                  ? { ...s, votes: s.votes + 1 }
+                  : s,
+              ),
+              community: {
+                ...prev.community,
+                userVoteId: sinId,
+              },
+            }))
+          }
+          onSelectArchiveIssue={() => setState(MOCK_STATES['practice-result'])}
+          onPlayToday={() => setState(MOCK_STATES['active-play'])}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="h-dvh w-full overflow-hidden">

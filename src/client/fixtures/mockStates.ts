@@ -62,6 +62,7 @@ export type ScreenStateId =
   | 'result-strikes'
   | 'already-played'
   | 'practice'
+  | 'practice-result'
   | 'logged-out'
   | 'error-network'
   | 'error-unsaved'
@@ -592,6 +593,32 @@ export const MOCK_STATES: Record<ScreenStateId, MockScreenState> = {
     tomorrowHook: 'Today’s live issue is open now — switch to NO. 006 to score your streak.',
   },
 
+  'practice-result': {
+    id: 'practice-result',
+    sectionRef: '§6.1 #8b',
+    label: '8b · Practice Result Card',
+    description: 'Completed practice issue (NO. 002) showing full answer key without mutating streak.',
+    surfaceMode: 'expanded',
+    loading: false,
+    isPractice: true,
+    puzzle: BANK_PRACTICE_PUZZLE,
+    user: BASE_USER,
+    round: {
+      status: 'clean-sweep',
+      elapsedMs: 33900,
+      strikes: 1,
+      maxStrikes: 3,
+      hintAvailable: false,
+      showCoachMark: false,
+      showGiveUpConfirm: false,
+      countdownUtc: '07:14:22',
+      saved: false,
+    },
+    sins: cloneSins(['sin-clipped-cta', 'sin-tiny-tip', 'sin-low-contrast-fee']),
+    community: { ...BASE_COMMUNITY, plays: 42, userVoteId: 'sin-clipped-cta' },
+    tomorrowHook: 'Today’s live issue is open now — play NO. 006 to advance your streak.',
+  },
+
   'logged-out': {
     id: 'logged-out',
     sectionRef: '§6.1 #9',
@@ -736,6 +763,7 @@ export const MOCK_STATE_ORDER: readonly ScreenStateId[] = [
   'result-strikes',
   'already-played',
   'practice',
+  'practice-result',
   'logged-out',
   'error-network',
   'error-unsaved',

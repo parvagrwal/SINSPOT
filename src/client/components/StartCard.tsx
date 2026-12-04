@@ -35,8 +35,8 @@ export interface PracticeBannerProps {
  */
 export function PracticeBanner({ onPlayToday }: PracticeBannerProps) {
   return (
-    <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] px-2.5 py-1.5 text-xs">
-      <span className="font-spec text-[10.5px] font-bold tracking-wide text-[var(--warning-ochre)]">
+    <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] px-2.5 text-xs">
+      <span className="font-spec text-[10.5px] font-bold tracking-wide text-[var(--warning-ochre)] py-1.5">
         PRACTICE · NOT SCORED
       </span>
       <span aria-hidden="true" className="text-[var(--ink-muted)]">
@@ -45,7 +45,7 @@ export function PracticeBanner({ onPlayToday }: PracticeBannerProps) {
       <button
         type="button"
         onClick={onPlayToday}
-        className="font-sans-ui text-xs font-medium underline underline-offset-2 text-[var(--ink-primary)] hover:text-[var(--proof-red)] cursor-pointer"
+        className="min-h-11 inline-flex items-center font-sans-ui text-xs font-medium underline underline-offset-2 text-[var(--ink-primary)] hover:text-[var(--proof-red)] cursor-pointer bg-transparent border-0 p-0"
       >
         Play today’s issue
       </button>

@@ -2,8 +2,9 @@ import './qa.css';
 
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ErrorState } from '../src/client/components/ErrorState';
 import { PlayStage } from '../src/client/components/PlayStage';
-import { ProofTile, RubberStamp } from '../src/client/components/ProofMarks';
+import { ResultCard } from '../src/client/components/ResultCard';
 import { StartCard } from '../src/client/components/StartCard';
 import {
   MOCK_STATE_ORDER,
@@ -14,13 +15,6 @@ import {
   type ViewportPresetId,
   type WorkbenchTheme,
 } from '../src/client/fixtures/mockStates';
-
-function formatDuration(ms: number): string {
-  const totalSec = Math.max(0, Math.floor(ms / 1000));
-  const mins = Math.floor(totalSec / 60);
-  const secs = totalSec % 60;
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
 
 function getInitialParam<T extends string>(
   key: string,
@@ -43,7 +37,10 @@ function WorkbenchStagePreview({
   replayKey: number;
   onSelectState: (id: ScreenStateId) => void;
 }) {
-  const foundCount = state.sins.filter((s) => s.found).length;
+  const [votedSinId, setVotedSinId] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
+
   const isInline = state.surfaceMode === 'inline';
 
   if (isInline) {
@@ -63,38 +60,11 @@ function WorkbenchStagePreview({
 
   if (state.error && state.error.code !== 'unsaved') {
     return (
-      <div className="surface-desk h-full w-full p-5 flex items-center justify-center">
-        <div className="surface-paper rounded-xl p-5 max-w-md w-full space-y-4">
-          <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-            <span className="font-display text-xl">SINSPOT</span>
-            <span className="font-spec text-[11px] uppercase text-[var(--proof-red)]">
-              {state.error.code === 'network' ? 'OFFLINE' : 'UNAVAILABLE'}
-            </span>
-          </div>
-          <div className="space-y-1.5">
-            <h2 className="font-display text-xl leading-tight">{state.error.title}</h2>
-            <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
-              {state.error.message}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <button
-              type="button"
-              className="min-h-11 px-4 rounded-lg bg-[var(--ink-primary)] text-[var(--bg-paper)] text-sm font-medium cursor-pointer"
-            >
-              {state.error.actionLabel}
-            </button>
-            {state.error.secondaryLabel && (
-              <button
-                type="button"
-                className="min-h-11 px-4 rounded-lg border border-[var(--border-strong)] text-sm font-medium cursor-pointer"
-              >
-                {state.error.secondaryLabel}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
+      <ErrorState
+        error={state.error}
+        onPrimary={() => onSelectState('active-play')}
+        onSecondary={() => onSelectState('result-sweep')}
+      />
     );
   }
 
@@ -104,145 +74,34 @@ function WorkbenchStagePreview({
     state.round.status === 'gave-up';
 
   if (isFinished) {
-    const isSweep = state.round.status === 'clean-sweep';
+    const activeVote = votedSinId ?? state.community.userVoteId;
+    const interactiveState: MockScreenState = {
+      ...state,
+      sins: state.sins.map((sin) => ({
+        ...sin,
+        votes: sin.votes + (votedSinId === sin.id && state.community.userVoteId !== sin.id ? 1 : 0),
+      })),
+      community: {
+        ...state.community,
+        userVoteId: activeVote,
+      },
+    };
+
     return (
-      <div className="surface-desk h-full w-full overflow-y-auto p-4 sm:p-5">
-        <div className="max-w-2xl mx-auto surface-paper rounded-xl p-4 sm:p-5 space-y-3.5">
-          {state.error?.code === 'unsaved' && (
-            <div className="rounded-lg border border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] px-3 py-2 text-xs">
-              <strong className="font-medium">{state.error.title}:</strong> {state.error.message}
-            </div>
-          )}
-
-          <div className="flex items-start justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
-            <div>
-              <div className="font-spec text-[11px] text-[var(--ink-secondary)]">
-                {state.puzzle.issueCode} · {state.puzzle.dateLabel} · {state.puzzle.category}
-              </div>
-              <h2 className="font-display text-2xl mt-0.5">
-                {isSweep ? 'Clean Sweep' : 'Out of Strikes'}
-              </h2>
-              <div className="font-spec text-xs text-[var(--ink-secondary)] mt-1">
-                {foundCount}/{state.puzzle.sinCount} SINS · {formatDuration(state.round.elapsedMs)} ·{' '}
-                {state.round.strikes} STRIKE{state.round.strikes === 1 ? '' : 'S'}
-              </div>
-            </div>
-            <RubberStamp
-              key={replayKey}
-              text={isSweep ? 'SINSPOTTED' : 'CLOSED'}
-              subtext={
-                isSweep
-                  ? `${state.puzzle.issueCode} · CLEAN SWEEP`
-                  : `${state.round.strikes}/3 STRIKES`
-              }
-              tone={isSweep ? 'red' : 'ochre'}
-              animated
-              className="shrink-0"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              {state.sins.map((sin) => (
-                <ProofTile
-                  key={sin.id}
-                  status={sin.found ? 'found' : 'missed'}
-                  size="md"
-                  animated={sin.found}
-                />
-              ))}
-            </div>
-
-            {state.user.loggedIn ? (
-              <div className="font-spec text-xs">
-                u/{state.user.username} · 🔥 {state.user.streak}-DAY STREAK · BEST{' '}
-                {state.user.bestStreak}
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="btn-press min-h-11 px-3.5 rounded-lg border border-[var(--proof-red)] text-[var(--proof-red)] text-xs font-bold cursor-pointer"
-              >
-                Sign in to save your streak
-              </button>
-            )}
-          </div>
-
-          <div className="surface-paper-sunk rounded-lg px-3 py-2 text-xs text-[var(--ink-secondary)]">
-            {state.community.plays < 3 ? (
-              <span>
-                Early desk check: {state.community.plays} plays so far — community stats unlock at
-                3 plays.
-              </span>
-            ) : (
-              <span>
-                r/sinspot_daily today: avg {state.community.avgFound}/{state.community.totalSins} ·{' '}
-                {state.community.plays} plays · most missed:{' '}
-                <strong className="text-[var(--ink-primary)]">
-                  {state.community.mostMissedTitle} ({state.community.mostMissedPct}%)
-                </strong>
-              </span>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <div className="font-spec text-[11px] uppercase text-[var(--ink-secondary)]">
-              Marked-up Answer Key
-            </div>
-            {state.sins.map((sin) => (
-              <div
-                key={sin.id}
-                className="rounded-lg border border-[var(--border-hairline)] p-2.5 flex items-start gap-2.5"
-              >
-                <ProofTile status={sin.found ? 'found' : 'missed'} size="sm" />
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-margin text-sm text-[var(--proof-red)]">{sin.title}</span>
-                    <span className="font-spec text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-paper-sunk)] text-[var(--ink-secondary)]">
-                      {sin.spec}
-                    </span>
-                  </div>
-                  <div className="text-xs text-[var(--ink-secondary)]">
-                    {sin.location} — {sin.reason}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
-            <button
-              type="button"
-              className="btn-press min-h-11 rounded-lg bg-[var(--ink-primary)] text-[var(--bg-paper)] shadow-[var(--shadow-btn-ink)] text-xs font-bold cursor-pointer"
-            >
-              Copy result
-            </button>
-            <button
-              type="button"
-              className="btn-press min-h-11 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-xs font-medium cursor-pointer"
-            >
-              Open comments
-            </button>
-            <button
-              type="button"
-              className="btn-press min-h-11 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-xs font-medium cursor-pointer"
-            >
-              Share
-            </button>
-            <button
-              type="button"
-              className="btn-press min-h-11 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-xs font-medium cursor-pointer"
-            >
-              Subscribe
-            </button>
-          </div>
-
-          <div className="proof-rule-dashed flex items-center justify-between text-xs text-[var(--ink-muted)] pt-2">
-            <span>{state.tomorrowHook}</span>
-            <span className="underline">Practice past issues</span>
-          </div>
-        </div>
-      </div>
+      <ResultCard
+        state={interactiveState}
+        replayKey={replayKey}
+        copied={copied}
+        subscribed={subscribed}
+        onCopyResult={() => setCopied(true)}
+        onOpenComments={() => {}}
+        onShare={() => {}}
+        onSubscribe={() => setSubscribed((v) => !v)}
+        onSignIn={() => onSelectState('result-sweep')}
+        onVoteSin={(sinId) => setVotedSinId(sinId)}
+        onSelectArchiveIssue={() => onSelectState('practice-result')}
+        onPlayToday={() => onSelectState('start-fresh')}
+      />
     );
   }
 

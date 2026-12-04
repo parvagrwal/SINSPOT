@@ -1,0 +1,82 @@
+import type { SinAnswerItem } from '../fixtures/mockStates';
+
+export interface WorstSinVoteProps {
+  sins: SinAnswerItem[];
+  userVoteId: string | null;
+  disabled?: boolean;
+  onVote?: ((sinId: string) => void) | undefined;
+  className?: string;
+}
+
+/**
+ * Interactive one-tap "Which sin annoyed you most?" poll with live percentage bars.
+ */
+export function WorstSinVote({
+  sins,
+  userVoteId,
+  disabled = false,
+  onVote,
+  className = '',
+}: WorstSinVoteProps) {
+  const totalVotes = sins.reduce((sum, sin) => sum + sin.votes, 0);
+
+  return (
+    <div className={`space-y-2 ${className}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-spec text-[10.5px] uppercase tracking-wide text-[var(--ink-secondary)]">
+          Which sin annoyed you most?
+        </span>
+        {totalVotes > 0 ? (
+          <span className="font-spec text-[10.5px] text-[var(--ink-muted)]">
+            {totalVotes} {totalVotes === 1 ? 'VOTE' : 'VOTES'}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="space-y-1.5">
+        {sins.map((sin) => {
+          const pct = totalVotes > 0 ? Math.round((sin.votes / totalVotes) * 100) : 0;
+          const isSelected = userVoteId === sin.id;
+
+          return (
+            <button
+              key={sin.id}
+              type="button"
+              disabled={disabled}
+              aria-pressed={isSelected}
+              onClick={() => onVote?.(sin.id)}
+              className={`btn-press relative w-full min-h-11 rounded-lg border text-left px-3 py-2 overflow-hidden cursor-pointer disabled:cursor-default ${
+                isSelected
+                  ? 'border-[var(--proof-red)] bg-[var(--bg-paper-elevated)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] hover:border-[var(--border-strong)]'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                style={{ width: `${pct}%` }}
+                className={`absolute inset-y-0 left-0 transition-all duration-300 ${
+                  isSelected ? 'bg-[var(--proof-red-soft)]' : 'bg-[var(--bg-paper-sunk)]'
+                }`}
+              />
+              <span className="relative z-10 flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className="font-margin text-sm text-[var(--proof-red)] truncate">
+                    {sin.title}
+                  </span>
+                  {isSelected ? (
+                    <span className="font-spec text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-[var(--proof-red)] text-white shrink-0">
+                      VOTED
+                    </span>
+                  ) : null}
+                </span>
+                <span className="font-spec text-xs font-bold text-[var(--ink-secondary)] shrink-0">
+                  {pct}%
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
