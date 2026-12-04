@@ -52,6 +52,13 @@ api.get('/init', async (c) => {
   }
 });
 
+api.get('/ping', async (c) => {
+  await redis.set('sinspot:ping', 'pong');
+  const value = await redis.get('sinspot:ping');
+  console.log('ping', value);
+  return c.json({ type: 'ping', result: value ?? null });
+});
+
 api.post('/increment', async (c) => {
   const { postId } = context;
   if (!postId) {
