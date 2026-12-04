@@ -1,0 +1,80 @@
+import { MarginBracket } from './ProofMarks';
+
+export interface MarginNoteProps {
+  kind: 'hit' | 'miss' | 'hint';
+  headline: string;
+  spec?: string | undefined;
+  detail: string;
+  onDismiss?: (() => void) | undefined;
+  className?: string;
+}
+
+/**
+ * Editorial proofreader margin callout (Excalifont headline + Commit Mono spec pill + explanation).
+ */
+export function MarginNote({
+  kind,
+  headline,
+  spec,
+  detail,
+  onDismiss,
+  className = '',
+}: MarginNoteProps) {
+  const accentColor =
+    kind === 'hit' ? 'var(--proof-red)' : 'var(--warning-ochre)';
+  const borderClass =
+    kind === 'hit'
+      ? 'border-[var(--proof-red)]'
+      : 'border-[var(--warning-ochre)]';
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`surface-tag rounded-xl pl-3 pr-2 py-2.5 flex items-center gap-2.5 border-l-4 ${borderClass} ${className}`}
+    >
+      <MarginBracket
+        side="left"
+        color={accentColor}
+        className="w-3.5 h-10 shrink-0"
+      />
+
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className="font-margin text-[15px] leading-tight"
+            style={{ color: accentColor }}
+          >
+            {headline}
+          </span>
+          {spec ? (
+            <span className="font-spec text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[var(--bg-paper-sunk)] border border-[var(--border-hairline)] text-[var(--ink-secondary)]">
+              {spec}
+            </span>
+          ) : null}
+        </div>
+        <p className="text-xs leading-snug text-[var(--ink-secondary)] m-0">
+          {detail}
+        </p>
+      </div>
+
+      {onDismiss ? (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Dismiss margin note"
+          className="btn-press min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-paper-sunk)] cursor-pointer bg-transparent border-0 shrink-0"
+        >
+          <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" fill="none" aria-hidden="true">
+            <path
+              d="M 4 4 L 12 12 M 12 4 L 4 12"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+      ) : null}
+    </div>
+  );
+}

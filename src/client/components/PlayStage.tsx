@@ -1,0 +1,269 @@
+import type { ReactNode } from 'react';
+import type { MockScreenState } from '../fixtures/mockStates';
+import { CoachMark } from './CoachMark';
+import { GameHeader } from './GameHeader';
+import { GiveUpDialog } from './GiveUpDialog';
+import { MarginNote } from './MarginNote';
+import { DeviceStatusBar, RedPenOval } from './ProofMarks';
+
+export interface PlayStageProps {
+  state: MockScreenState;
+  replayKey?: number;
+  activeHint?: string | undefined;
+  screenSlot?: ReactNode;
+  onTapElement?: ((elementId: string) => void) | undefined;
+  onDismissCoachMark?: (() => void) | undefined;
+  onDismissMarginNote?: (() => void) | undefined;
+  onRequestHint?: (() => void) | undefined;
+  onOpenGiveUp?: (() => void) | undefined;
+  onCancelGiveUp?: (() => void) | undefined;
+  onConfirmGiveUp?: (() => void) | undefined;
+}
+
+function MockAuditPhone({
+  state,
+  replayKey,
+  onTapElement,
+}: {
+  state: MockScreenState;
+  replayKey: number;
+  onTapElement?: ((elementId: string) => void) | undefined;
+}) {
+  const foundIds = new Set(state.sins.filter((s) => s.found).map((s) => s.elementId));
+  const showCoach = state.round.showCoachMark;
+  const isShake = state.tapFeedback?.kind === 'miss';
+  const isBank = state.puzzle.archetypeId === 'bank-transfer';
+
+  const handleTap = (elementId: string) => {
+    onTapElement?.(elementId);
+  };
+
+  return (
+    <div
+      key={replayKey}
+      className={`mock-screen-isolated rounded-2xl overflow-hidden border border-[#d6d3cd] bg-[#ffffff] text-[#18181b] shadow-[var(--shadow-device)] select-none ${
+        isShake ? 'animate-miss-shake' : ''
+      }`}
+    >
+      <DeviceStatusBar polarity={state.puzzle.polarity} notch />
+
+      <div className="px-4 pb-4 pt-1.5 space-y-3">
+        <div className="flex items-center justify-between border-b border-[#eceae4] pb-2.5">
+          <button
+            type="button"
+            data-nid="merchant-header"
+            onClick={() => handleTap('merchant-header')}
+            className="text-left bg-transparent border-0 p-0 cursor-pointer"
+          >
+            <div className="text-[12.5px] font-bold tracking-tight text-[#18181b]">
+              {isBank ? 'Northstar Bank' : 'Bento & Bowl'}
+            </div>
+            <div className="text-[10.5px] text-[#71717a]">
+              {isBank ? 'Instant transfer · Checking' : 'Delivery in 20–30 min'}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            data-nid="edit-note-btn"
+            aria-label="Edit order note"
+            onClick={() => handleTap('edit-note-btn')}
+            className="relative inline-flex items-center justify-center w-5 h-5 rounded bg-[#f4f4f5] text-[10px] font-bold text-[#3f3f46] border-0 cursor-pointer"
+          >
+            ✎
+            {foundIds.has('edit-note-btn') ? (
+              <RedPenOval
+                variant={1}
+                className="absolute -inset-2 w-[calc(100%+16px)] h-[calc(100%+16px)]"
+              />
+            ) : null}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          data-nid="address-row"
+          onClick={() => handleTap('address-row')}
+          className="w-full text-left rounded-lg bg-[#fafaf9] border border-[#eceae4] px-3 py-2 cursor-pointer"
+        >
+          <div className="text-[10px] uppercase tracking-wider text-[#71717a] font-semibold">
+            {isBank ? 'Recipient' : 'Deliver to'}
+          </div>
+          <div className="text-[11.5px] font-medium text-[#18181b]">
+            {isBank ? 'Maya Lin · **** 4821' : '418 Valencia St, Apt 4B'}
+          </div>
+        </button>
+
+        <div className="rounded-lg bg-[#fafaf9] border border-[#eceae4] p-3 space-y-2 text-[11.5px]">
+          <button
+            type="button"
+            data-nid="dish-row"
+            onClick={() => handleTap('dish-row')}
+            className="w-full flex justify-between bg-transparent border-0 p-0 text-left cursor-pointer"
+          >
+            <span className="text-[#52525b]">
+              {isBank ? 'Transfer amount' : 'Spicy Katsu Bowl'}
+            </span>
+            <span className="font-medium text-[#18181b]">
+              {isBank ? '$240.00' : '$16.50'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-nid="service-fee-value"
+            onClick={() => handleTap('service-fee-value')}
+            className="w-full flex justify-between bg-transparent border-0 p-0 text-left cursor-pointer"
+          >
+            <span className="text-[#a1a1aa]">{isBank ? 'Routing fee' : 'Service fee'}</span>
+            <span className="relative font-medium text-[#a1a1aa] px-1">
+              {isBank ? '$0.00' : '$3.25'}
+              {foundIds.has('service-fee-value') ? (
+                <RedPenOval
+                  variant={2}
+                  className="absolute -inset-1.5 w-[calc(100%+12px)] h-[calc(100%+12px)]"
+                />
+              ) : null}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-nid="total-row"
+            onClick={() => handleTap('total-row')}
+            className="w-full flex justify-between border-t border-[#eceae4] pt-2 font-semibold bg-transparent border-x-0 border-b-0 px-0 pb-0 text-left cursor-pointer"
+          >
+            <span className="text-[#18181b]">Total</span>
+            <span className="text-[#18181b]">{isBank ? '$240.00' : '$19.75'}</span>
+          </button>
+        </div>
+
+        <div className="relative overflow-visible pt-0.5">
+          <button
+            type="button"
+            data-nid="checkout-cta"
+            onClick={() => handleTap('checkout-cta')}
+            className="relative w-full rounded-lg bg-[#18181b] text-white text-center font-semibold text-xs py-2.5 translate-x-3 border-0 cursor-pointer"
+          >
+            {isBank ? 'Send $240.00 Now' : 'Place Order · $19.75'}
+            {foundIds.has('checkout-cta') || showCoach ? (
+              <RedPenOval
+                variant={0}
+                className="absolute -inset-1.5 w-[calc(100%+12px)] h-[calc(100%+12px)]"
+              />
+            ) : null}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Fullscreen/modal 100dvh Play Stage with pinned HUD header, isolated mock screen,
+ * margin callouts, first-run coach mark, and pinned Hint/Give-up footer.
+ */
+export function PlayStage({
+  state,
+  replayKey = 0,
+  activeHint,
+  screenSlot,
+  onTapElement,
+  onDismissCoachMark,
+  onDismissMarginNote,
+  onRequestHint,
+  onOpenGiveUp,
+  onCancelGiveUp,
+  onConfirmGiveUp,
+}: PlayStageProps) {
+  const foundCount = state.sins.filter((s) => s.found).length;
+  const justFound = state.tapFeedback?.kind === 'hit';
+  const justMissed = state.tapFeedback?.kind === 'miss';
+
+  return (
+    <div className="@container surface-desk relative h-full w-full flex flex-col justify-between overflow-hidden">
+      <GameHeader
+        issueCode={state.puzzle.issueCode}
+        foundCount={foundCount}
+        totalSins={state.puzzle.sinCount}
+        elapsedMs={state.round.elapsedMs}
+        strikes={state.round.strikes}
+        maxStrikes={state.round.maxStrikes}
+        isPractice={state.isPractice}
+        justFound={justFound}
+        justMissed={justMissed}
+      />
+
+      <main className="flex-1 overflow-y-auto px-3 @[640px]:px-6 py-4 flex flex-col items-center justify-center gap-3 min-h-0">
+        <div className="w-full max-w-[312px]">
+          {screenSlot ?? (
+            <MockAuditPhone
+              state={state}
+              replayKey={replayKey}
+              onTapElement={onTapElement}
+            />
+          )}
+        </div>
+
+        <div className="w-full max-w-[312px] pointer-events-none">
+          {state.round.showCoachMark ? (
+            <CoachMark onDismiss={onDismissCoachMark} />
+          ) : activeHint ? (
+            <div className="pointer-events-auto">
+              <MarginNote
+                kind="hint"
+                headline="Proof hint"
+                spec="IDLE AID"
+                detail={activeHint}
+                onDismiss={onDismissMarginNote}
+              />
+            </div>
+          ) : state.tapFeedback ? (
+            <div className="pointer-events-auto">
+              <MarginNote
+                kind={state.tapFeedback.kind}
+                headline={state.tapFeedback.headline}
+                spec={state.tapFeedback.spec}
+                detail={state.tapFeedback.detail}
+                onDismiss={onDismissMarginNote}
+              />
+            </div>
+          ) : null}
+        </div>
+      </main>
+
+      <footer className="surface-paper border-x-0 border-b-0 px-3 @[640px]:px-5 py-2 flex items-center justify-between gap-3 shrink-0">
+        <button
+          type="button"
+          onClick={onOpenGiveUp}
+          className="btn-press min-h-11 px-3.5 rounded-lg text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-paper-sunk)] cursor-pointer bg-transparent border-0"
+        >
+          Give up
+        </button>
+
+        {state.round.hintAvailable ? (
+          <button
+            type="button"
+            onClick={onRequestHint}
+            className="btn-press min-h-11 px-4 rounded-full border border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] text-[var(--warning-ochre)] text-xs font-bold cursor-pointer"
+          >
+            Hint
+          </button>
+        ) : (
+          <span className="font-spec text-[10.5px] text-[var(--ink-muted)] whitespace-nowrap">
+            TAP THE UX SINS · 3 STRIKES MAX
+          </span>
+        )}
+      </footer>
+
+      <GiveUpDialog
+        open={state.round.showGiveUpConfirm}
+        foundCount={foundCount}
+        totalSins={state.puzzle.sinCount}
+        isPractice={state.isPractice}
+        onCancel={onCancelGiveUp ?? (() => {})}
+        onConfirm={onConfirmGiveUp ?? (() => {})}
+      />
+    </div>
+  );
+}

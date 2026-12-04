@@ -57,6 +57,7 @@ export type ScreenStateId =
   | 'active-play'
   | 'tap-feedback-hit'
   | 'tap-feedback-miss'
+  | 'give-up-confirm'
   | 'result-sweep'
   | 'result-strikes'
   | 'already-played'
@@ -461,6 +462,32 @@ export const MOCK_STATES: Record<ScreenStateId, MockScreenState> = {
     tomorrowHook: 'Tomorrow: a new screen, 4 sins. Drops at 00:00 UTC.',
   },
 
+  'give-up-confirm': {
+    id: 'give-up-confirm',
+    sectionRef: '§6.1 #4b',
+    label: '4b · Give-Up Confirm',
+    description: 'Tactile confirmation dialog explaining streak consequence before ending early.',
+    surfaceMode: 'expanded',
+    loading: false,
+    isPractice: false,
+    puzzle: CHECKOUT_PUZZLE,
+    user: BASE_USER,
+    round: {
+      status: 'playing',
+      elapsedMs: 38600,
+      strikes: 2,
+      maxStrikes: 3,
+      hintAvailable: false,
+      showCoachMark: false,
+      showGiveUpConfirm: true,
+      countdownUtc: '07:14:22',
+      saved: true,
+    },
+    sins: cloneSins(['sin-clipped-cta']),
+    community: BASE_COMMUNITY,
+    tomorrowHook: 'Tomorrow: a new screen, 4 sins. Drops at 00:00 UTC.',
+  },
+
   'result-sweep': {
     id: 'result-sweep',
     sectionRef: '§6.1 #6a',
@@ -704,6 +731,7 @@ export const MOCK_STATE_ORDER: readonly ScreenStateId[] = [
   'active-play',
   'tap-feedback-hit',
   'tap-feedback-miss',
+  'give-up-confirm',
   'result-sweep',
   'result-strikes',
   'already-played',
