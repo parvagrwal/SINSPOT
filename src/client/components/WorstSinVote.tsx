@@ -33,7 +33,7 @@ export function WorstSinVote({
         ) : null}
       </div>
 
-      <div className="space-y-1.5">
+      <div className="grid grid-cols-1 @[540px]:grid-cols-3 gap-1.5">
         {sins.map((sin) => {
           const pct = totalVotes > 0 ? Math.round((sin.votes / totalVotes) * 100) : 0;
           const isSelected = userVoteId === sin.id;
@@ -58,16 +58,19 @@ export function WorstSinVote({
                   isSelected ? 'bg-[var(--proof-red-soft)]' : 'bg-[var(--bg-paper-sunk)]'
                 }`}
               />
-              <span className="relative z-10 flex items-center justify-between gap-3">
-                <span className="flex items-center gap-2 min-w-0">
+              <span className="relative z-10 flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 min-w-0">
+                  {isSelected ? (
+                    <span
+                      aria-hidden="true"
+                      className="text-xs leading-none text-[var(--proof-red)] shrink-0"
+                    >
+                      ★
+                    </span>
+                  ) : null}
                   <span className="font-margin text-sm text-[var(--proof-red)] truncate">
                     {sin.title}
                   </span>
-                  {isSelected ? (
-                    <span className="font-spec text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-[var(--proof-red)] text-white shrink-0">
-                      VOTED
-                    </span>
-                  ) : null}
                 </span>
                 <span className="font-spec text-xs font-bold text-[var(--ink-secondary)] shrink-0">
                   {pct}%

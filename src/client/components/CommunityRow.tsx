@@ -17,18 +17,17 @@ export function CommunityRow({
   if (community.plays < 3) {
     return (
       <div
-        className={`surface-paper-sunk rounded-lg px-3 py-2.5 text-xs text-[var(--ink-secondary)] ${className}`}
+        className={`proof-rule-dashed pb-2.5 text-xs text-[var(--ink-secondary)] ${className}`}
       >
-        Early desk check: <strong className="text-[var(--ink-primary)]">{community.plays}</strong>{' '}
-        {community.plays === 1 ? 'play' : 'plays'} so far — subreddit average &amp; most-missed
-        sin unlock at 3 plays.
+        <strong className="text-[var(--ink-primary)]">{community.plays}</strong>{' '}
+        {community.plays === 1 ? 'play' : 'plays'} so far · subreddit benchmark unlocks at 3 plays.
       </div>
     );
   }
 
   return (
     <div
-      className={`surface-paper-sunk rounded-lg px-3 py-2.5 text-xs text-[var(--ink-secondary)] flex flex-wrap items-center justify-between gap-2 ${className}`}
+      className={`proof-rule-dashed pb-2.5 text-xs text-[var(--ink-secondary)] flex flex-wrap items-center justify-between gap-2 ${className}`}
     >
       <span>
         r/sinspot_daily {isPractice ? 'archive' : 'today'}: avg{' '}
@@ -39,7 +38,7 @@ export function CommunityRow({
         {community.mostMissedTitle && community.mostMissedPct !== null ? (
           <>
             {' '}
-            · most missed:{' '}
+            · hardest:{' '}
             <strong className="text-[var(--ink-primary)]">
               {community.mostMissedTitle} ({community.mostMissedPct}%)
             </strong>

@@ -18,6 +18,7 @@ import {
   openShareSheet,
   promptLogin,
 } from './lib/host';
+import { playMissThud, playPenHit } from './lib/sound';
 
 function createInitialGameState(): MockScreenState {
   const host = getHostContext();
@@ -56,6 +57,9 @@ export function App() {
   const [activeHint, setActiveHint] = useState<string | undefined>(undefined);
   const [copied, setCopied] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [timerHidden, setTimerHidden] = useState(false);
+  const [symbolsMode, setSymbolsMode] = useState(false);
 
   useEffect(() => {
     if (state.round.status !== 'playing') return;
@@ -86,6 +90,7 @@ export function App() {
         s.id === matchedSin.id ? { ...s, found: true, foundAtMs: state.round.elapsedMs } : s,
       );
       const allFound = nextSins.every((s) => s.found);
+      playPenHit(soundEnabled);
       setReplayKey((k) => k + 1);
       setState((prev) => ({
         ...prev,
@@ -108,6 +113,7 @@ export function App() {
 
     const nextStrikes = Math.min(state.round.maxStrikes, state.round.strikes + 1);
     const outOfStrikes = nextStrikes >= state.round.maxStrikes;
+    playMissThud(soundEnabled);
     setReplayKey((k) => k + 1);
     setState((prev) => ({
       ...prev,
@@ -170,6 +176,8 @@ export function App() {
           replayKey={replayKey}
           copied={copied}
           subscribed={subscribed}
+          symbolsMode={symbolsMode}
+          onToggleSymbols={() => setSymbolsMode((v) => !v)}
           onCopyResult={handleCopy}
           onOpenComments={() => openRedditUrl('https://www.reddit.com/r/sinspot_daily')}
           onShare={handleShare}
@@ -207,6 +215,12 @@ export function App() {
         state={state}
         replayKey={replayKey}
         activeHint={activeHint}
+        soundEnabled={soundEnabled}
+        timerHidden={timerHidden}
+        symbolsMode={symbolsMode}
+        onToggleSound={() => setSoundEnabled((v) => !v)}
+        onToggleTimer={() => setTimerHidden((v) => !v)}
+        onToggleSymbols={() => setSymbolsMode((v) => !v)}
         onTapElement={handleTapElement}
         onDismissCoachMark={() =>
           setState((prev) => ({

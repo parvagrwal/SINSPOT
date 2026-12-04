@@ -7,6 +7,7 @@ import {
   ProofTile,
   RedPenOval,
   RubberStamp,
+  SinspotWordmark,
 } from './ProofMarks';
 
 export interface StartCardProps {
@@ -111,7 +112,7 @@ export interface StartCardLoadingProps {
 }
 
 /**
- * Proof-sheet shimmer skeleton matching StartCard geometry for <1s inline loading.
+ * Drafting-desk loading scene matching StartCard geometry with honest proof-sheet progress.
  */
 export function StartCardLoading({
   issueCode = 'NO. 006',
@@ -124,40 +125,64 @@ export function StartCardLoading({
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 @[640px]:flex @[640px]:items-baseline @[640px]:gap-2.5">
-          <span className="font-display text-2xl leading-none block @[640px]:inline">SINSPOT</span>
-          <span className="font-spec text-[10.5px] text-[var(--ink-secondary)] whitespace-nowrap block mt-1 @[640px]:mt-0 @[640px]:inline">
+          <div className="block @[640px]:inline-flex">
+            <SinspotWordmark size="md" />
+          </div>
+          <span className="font-spec text-[10.5px] text-[var(--ink-secondary)] whitespace-nowrap block mt-1.5 @[640px]:mt-0 @[640px]:inline">
             {issueCode} · {dateLabel}
           </span>
         </div>
-        <div className="h-5 w-20 rounded paper-shimmer shrink-0" />
+        <span className="font-spec text-[10px] font-bold uppercase px-2 py-0.5 rounded border border-[var(--border-strong)] bg-[var(--bg-paper)] text-[var(--ink-secondary)] shrink-0">
+          PROOFING
+        </span>
       </div>
 
       <div className="my-auto grid grid-cols-1 @[640px]:grid-cols-[1.06fr_0.94fr] gap-4 @[640px]:gap-7 items-center">
         <div className="space-y-3">
-          <div className="space-y-2">
-            <div className="h-4 w-11/12 rounded paper-shimmer" />
-            <div className="h-4 w-3/4 rounded paper-shimmer" />
+          <div className="surface-paper rounded-xl p-3 space-y-2">
+            <div className="flex items-center justify-between font-spec text-[10.5px]">
+              <span className="font-bold text-[var(--ink-primary)]">SETTING TYPE &amp; PROOFS</span>
+              <span className="text-[var(--proof-red)] font-bold">3 / 3 ASSETS</span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Preparing daily audit"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={68}
+              className="h-2 w-full rounded-full bg-[var(--bg-paper-sunk)] border border-[var(--border-hairline)] overflow-hidden"
+            >
+              <div className="h-full w-2/3 rounded-full bg-[var(--proof-red)] paper-shimmer" />
+            </div>
+            <div className="font-spec text-[10px] text-[var(--ink-muted)]">
+              Fonts ready · Isolating product palette…
+            </div>
           </div>
-          <div className="h-7 w-44 rounded-full paper-shimmer" />
-          <div className="flex items-center gap-3 pt-1">
-            <div className="h-11 w-32 rounded-lg paper-shimmer" />
-            <div className="h-4 w-28 rounded paper-shimmer" />
+
+          <div className="flex items-center gap-3 pt-0.5">
+            <div className="h-11 w-36 rounded-lg paper-shimmer border border-[var(--border-hairline)]" />
+            <div className="h-4 w-24 rounded paper-shimmer" />
           </div>
         </div>
 
         <div className="relative px-4 @[640px]:px-3 max-w-[254px] @[640px]:max-w-[300px] mx-auto w-full">
-          <div className="relative -rotate-[1.5deg] surface-paper rounded-xl p-3 space-y-2.5">
-            <CornerCropMarks className="z-10 opacity-50" />
-            <div className="h-3 w-1/3 rounded paper-shimmer" />
-            <div className="h-16 w-full rounded-lg paper-shimmer" />
-            <div className="h-8 w-full rounded-lg paper-shimmer" />
+          <div className="relative -rotate-[1.5deg] surface-paper proof-blueprint rounded-xl p-3 space-y-2.5">
+            <CornerCropMarks className="z-10" />
+            <div className="flex items-center justify-between">
+              <span className="font-spec text-[9.5px] font-bold text-[var(--ink-secondary)]">
+                WIREFRAME SPEC
+              </span>
+              <span className="font-spec text-[9.5px] text-[var(--proof-red)]">9:41</span>
+            </div>
+            <div className="h-14 w-full rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-paper-sunk)]/45" />
+            <div className="h-8 w-full rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-paper-sunk)]/60" />
           </div>
         </div>
       </div>
 
-      <div className="proof-rule flex items-center justify-between gap-2 pt-2">
-        <div className="h-3 w-28 rounded paper-shimmer" />
-        <div className="h-3 w-24 rounded paper-shimmer" />
+      <div className="proof-rule flex items-center justify-between gap-2 text-[10.5px] font-spec text-[var(--ink-muted)] pt-2">
+        <span>DRAFTING DESK READY</span>
+        <span>00:00 UTC SYNC</span>
       </div>
     </div>
   );
@@ -205,7 +230,7 @@ function DefaultProofCrop({
           </div>
         </div>
 
-        <div className="rounded-lg bg-[#fafaf9] border border-[#eceae4] p-2 space-y-1 text-[10.5px]">
+        <div className="rounded-lg bg-[#fafaf9] border border-[#eceae4] p-1.5 space-y-1 text-[10px]">
           <div className="flex justify-between">
             <span className="text-[#52525b]">
               {isBank ? 'Recipient · Maya Lin' : 'Spicy Katsu Bowl'}
@@ -228,7 +253,7 @@ function DefaultProofCrop({
         </div>
 
         <div className="relative overflow-visible">
-          <div className="relative rounded-lg bg-[#18181b] text-white text-center font-semibold text-[11.5px] py-2 translate-x-2.5">
+          <div className="relative rounded-lg bg-[#18181b] text-white text-center font-semibold text-[11px] py-1.5 translate-x-2.5">
             {isBank ? 'Send $240.00 Now' : 'Place Order · $19.75'}
             {showFoundMarks && foundIds.has('checkout-cta') && (
               <RedPenOval
@@ -274,7 +299,7 @@ export function StartCard({
       >
         <div className="surface-paper rounded-xl p-5 max-w-md w-full space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-            <span className="font-display text-xl leading-none">SINSPOT</span>
+            <SinspotWordmark size="sm" />
             <span className="font-spec text-[11px] uppercase px-2 py-0.5 rounded border border-[var(--proof-red)] bg-[var(--proof-red-soft)] text-[var(--proof-red)]">
               UNAVAILABLE
             </span>
@@ -288,7 +313,7 @@ export function StartCard({
           <button
             type="button"
             onClick={onFallbackAction}
-            className="btn-press min-h-11 px-4 rounded-lg bg-[var(--ink-primary)] text-[var(--bg-paper)] shadow-[var(--shadow-btn-ink)] text-sm font-medium cursor-pointer"
+            className="btn-primary-squash min-h-11 px-4 rounded-lg text-sm font-bold cursor-pointer"
           >
             {state.error.actionLabel}
           </button>
@@ -313,11 +338,14 @@ export function StartCard({
       {/* Top masthead strip */}
       <header className="flex items-start justify-between gap-2 shrink-0">
         <div className="min-w-0 @[640px]:flex @[640px]:items-baseline @[640px]:gap-2.5">
-          <h1 className="font-display text-2xl @[640px]:text-[26px] leading-none m-0 block @[640px]:inline">
-            SINSPOT
+          <h1 className="m-0 block @[640px]:inline-flex">
+            <SinspotWordmark size="md" />
           </h1>
-          <span className="font-spec text-[10.5px] @[640px]:text-[11px] text-[var(--ink-secondary)] whitespace-nowrap block mt-1 @[640px]:mt-0 @[640px]:inline">
+          <span className="font-spec text-[10px] @[640px]:text-[11px] text-[var(--ink-secondary)] whitespace-nowrap block mt-1.5 @[640px]:mt-0 @[640px]:inline">
             {state.puzzle.issueCode} · {state.puzzle.dateLabel}
+            {state.community.plays >= 3 && !state.isPractice
+              ? ` · ${state.community.plays} AUDITED`
+              : ''}
           </span>
         </div>
 
@@ -335,11 +363,11 @@ export function StartCard({
       </header>
 
       {/* Main content area: stacked on <640px, balanced 2-column at >=640px */}
-      <div className="my-auto grid grid-cols-1 @[640px]:grid-cols-[1.06fr_0.94fr] gap-3 @[640px]:gap-7 items-center">
-        <div className="space-y-2.5 @[640px]:space-y-3.5 min-w-0">
+      <div className="my-auto grid grid-cols-1 @[640px]:grid-cols-[1.06fr_0.94fr] gap-4 @[640px]:gap-7 items-center">
+        <div className="space-y-2.5 @[640px]:space-y-3 min-w-0">
           {state.isPractice && <PracticeBanner onPlayToday={onPlayToday} />}
 
-          <p className="text-[13.5px] @[640px]:text-[15px] leading-snug text-[var(--ink-primary)] m-0">
+          <p className="text-[13px] @[640px]:text-[15px] leading-snug text-[var(--ink-primary)] m-0">
             {isCompleted
               ? `Today’s audit logged: ${foundCount}/${state.puzzle.sinCount} sins in ${formatDuration(state.round.elapsedMs)}.`
               : state.puzzle.premise}
@@ -353,30 +381,30 @@ export function StartCard({
               countdownUtc={state.round.countdownUtc}
               isSweep={isSweep}
             />
-          ) : state.isPractice ? (
-            <div className="inline-flex items-center gap-2 rounded-full surface-paper pl-1.5 pr-3 py-1 max-w-full">
-              <Avatar
-                username={state.user.username}
-                avatarUrl={state.user.avatarUrl}
-                size="xs"
-              />
-              <span className="font-spec text-[10.5px] text-[var(--ink-secondary)] truncate">
-                UNSCORED ARCHIVE · STREAK SAFE
-              </span>
-            </div>
           ) : (
-            <div className="inline-flex items-center gap-2 rounded-full surface-paper pl-1.5 pr-3 py-1 max-w-full">
-              <Avatar
-                username={state.user.username}
-                avatarUrl={state.user.avatarUrl}
-                size="xs"
-              />
-              <span className="font-spec text-[10.5px] text-[var(--ink-primary)] truncate">
-                {state.user.loggedIn
-                  ? state.user.streak > 0
-                    ? `🔥 ${state.user.streak}-DAY STREAK · BEST ${state.user.bestStreak}`
-                    : `${state.user.plays} PLAYS · READY TO AUDIT`
-                  : 'GUEST MODE · PLAY FREE'}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 rounded-full surface-paper pl-1.5 pr-3 py-1 max-w-full">
+                <Avatar
+                  username={state.user.username}
+                  avatarUrl={state.user.avatarUrl}
+                  size="xs"
+                />
+                <span className="font-spec text-[10px] @[640px]:text-[10.5px] text-[var(--ink-primary)] truncate">
+                  {state.isPractice
+                    ? 'UNSCORED ARCHIVE · STREAK SAFE'
+                    : state.user.loggedIn
+                      ? state.user.streak > 0
+                        ? `🔥 ${state.user.streak}-DAY STREAK · BEST ${state.user.bestStreak}`
+                        : `${state.user.plays} PLAYS · READY TO AUDIT`
+                      : 'GUEST MODE · PLAY FREE'}
+                </span>
+              </div>
+
+              <span className="hidden @[640px]:inline-flex items-center gap-1 font-spec text-[10px] text-[var(--ink-secondary)]">
+                <span>AVG {state.community.avgFound.toFixed(1)}/{state.community.totalSins}</span>
+                <span className="text-[var(--approval-forest)] font-bold">[✓]</span>
+                <span className="text-[var(--approval-forest)] font-bold">[✓]</span>
+                <span className="text-[var(--proof-red)] font-bold">[✗]</span>
               </span>
             </div>
           )}
@@ -385,7 +413,7 @@ export function StartCard({
             <button
               type="button"
               onClick={onStart}
-              className="btn-press min-h-11 px-5 rounded-lg bg-[var(--proof-red)] hover:bg-[var(--proof-red-hover)] text-white text-sm font-bold tracking-tight shadow-[var(--shadow-btn-red)] cursor-pointer"
+              className="btn-primary-squash min-h-11 px-4 @[640px]:px-5 rounded-lg text-sm font-bold tracking-tight cursor-pointer"
             >
               {isCompleted
                 ? 'View Review'
@@ -409,7 +437,7 @@ export function StartCard({
         </div>
 
         {/* Tilted proof-sheet crop preview */}
-        <div className="relative px-4 @[640px]:px-3 max-w-[248px] @[640px]:max-w-[300px] mx-auto w-full">
+        <div className="relative px-4 @[640px]:px-3 mt-1 @[640px]:mt-0 max-w-[234px] @[640px]:max-w-[300px] mx-auto w-full">
           <div className="relative -rotate-[1.5deg]">
             {previewSlot ?? (
               <DefaultProofCrop

@@ -6,7 +6,9 @@ import { SceneNodeView } from './primitives';
 export interface SceneViewProps {
   scene: ProductScene;
   foundSinIds?: ReadonlySet<string> | undefined;
+  foundSinOrder?: ReadonlyMap<string, number> | undefined;
   coachSinId?: string | undefined;
+  symbolsMode?: boolean | undefined;
   compact?: boolean;
   shake?: boolean;
   replayKey?: number;
@@ -21,7 +23,9 @@ export interface SceneViewProps {
 export function SceneView({
   scene,
   foundSinIds,
+  foundSinOrder,
   coachSinId,
+  symbolsMode,
   compact = false,
   shake = false,
   replayKey = 0,
@@ -60,7 +64,9 @@ export function SceneView({
         ctx={{
           palette,
           foundSinIds,
+          foundSinOrder,
           coachSinId,
+          symbolsMode,
           compact,
         }}
       />

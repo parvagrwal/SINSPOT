@@ -14,6 +14,8 @@ export interface ResultCardProps {
   replayKey?: number;
   copied?: boolean;
   subscribed?: boolean;
+  symbolsMode?: boolean;
+  onToggleSymbols?: (() => void) | undefined;
   onCopyResult?: (() => void) | undefined;
   onOpenComments?: (() => void) | undefined;
   onShare?: (() => void) | undefined;
@@ -31,17 +33,33 @@ function formatDuration(ms: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
+function computeRankWord(
+  foundCount: number,
+  totalSins: number,
+  strikes: number,
+  isSweep: boolean,
+): string {
+  if (isSweep && strikes === 0) return 'CHIEF EDITOR';
+  if (isSweep) return 'SENIOR CRITIC';
+  if (foundCount >= Math.max(2, totalSins - 1)) return 'SHARP EYE';
+  if (foundCount >= 1) return 'REVIEWER';
+  return 'CLOSED DESK';
+}
+
 /**
- * Single cohesive end-of-round Result Card:
- * Verdict + Stamp, Proof Strip, Streak/Sign-In, Community Benchmark,
- * Marked-Up Answer Key, Worst-Sin Poll, Top-3 Leaders, 4 Separate Actions,
- * Tomorrow Hook, and Practice Archive trigger.
+ * Single cohesive Result Card:
+ * Celebratory Verdict + Rank Ribbon + Stamp, Proof Strip + Streak,
+ * Community Benchmark, Clean Marked-Up Answer Key, Worst-Sin Poll,
+ * Top-3 Leaders, Unified Primary Squash CTA + Quiet Secondary Actions,
+ * Tomorrow Hook, and Practice Archive Modal.
  */
 export function ResultCard({
   state,
   replayKey = 0,
   copied = false,
   subscribed = false,
+  symbolsMode: controlledSymbols,
+  onToggleSymbols,
   onCopyResult,
   onOpenComments,
   onShare,
@@ -52,10 +70,20 @@ export function ResultCard({
   onPlayToday,
 }: ResultCardProps) {
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [localSymbols, setLocalSymbols] = useState(false);
+  const [expandedSinId, setExpandedSinId] = useState<string | null>(null);
+  const symbolsMode = controlledSymbols ?? localSymbols;
 
   const foundCount = state.sins.filter((s) => s.found).length;
   const isSweep = state.round.status === 'clean-sweep';
   const isGaveUp = state.round.status === 'gave-up';
+  const rankWord = computeRankWord(
+    foundCount,
+    state.puzzle.sinCount,
+    state.round.strikes,
+    isSweep,
+  );
+
   const verdictHeading = isSweep
     ? 'Clean Sweep'
     : isGaveUp
@@ -63,7 +91,7 @@ export function ResultCard({
       : 'Out of Strikes';
   const stampText = isSweep ? 'SINSPOTTED' : 'CLOSED';
   const stampSubtext = isSweep
-    ? `${state.puzzle.issueCode} · CLEAN SWEEP`
+    ? `${state.puzzle.issueCode} · ${rankWord}`
     : isGaveUp
       ? 'ENDED EARLY'
       : `${state.round.strikes}/${state.round.maxStrikes} STRIKES`;
@@ -73,187 +101,264 @@ export function ResultCard({
     state.user.loggedIn &&
     (!state.round.saved || state.error?.code === 'unsaved');
 
+  const handleToggleSymbols = () => {
+    if (onToggleSymbols) onToggleSymbols();
+    else setLocalSymbols((v) => !v);
+  };
+
   return (
     <div className="@container surface-desk relative h-full w-full overflow-hidden">
-      <div className="h-full w-full overflow-y-auto p-3 @[640px]:p-5">
-        <div className="max-w-2xl mx-auto surface-paper rounded-xl p-4 @[640px]:p-5 space-y-3.5">
-        {state.isPractice ? <PracticeBanner onPlayToday={() => onPlayToday?.()} /> : null}
-
-        {showUnsavedBanner ? (
-          <UnsavedStreakBanner
-            title={state.error?.code === 'unsaved' ? state.error.title : undefined}
-            message={state.error?.code === 'unsaved' ? state.error.message : undefined}
-          />
-        ) : null}
-
-        {/* 1. Verdict Header + Rubber Stamp */}
-        <header className="flex items-start justify-between gap-2 @[640px]:gap-3 border-b border-[var(--border-hairline)] pb-3">
-          <div className="min-w-0">
-            <div className="font-spec text-[10px] @[640px]:text-[11px] text-[var(--ink-secondary)]">
-              {state.puzzle.issueCode} · {state.puzzle.dateLabel} · {state.puzzle.category}
-            </div>
-            <h1 className="font-display text-2xl @[640px]:text-[28px] leading-tight mt-0.5 mb-0">
-              {verdictHeading}
-            </h1>
-            <div className="font-spec text-[11px] @[640px]:text-xs font-bold text-[var(--ink-secondary)] mt-1">
-              {foundCount}/{state.puzzle.sinCount} SINS · {formatDuration(state.round.elapsedMs)} ·{' '}
-              {state.round.strikes} STRIKE{state.round.strikes === 1 ? '' : 'S'}
-            </div>
-          </div>
-
-          <RubberStamp
-            key={replayKey}
-            text={stampText}
-            subtext={stampSubtext}
-            tone={isSweep ? 'red' : 'ochre'}
-            animated
-            className="shrink-0 scale-[0.74] @[640px]:scale-100 origin-top-right -mr-1 @[640px]:mr-0"
-          />
-        </header>
-
-        {/* 2. Proof Tile Strip + Player & Streak Row */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="h-full w-full overflow-y-auto p-3 @[640px]:p-4">
+        <div className="max-w-2xl mx-auto surface-paper rounded-xl overflow-hidden">
           <div
-            className="flex items-center gap-2"
-            aria-label={`Proof strip: ${foundCount} of ${state.sins.length} sins found`}
-          >
-            {state.sins.map((sin) => (
-              <ProofTile
-                key={sin.id}
-                status={sin.found ? 'found' : 'missed'}
-                size="md"
-                animated={sin.found}
-              />
-            ))}
-          </div>
-
-          {state.user.loggedIn ? (
-            <div className="inline-flex items-center gap-2 rounded-full surface-paper-sunk pl-1.5 pr-3 py-1 max-w-full">
-              <Avatar
-                username={state.user.username}
-                avatarUrl={state.user.avatarUrl}
-                size="xs"
-              />
-              <span className="font-spec text-[10px] @[640px]:text-[10.5px] text-[var(--ink-primary)]">
-                u/{state.user.username} ·{' '}
-                {state.isPractice
-                  ? 'PRACTICE · STREAK SAFE'
-                  : `🔥 ${state.user.streak}D · BEST ${state.user.bestStreak}`}
-              </span>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={onSignIn}
-              className="btn-press min-h-11 px-3.5 rounded-lg border border-[var(--proof-red)] bg-[var(--proof-red-soft)] text-[var(--proof-red)] text-xs font-bold cursor-pointer"
-            >
-              Sign in to save your streak
-            </button>
-          )}
-        </div>
-
-        {/* 3. Community Benchmark Row */}
-        <CommunityRow community={state.community} isPractice={state.isPractice} />
-
-        {/* 4. Marked-Up Answer Key */}
-        <section className="space-y-2" aria-label="Marked-up answer key">
-          <div className="font-spec text-[10.5px] uppercase tracking-wide text-[var(--ink-secondary)]">
-            Marked-up Answer Key
-          </div>
-          <div className="space-y-2">
-            {state.sins.map((sin) => (
-              <div
-                key={sin.id}
-                className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] p-2.5 flex items-start gap-2.5"
-              >
-                <ProofTile
-                  status={sin.found ? 'found' : 'missed'}
-                  size="sm"
-                  className="mt-0.5"
-                />
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-margin text-sm text-[var(--proof-red)]">
-                      {sin.title}
-                    </span>
-                    <span className="font-spec text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--bg-paper-sunk)] border border-[var(--border-hairline)] text-[var(--ink-secondary)]">
-                      {sin.spec}
-                    </span>
-                    <span className="font-spec text-[9.5px] text-[var(--ink-muted)] ml-auto">
-                      {sin.level}
-                    </span>
-                  </div>
-                  <div className="text-xs text-[var(--ink-secondary)] leading-snug">
-                    <strong className="font-medium text-[var(--ink-primary)]">
-                      {sin.location}
-                    </strong>{' '}
-                    — {sin.reason}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* 5. Interactive Worst-Sin Vote + Top-3 Leaders */}
-        <WorstSinVote
-          sins={state.sins}
-          userVoteId={state.community.userVoteId}
-          onVote={onVoteSin}
-        />
-
-        <LeadersRow leaders={state.community.leaders} />
-
-        {/* 6. Four Visually Distinct Actions */}
-        <div className="grid grid-cols-2 @[540px]:grid-cols-4 gap-2 pt-0.5">
-          <button
-            type="button"
-            onClick={onCopyResult}
-            className="btn-press min-h-11 px-3 rounded-lg bg-[var(--ink-primary)] text-[var(--bg-paper)] shadow-[var(--shadow-btn-ink)] text-xs font-bold cursor-pointer"
-          >
-            {copied ? 'Copied grid ✓' : 'Copy result'}
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenComments}
-            className="btn-press min-h-11 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-[var(--ink-primary)] text-xs font-medium cursor-pointer"
-          >
-            Open comments
-          </button>
-
-          <button
-            type="button"
-            onClick={onShare}
-            className="btn-press min-h-11 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-[var(--ink-primary)] text-xs font-medium cursor-pointer"
-          >
-            Share
-          </button>
-
-          <button
-            type="button"
-            onClick={onSubscribe}
-            className={`btn-press min-h-11 px-3 rounded-lg border text-xs font-bold cursor-pointer ${
-              subscribed
-                ? 'border-[var(--approval-forest)] bg-[var(--approval-forest-soft)] text-[var(--approval-forest)]'
-                : 'border-[var(--proof-red)] bg-[var(--proof-red-soft)] text-[var(--proof-red)]'
+            aria-hidden="true"
+            className={`h-1.5 w-full ${
+              isSweep ? 'bg-[var(--approval-forest)]' : 'bg-[var(--proof-red)]'
+            }`}
+          />
+          {/* Celebratory Hero Reward Band */}
+          <div
+            className={`px-4 pt-3.5 pb-3 @[640px]:px-5 @[640px]:pt-4 @[640px]:pb-3.5 border-b border-[var(--border-hairline)] space-y-2.5 ${
+              isSweep
+                ? 'bg-gradient-to-br from-[var(--approval-forest-soft)] via-[var(--warning-ochre-soft)] to-[var(--bg-paper)]'
+                : 'bg-[var(--bg-paper)]'
             }`}
           >
-            {subscribed ? 'Subscribed ✓' : 'Subscribe'}
-          </button>
-        </div>
+            {state.isPractice ? <PracticeBanner onPlayToday={() => onPlayToday?.()} /> : null}
 
-        {/* 7. Tomorrow Hook & Practice Archive Link */}
-        <footer className="proof-rule-dashed flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)] pt-2">
-          <span>{state.tomorrowHook}</span>
-          <button
-            type="button"
-            onClick={() => setArchiveOpen(true)}
-            className="min-h-11 px-1 text-xs font-medium underline underline-offset-2 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer bg-transparent border-0"
-          >
-            Practice past issues
-          </button>
-        </footer>
+            {showUnsavedBanner ? (
+              <UnsavedStreakBanner
+                title={state.error?.code === 'unsaved' ? state.error.title : undefined}
+                message={state.error?.code === 'unsaved' ? state.error.message : undefined}
+              />
+            ) : null}
+
+            <header className="flex items-start justify-between gap-2 @[640px]:gap-4">
+              <div className="min-w-0 space-y-1">
+                <div className="font-spec text-[10px] @[640px]:text-[11px] text-[var(--ink-secondary)]">
+                  {state.puzzle.issueCode} · {state.puzzle.dateLabel} · {state.puzzle.category}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="font-display text-2xl @[640px]:text-[30px] leading-none m-0">
+                    {verdictHeading}
+                  </h1>
+                  <span
+                    className={`inline-flex items-center gap-1 font-spec text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                      isSweep
+                        ? 'border-[var(--approval-forest)] bg-[var(--approval-forest)] text-white shadow-sm'
+                        : 'border-[var(--proof-red)] bg-[var(--proof-red-soft)] text-[var(--proof-red)]'
+                    }`}
+                  >
+                    {isSweep ? <span aria-hidden="true">✦</span> : null}
+                    {rankWord}
+                  </span>
+                </div>
+
+                <div className="font-spec text-[11px] @[640px]:text-xs font-bold text-[var(--ink-primary)] pt-0.5">
+                  {foundCount}/{state.puzzle.sinCount} SINS ·{' '}
+                  {formatDuration(state.round.elapsedMs)} · {state.round.strikes} STRIKE
+                  {state.round.strikes === 1 ? '' : 'S'}
+                </div>
+              </div>
+
+              <div className="flex flex-col items-end shrink-0">
+                <RubberStamp
+                  key={replayKey}
+                  text={stampText}
+                  subtext={stampSubtext}
+                  tone={isSweep ? 'red' : 'ochre'}
+                  animated
+                  className="scale-[0.74] @[640px]:scale-95 origin-top-right -mr-1 @[640px]:mr-0"
+                />
+              </div>
+            </header>
+
+            {/* Proof Strip + Streak + Quiet Symbols Toggle */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
+              <div
+                className="flex items-center gap-1.5"
+                aria-label={`Proof strip: ${foundCount} of ${state.sins.length} sins found`}
+              >
+                {state.sins.map((sin) => (
+                  <ProofTile
+                    key={sin.id}
+                    status={sin.found ? 'found' : 'missed'}
+                    size="md"
+                    animated={sin.found}
+                    showCode={symbolsMode}
+                  />
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                {state.user.loggedIn ? (
+                  <div className="inline-flex items-center gap-1.5 rounded-full surface-paper pl-1.5 pr-2.5 py-1 max-w-full">
+                    <Avatar
+                      username={state.user.username}
+                      avatarUrl={state.user.avatarUrl}
+                      size="xs"
+                    />
+                    <span className="font-spec text-[10px] @[640px]:text-[10.5px] text-[var(--ink-primary)]">
+                      u/{state.user.username} ·{' '}
+                      {state.isPractice
+                        ? 'PRACTICE'
+                        : `🔥 ${state.user.streak}D · BEST ${state.user.bestStreak}`}
+                    </span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onSignIn}
+                    className="btn-secondary-quiet min-h-11 px-3 rounded-lg text-xs font-bold cursor-pointer"
+                  >
+                    Sign in to save streak
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  aria-pressed={symbolsMode}
+                  aria-label={symbolsMode ? 'Disable colorblind symbols' : 'Enable colorblind symbols'}
+                  onClick={handleToggleSymbols}
+                  className={`btn-press min-h-11 min-w-11 px-2 rounded-lg border font-spec text-[10px] font-bold cursor-pointer ${
+                    symbolsMode
+                      ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-paper)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] text-[var(--ink-secondary)]'
+                  }`}
+                >
+                  AA
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Review & Actions Sheet */}
+          <div className="p-4 @[640px]:px-5 @[640px]:py-3.5 space-y-3">
+            <CommunityRow community={state.community} isPractice={state.isPractice} />
+
+            {/* Compact Expandable Answer Key */}
+            <section className="space-y-1.5" aria-label="Marked-up answer key">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-spec text-[10.5px] uppercase tracking-wide text-[var(--ink-secondary)]">
+                  Answer Key
+                </span>
+                <span className="text-[11px] text-[var(--ink-muted)]">Tap a row for detail</span>
+              </div>
+              <div className="divide-y divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] overflow-hidden">
+                {state.sins.map((sin, idx) => {
+                  const isExpanded = expandedSinId === sin.id;
+                  return (
+                    <button
+                      key={sin.id}
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={() => setExpandedSinId((prev) => (prev === sin.id ? null : sin.id))}
+                      className="w-full min-h-11 px-3 py-2 text-left transition-colors hover:bg-[var(--bg-paper)] cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <ProofTile
+                            status={sin.found ? 'found' : 'missed'}
+                            size="sm"
+                            showCode={symbolsMode}
+                          />
+                          {symbolsMode ? (
+                            <span className="font-spec text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-[var(--ink-primary)] text-[var(--bg-paper)] shrink-0">
+                              S{idx + 1} · {sin.found ? 'OK' : 'MISS'}
+                            </span>
+                          ) : null}
+                          <span className="font-margin text-[15px] leading-tight text-[var(--proof-red)] shrink-0">
+                            {sin.title}
+                          </span>
+                          <span className="text-xs text-[var(--ink-secondary)] truncate hidden @[480px]:inline">
+                            · {sin.location}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="font-spec text-[10px] text-[var(--ink-muted)] hidden @[380px]:inline">
+                            {sin.spec}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="font-spec text-xs text-[var(--ink-muted)] w-3 text-center"
+                          >
+                            {isExpanded ? '−' : '+'}
+                          </span>
+                        </div>
+                      </div>
+                      {isExpanded ? (
+                        <p className="mt-1.5 pl-8 text-xs text-[var(--ink-secondary)] leading-snug m-0">
+                          <span className="font-medium text-[var(--ink-primary)]">
+                            {sin.location}
+                          </span>{' '}
+                          — {sin.reason}
+                        </p>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            <WorstSinVote
+              sins={state.sins}
+              userVoteId={state.community.userVoteId}
+              onVote={onVoteSin}
+            />
+
+            <LeadersRow leaders={state.community.leaders} />
+
+            {/* One Primary Squash CTA + Quiet Secondary Actions */}
+            <div className="grid grid-cols-2 @[540px]:grid-cols-4 gap-2">
+              <button
+                type="button"
+                onClick={onCopyResult}
+                className="btn-primary-squash min-h-11 px-3 rounded-lg text-xs font-bold cursor-pointer"
+              >
+                {copied ? 'Copied grid ✓' : 'Copy score card'}
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenComments}
+                className="btn-secondary-quiet min-h-11 px-3 rounded-lg text-xs font-medium cursor-pointer"
+              >
+                Open comments
+              </button>
+
+              <button
+                type="button"
+                onClick={onShare}
+                className="btn-secondary-quiet min-h-11 px-3 rounded-lg text-xs font-medium cursor-pointer"
+              >
+                Share post
+              </button>
+
+              <button
+                type="button"
+                onClick={onSubscribe}
+                className={`btn-secondary-quiet min-h-11 px-3 rounded-lg text-xs font-medium cursor-pointer ${
+                  subscribed
+                    ? '!border-[var(--approval-forest)] !text-[var(--approval-forest)]'
+                    : ''
+                }`}
+              >
+                {subscribed ? 'Subscribed ✓' : 'Subscribe'}
+              </button>
+            </div>
+
+            <footer className="proof-rule-dashed flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)] pt-2">
+              <span>{state.tomorrowHook}</span>
+              <button
+                type="button"
+                onClick={() => setArchiveOpen(true)}
+                className="btn-secondary-quiet min-h-11 px-3 rounded-lg text-xs font-medium cursor-pointer"
+              >
+                Practice past issues
+              </button>
+            </footer>
+          </div>
         </div>
       </div>
 

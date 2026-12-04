@@ -4,28 +4,39 @@ export interface MarginNoteProps {
   kind: 'hit' | 'miss' | 'hint';
   headline: string;
   spec?: string | undefined;
+  deltaBadge?: string | undefined;
   detail: string;
   onDismiss?: (() => void) | undefined;
   className?: string;
 }
 
 /**
- * Editorial proofreader margin callout (Excalifont headline + Commit Mono spec pill + explanation).
+ * Editorial proofreader margin callout with consistent color semantics:
+ * - hit: Approval Forest confirmation delta + red-pen editorial mark
+ * - miss: Proof Red border & delta (-1 life)
+ * - hint: Warning Ochre aid
  */
 export function MarginNote({
   kind,
   headline,
   spec,
+  deltaBadge,
   detail,
   onDismiss,
   className = '',
 }: MarginNoteProps) {
   const accentColor =
-    kind === 'hit' ? 'var(--proof-red)' : 'var(--warning-ochre)';
+    kind === 'hint' ? 'var(--warning-ochre)' : 'var(--proof-red)';
   const borderClass =
     kind === 'hit'
-      ? 'border-[var(--proof-red)]'
-      : 'border-[var(--warning-ochre)]';
+      ? 'border-[var(--approval-forest)]'
+      : kind === 'miss'
+        ? 'border-[var(--proof-red)]'
+        : 'border-[var(--warning-ochre)]';
+
+  const defaultDelta =
+    kind === 'hit' ? '✓ +1 FOUND' : kind === 'miss' ? '✕ −1 LIFE' : '! HINT';
+  const badgeText = deltaBadge ?? defaultDelta;
 
   return (
     <div
@@ -40,7 +51,18 @@ export function MarginNote({
       />
 
       <div className="min-w-0 flex-1 space-y-0.5">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span
+            className={`font-spec text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded border ${
+              kind === 'hit'
+                ? 'border-[var(--approval-forest)] bg-[var(--approval-forest-soft)] text-[var(--approval-forest)]'
+                : kind === 'miss'
+                  ? 'border-[var(--proof-red)] bg-[var(--proof-red-soft)] text-[var(--proof-red)]'
+                  : 'border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] text-[var(--warning-ochre)]'
+            }`}
+          >
+            {badgeText}
+          </span>
           <span
             className="font-margin text-[15px] leading-tight"
             style={{ color: accentColor }}

@@ -48,6 +48,9 @@ function WorkbenchStagePreview({
   const [votedSinId, setVotedSinId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [timerHidden, setTimerHidden] = useState(false);
+  const [symbolsMode, setSymbolsMode] = useState(false);
 
   const isInline = state.surfaceMode === 'inline';
 
@@ -101,6 +104,8 @@ function WorkbenchStagePreview({
         replayKey={replayKey}
         copied={copied}
         subscribed={subscribed}
+        symbolsMode={symbolsMode}
+        onToggleSymbols={() => setSymbolsMode((v) => !v)}
         onCopyResult={() => setCopied(true)}
         onOpenComments={() => {}}
         onShare={() => {}}
@@ -117,6 +122,12 @@ function WorkbenchStagePreview({
     <PlayStage
       state={state}
       replayKey={replayKey}
+      soundEnabled={soundEnabled}
+      timerHidden={timerHidden}
+      symbolsMode={symbolsMode}
+      onToggleSound={() => setSoundEnabled((v) => !v)}
+      onToggleTimer={() => setTimerHidden((v) => !v)}
+      onToggleSymbols={() => setSymbolsMode((v) => !v)}
       onOpenGiveUp={() => onSelectState('give-up-confirm')}
       onCancelGiveUp={() => onSelectState('active-play')}
       onConfirmGiveUp={() => onSelectState('result-strikes')}

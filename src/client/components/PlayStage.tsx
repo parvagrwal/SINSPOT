@@ -10,7 +10,13 @@ export interface PlayStageProps {
   state: MockScreenState;
   replayKey?: number;
   activeHint?: string | undefined;
+  soundEnabled?: boolean;
+  timerHidden?: boolean;
+  symbolsMode?: boolean;
   screenSlot?: ReactNode;
+  onToggleSound?: (() => void) | undefined;
+  onToggleTimer?: (() => void) | undefined;
+  onToggleSymbols?: (() => void) | undefined;
   onTapElement?: ((elementId: string) => void) | undefined;
   onDismissCoachMark?: (() => void) | undefined;
   onDismissMarginNote?: (() => void) | undefined;
@@ -23,19 +29,36 @@ export interface PlayStageProps {
 function MockAuditPhone({
   state,
   replayKey,
+  symbolsMode = false,
   onTapElement,
 }: {
   state: MockScreenState;
   replayKey: number;
+  symbolsMode?: boolean;
   onTapElement?: ((elementId: string) => void) | undefined;
 }) {
-  const foundIds = new Set(state.sins.filter((s) => s.found).map((s) => s.elementId));
+  const foundMap = new Map<string, number>();
+  let order = 0;
+  for (const s of state.sins) {
+    if (s.found) {
+      order += 1;
+      foundMap.set(s.elementId, order);
+    }
+  }
   const showCoach = state.round.showCoachMark;
   const isShake = state.tapFeedback?.kind === 'miss';
   const isBank = state.puzzle.archetypeId === 'bank-transfer';
 
   const handleTap = (elementId: string) => {
     onTapElement?.(elementId);
+  };
+
+  const tagFor = (elementId: string): string | undefined => {
+    if (!symbolsMode) return undefined;
+    const idx = foundMap.get(elementId);
+    if (idx) return `S${idx}`;
+    if (showCoach && elementId === 'checkout-cta') return 'TAP';
+    return undefined;
   };
 
   return (
@@ -71,9 +94,10 @@ function MockAuditPhone({
             className="relative inline-flex items-center justify-center w-5 h-5 rounded bg-[#f4f4f5] text-[10px] font-bold text-[#3f3f46] border-0 cursor-pointer"
           >
             ✎
-            {foundIds.has('edit-note-btn') ? (
+            {foundMap.has('edit-note-btn') ? (
               <RedPenOval
                 variant={1}
+                tag={tagFor('edit-note-btn')}
                 className="absolute -inset-2 w-[calc(100%+16px)] h-[calc(100%+16px)]"
               />
             ) : null}
@@ -118,9 +142,10 @@ function MockAuditPhone({
             <span className="text-[#a1a1aa]">{isBank ? 'Routing fee' : 'Service fee'}</span>
             <span className="relative font-medium text-[#a1a1aa] px-1">
               {isBank ? '$0.00' : '$3.25'}
-              {foundIds.has('service-fee-value') ? (
+              {foundMap.has('service-fee-value') ? (
                 <RedPenOval
                   variant={2}
+                  tag={tagFor('service-fee-value')}
                   className="absolute -inset-1.5 w-[calc(100%+12px)] h-[calc(100%+12px)]"
                 />
               ) : null}
@@ -146,9 +171,10 @@ function MockAuditPhone({
             className="relative w-full rounded-lg bg-[#18181b] text-white text-center font-semibold text-xs py-2.5 translate-x-3 border-0 cursor-pointer"
           >
             {isBank ? 'Send $240.00 Now' : 'Place Order · $19.75'}
-            {foundIds.has('checkout-cta') || showCoach ? (
+            {foundMap.has('checkout-cta') || showCoach ? (
               <RedPenOval
                 variant={0}
+                tag={tagFor('checkout-cta')}
                 className="absolute -inset-1.5 w-[calc(100%+12px)] h-[calc(100%+12px)]"
               />
             ) : null}
@@ -161,13 +187,19 @@ function MockAuditPhone({
 
 /**
  * Fullscreen/modal 100dvh Play Stage with pinned HUD header, isolated mock screen,
- * margin callouts, first-run coach mark, and pinned Hint/Give-up footer.
+ * margin callouts, first-run coach mark, and pinned Hint/Audio/Timer/A11y/Give-up footer.
  */
 export function PlayStage({
   state,
   replayKey = 0,
   activeHint,
+  soundEnabled = true,
+  timerHidden = false,
+  symbolsMode = false,
   screenSlot,
+  onToggleSound,
+  onToggleTimer,
+  onToggleSymbols,
   onTapElement,
   onDismissCoachMark,
   onDismissMarginNote,
@@ -177,6 +209,7 @@ export function PlayStage({
   onConfirmGiveUp,
 }: PlayStageProps) {
   const foundCount = state.sins.filter((s) => s.found).length;
+  const remaining = Math.max(0, state.puzzle.sinCount - foundCount);
   const justFound = state.tapFeedback?.kind === 'hit';
   const justMissed = state.tapFeedback?.kind === 'miss';
 
@@ -189,17 +222,21 @@ export function PlayStage({
         elapsedMs={state.round.elapsedMs}
         strikes={state.round.strikes}
         maxStrikes={state.round.maxStrikes}
+        communityPlays={state.community.plays}
         isPractice={state.isPractice}
         justFound={justFound}
         justMissed={justMissed}
+        timerHidden={timerHidden}
+        symbolsMode={symbolsMode}
       />
 
-      <main className="flex-1 overflow-y-auto px-3 @[640px]:px-6 py-4 flex flex-col items-center justify-center gap-3 min-h-0">
+      <main className="flex-1 overflow-y-auto px-3 @[640px]:px-6 py-3.5 flex flex-col items-center justify-center gap-3 min-h-0">
         <div className="w-full max-w-[312px]">
           {screenSlot ?? (
             <MockAuditPhone
               state={state}
               replayKey={replayKey}
+              symbolsMode={symbolsMode}
               onTapElement={onTapElement}
             />
           )}
@@ -214,6 +251,7 @@ export function PlayStage({
                 kind="hint"
                 headline="Proof hint"
                 spec="IDLE AID"
+                deltaBadge="! HINT"
                 detail={activeHint}
                 onDismiss={onDismissMarginNote}
               />
@@ -224,6 +262,11 @@ export function PlayStage({
                 kind={state.tapFeedback.kind}
                 headline={state.tapFeedback.headline}
                 spec={state.tapFeedback.spec}
+                deltaBadge={
+                  state.tapFeedback.kind === 'hit'
+                    ? `✓ +1 · ${remaining} LEFT`
+                    : `✕ −1 LIFE`
+                }
                 detail={state.tapFeedback.detail}
                 onDismiss={onDismissMarginNote}
               />
@@ -232,28 +275,95 @@ export function PlayStage({
         </div>
       </main>
 
-      <footer className="surface-paper border-x-0 border-b-0 px-3 @[640px]:px-5 py-2 flex items-center justify-between gap-3 shrink-0">
+      <footer className="surface-paper border-x-0 border-b-0 px-2.5 @[640px]:px-5 py-1.5 flex items-center justify-between gap-1.5 shrink-0">
         <button
           type="button"
           onClick={onOpenGiveUp}
-          className="btn-press min-h-11 px-3.5 rounded-lg text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-paper-sunk)] cursor-pointer bg-transparent border-0"
+          className="btn-press min-h-11 px-3 rounded-lg text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-paper-sunk)] cursor-pointer bg-transparent border-0 shrink-0"
         >
           Give up
         </button>
 
-        {state.round.hintAvailable ? (
+        <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={onRequestHint}
-            className="btn-press min-h-11 px-4 rounded-full border border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] text-[var(--warning-ochre)] text-xs font-bold cursor-pointer"
+            aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+            aria-pressed={soundEnabled}
+            onClick={onToggleSound}
+            className={`btn-press min-h-11 min-w-11 px-2 rounded-lg border text-[10.5px] font-spec font-bold inline-flex items-center justify-center gap-1 cursor-pointer ${
+              soundEnabled
+                ? 'border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-[var(--ink-primary)]'
+                : 'border-[var(--border-hairline)] bg-transparent text-[var(--ink-muted)]'
+            }`}
           >
-            Hint
+            <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" fill="none" aria-hidden="true">
+              <path
+                d="M 2.5 6.2 H 5 L 8.5 3.2 V 12.8 L 5 9.8 H 2.5 Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              {soundEnabled ? (
+                <path
+                  d="M 11 5.5 C 12.2 6.8, 12.2 9.2, 11 10.5 M 13 3.8 C 15 6.1, 15 9.9, 13 12.2"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                />
+              ) : (
+                <path
+                  d="M 11 6 L 14.5 10 M 14.5 6 L 11 10"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              )}
+            </svg>
+            <span className="hidden @[420px]:inline">{soundEnabled ? 'SFX' : 'MUTE'}</span>
           </button>
-        ) : (
-          <span className="font-spec text-[10.5px] text-[var(--ink-muted)] whitespace-nowrap">
-            TAP THE UX SINS · 3 STRIKES MAX
-          </span>
-        )}
+
+          <button
+            type="button"
+            aria-label={timerHidden ? 'Show timer' : 'Hide timer'}
+            aria-pressed={timerHidden}
+            onClick={onToggleTimer}
+            className={`btn-press min-h-11 min-w-11 px-2 rounded-lg border text-[10.5px] font-spec font-bold inline-flex items-center justify-center gap-1 cursor-pointer ${
+              timerHidden
+                ? 'border-[var(--border-strong)] bg-[var(--bg-paper-sunk)] text-[var(--ink-secondary)]'
+                : 'border-[var(--border-hairline)] bg-transparent text-[var(--ink-secondary)]'
+            }`}
+          >
+            <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" fill="none" aria-hidden="true">
+              <circle cx="8" cy="9" r="5" stroke="currentColor" strokeWidth="1.4" />
+              <path d="M 6.2 2.2 H 9.8 M 8 6.5 V 9 L 9.8 10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+            </svg>
+            <span className="hidden @[460px]:inline">{timerHidden ? 'SHOW' : 'HIDE'}</span>
+          </button>
+
+          <button
+            type="button"
+            aria-label={symbolsMode ? 'Disable colorblind symbols' : 'Enable colorblind symbols'}
+            aria-pressed={symbolsMode}
+            onClick={onToggleSymbols}
+            className={`btn-press min-h-11 min-w-11 px-2 rounded-lg border text-[10.5px] font-spec font-bold inline-flex items-center justify-center cursor-pointer ${
+              symbolsMode
+                ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-paper)]'
+                : 'border-[var(--border-hairline)] bg-transparent text-[var(--ink-secondary)]'
+            }`}
+          >
+            AA
+          </button>
+
+          {state.round.hintAvailable ? (
+            <button
+              type="button"
+              onClick={onRequestHint}
+              className="btn-press min-h-11 px-3 rounded-lg border border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] text-[var(--warning-ochre)] text-xs font-bold cursor-pointer"
+            >
+              Hint
+            </button>
+          ) : null}
+        </div>
       </footer>
 
       <GiveUpDialog

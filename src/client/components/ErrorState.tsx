@@ -1,4 +1,5 @@
 import type { MockErrorNotice } from '../fixtures/mockStates';
+import { SinspotWordmark } from './ProofMarks';
 
 export interface ErrorStateProps {
   error: MockErrorNotice;
@@ -22,7 +23,7 @@ export function ErrorState({ error, onPrimary, onSecondary }: ErrorStateProps) {
     <div className="@container surface-desk h-full w-full p-4 @[640px]:p-6 flex items-center justify-center overflow-hidden">
       <div className="surface-paper rounded-xl p-5 max-w-md w-full space-y-4">
         <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-          <span className="font-display text-xl leading-none">SINSPOT</span>
+          <SinspotWordmark size="sm" />
           <span className="font-spec text-[10.5px] font-bold uppercase px-2 py-0.5 rounded border border-[var(--proof-red)] bg-[var(--proof-red-soft)] text-[var(--proof-red)]">
             {badge}
           </span>
@@ -39,7 +40,7 @@ export function ErrorState({ error, onPrimary, onSecondary }: ErrorStateProps) {
           <button
             type="button"
             onClick={onPrimary}
-            className="btn-press min-h-11 px-4 rounded-lg bg-[var(--ink-primary)] text-[var(--bg-paper)] shadow-[var(--shadow-btn-ink)] text-xs font-bold cursor-pointer"
+            className="btn-primary-squash min-h-11 px-4 rounded-lg text-xs font-bold cursor-pointer"
           >
             {error.actionLabel}
           </button>
@@ -48,7 +49,7 @@ export function ErrorState({ error, onPrimary, onSecondary }: ErrorStateProps) {
             <button
               type="button"
               onClick={onSecondary}
-              className="btn-press min-h-11 px-4 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-paper-elevated)] text-xs font-medium text-[var(--ink-primary)] cursor-pointer"
+              className="btn-secondary-quiet min-h-11 px-4 rounded-lg text-xs font-medium cursor-pointer"
             >
               {error.secondaryLabel}
             </button>

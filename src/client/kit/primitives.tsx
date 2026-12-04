@@ -93,7 +93,9 @@ const ICON_MAP: Record<IconName, LucideIcon> = {
 export interface RenderContext {
   palette: ProductPalette;
   foundSinIds?: ReadonlySet<string> | undefined;
+  foundSinOrder?: ReadonlyMap<string, number> | undefined;
   coachSinId?: string | undefined;
+  symbolsMode?: boolean | undefined;
   compact?: boolean | undefined;
 }
 
@@ -211,10 +213,20 @@ function SinOvalMark({ node, ctx }: { node: SceneNode; ctx: RenderContext }) {
   const isCoach = ctx.coachSinId === node.id;
   if (!isFound && !isCoach) return null;
 
+  const order = ctx.foundSinOrder?.get(node.id);
+  const tag = ctx.symbolsMode
+    ? order
+      ? `S${order}`
+      : isCoach
+        ? 'TAP'
+        : 'SIN'
+    : undefined;
+
   return (
     <RedPenOval
       variant={ovalVariantForId(node.id)}
       animated={!ctx.compact}
+      tag={tag}
       className="absolute -inset-1.5 w-[calc(100%+12px)] h-[calc(100%+12px)] z-20"
     />
   );

@@ -1,11 +1,81 @@
 import type { CSSProperties } from 'react';
 
+export interface SinspotWordmarkProps {
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+}
+
+/**
+ * Custom drawn SINSPOT editorial logo: hand-inked red-pen registration loupe emblem
+ * paired with Ortica wordmark and a hand-drawn red-pen proof underline.
+ */
+export function SinspotWordmark({ size = 'md', className = '' }: SinspotWordmarkProps) {
+  const iconSize = size === 'sm' ? 'w-5 h-5' : size === 'lg' ? 'w-7 h-7' : 'w-6 h-6';
+  const textClass =
+    size === 'sm'
+      ? 'text-base @[420px]:text-lg'
+      : size === 'lg'
+        ? 'text-[28px]'
+        : 'text-2xl';
+
+  return (
+    <span className={`inline-flex items-center gap-1.5 select-none ${className}`}>
+      <svg
+        viewBox="0 0 28 28"
+        fill="none"
+        aria-hidden="true"
+        className={`${iconSize} shrink-0 overflow-visible`}
+      >
+        {/* Outer hand-drawn red-pen inspection loop */}
+        <path
+          d="M 5 14 C 4.5 7.2, 10.2 3.8, 16.4 4.3 C 22.6 4.8, 24.8 10.6, 23.6 16.4 C 22.4 22.1, 15.6 24.4, 9.6 23.1 C 5.1 22.1, 3.8 16.5, 6.2 10.8"
+          stroke="var(--proof-red)"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+        />
+        {/* Drafting crosshair ticks */}
+        <path
+          d="M 14 1.5 L 14 6.2 M 14 21.8 L 14 26.5 M 1.5 14 L 6.2 14 M 21.8 14 L 26.5 14"
+          stroke="var(--ink-primary)"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          opacity="0.72"
+        />
+        {/* Proof focal dot */}
+        <circle cx="14" cy="14" r="2.3" fill="var(--proof-red)" />
+      </svg>
+
+      <span className="relative inline-block">
+        <span className={`font-display leading-none tracking-[-0.025em] ${textClass}`}>
+          SINSPOT
+        </span>
+        <svg
+          viewBox="0 0 96 8"
+          fill="none"
+          aria-hidden="true"
+          className="absolute -bottom-1 left-0 w-full h-[5px] pointer-events-none"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M 2 5.2 C 28 2.2, 62 2.4, 94 4.6"
+            stroke="var(--proof-red)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            opacity="0.82"
+          />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
 export interface RedPenOvalProps {
   className?: string;
   variant?: 0 | 1 | 2;
   animated?: boolean;
   strokeWidth?: number;
   color?: string;
+  tag?: string | undefined;
 }
 
 const OVAL_PATHS: readonly [
@@ -43,39 +113,49 @@ export function RedPenOval({
   animated = true,
   strokeWidth = 2.4,
   color = 'var(--proof-red)',
+  tag,
 }: RedPenOvalProps) {
   const { primary, echo } = OVAL_PATHS[variant];
   return (
-    <svg
-      viewBox="0 0 120 56"
-      preserveAspectRatio="none"
+    <span
       aria-hidden="true"
-      className={`pointer-events-none overflow-visible ${className}`}
+      className={`pointer-events-none block ${className}`}
     >
-      <path
-        d={echo}
-        fill="none"
-        stroke={color}
-        strokeWidth={strokeWidth * 0.55}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
-        pathLength={1}
-        opacity={0.3}
-        className={animated ? 'animate-pen-draw-echo' : undefined}
-      />
-      <path
-        d={primary}
-        fill="none"
-        stroke={color}
-        strokeWidth={strokeWidth}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
-        pathLength={1}
-        className={animated ? 'animate-pen-draw' : undefined}
-      />
-    </svg>
+      <svg
+        viewBox="0 0 120 56"
+        preserveAspectRatio="none"
+        className="w-full h-full overflow-visible block"
+      >
+        <path
+          d={echo}
+          fill="none"
+          stroke={color}
+          strokeWidth={strokeWidth * 0.55}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          opacity={0.3}
+          className={animated ? 'animate-pen-draw-echo' : undefined}
+        />
+        <path
+          d={primary}
+          fill="none"
+          stroke={color}
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          className={animated ? 'animate-pen-draw' : undefined}
+        />
+      </svg>
+      {tag ? (
+        <span className="absolute -top-2 -right-1 font-spec text-[9px] font-bold leading-none px-1 py-0.5 rounded bg-[var(--proof-red)] text-white shadow-sm">
+          {tag}
+        </span>
+      ) : null}
+    </span>
   );
 }
 
@@ -390,6 +470,7 @@ export interface ProofTileProps {
   status: 'found' | 'missed' | 'strike' | 'pending';
   size?: 'sm' | 'md' | 'lg';
   animated?: boolean;
+  showCode?: boolean;
   className?: string;
   label?: string;
 }
@@ -400,6 +481,13 @@ const TILE_SIZES: Record<'sm' | 'md' | 'lg', string> = {
   lg: 'w-10 h-10 rounded-[6px]',
 };
 
+const TILE_CODES: Record<ProofTileProps['status'], string> = {
+  found: 'OK',
+  missed: 'NO',
+  strike: 'X!',
+  pending: '..',
+};
+
 /**
  * Tactile letterpress proof tile matching the Result Card proof strip and share grid.
  */
@@ -407,6 +495,7 @@ export function ProofTile({
   status,
   size = 'md',
   animated = false,
+  showCode = false,
   className = '',
   label,
 }: ProofTileProps) {
@@ -424,9 +513,13 @@ export function ProofTile({
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className={`relative inline-flex items-center justify-center border-[1.5px] shrink-0 overflow-hidden ${TILE_SIZES[size]} ${toneClass} ${animated ? 'animate-forest-pulse' : ''} ${className}`}
+      className={`relative inline-flex flex-col items-center justify-center border-[1.5px] shrink-0 overflow-hidden ${TILE_SIZES[size]} ${toneClass} ${animated ? 'animate-forest-pulse' : ''} ${className}`}
     >
-      <svg viewBox="0 0 20 20" className="w-[66%] h-[66%]" fill="none">
+      <svg
+        viewBox="0 0 20 20"
+        className={showCode ? 'w-[50%] h-[50%]' : 'w-[66%] h-[66%]'}
+        fill="none"
+      >
         {status === 'missed' && (
           <g opacity="0.16" stroke="currentColor" strokeWidth="1">
             <line x1="-2" y1="6" x2="6" y2="-2" />
@@ -469,6 +562,11 @@ export function ProofTile({
           <circle cx="10" cy="10" r="1.9" fill="currentColor" opacity="0.5" />
         )}
       </svg>
+      {showCode ? (
+        <span className="font-spec text-[7px] font-bold leading-none tracking-tight mt-0.5">
+          {TILE_CODES[status]}
+        </span>
+      ) : null}
     </span>
   );
 }

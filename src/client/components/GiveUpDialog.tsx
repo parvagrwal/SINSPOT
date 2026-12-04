@@ -50,14 +50,14 @@ export function GiveUpDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="btn-press min-h-11 px-4 rounded-lg bg-[var(--ink-primary)] text-[var(--bg-paper)] shadow-[var(--shadow-btn-ink)] text-xs font-bold cursor-pointer"
+            className="btn-primary-squash min-h-11 px-4 rounded-lg text-xs font-bold cursor-pointer"
           >
             Keep hunting
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="btn-press min-h-11 px-4 rounded-lg border border-[var(--proof-red)] bg-[var(--proof-red-soft)] text-[var(--proof-red)] text-xs font-bold cursor-pointer"
+            className="btn-secondary-quiet min-h-11 px-4 rounded-lg text-xs font-bold cursor-pointer"
           >
             End audit
           </button>

@@ -19,25 +19,20 @@ export function LeadersRow({ leaders, className = '' }: LeadersRowProps) {
   if (leaders.length < 3) return null;
 
   return (
-    <div className={`space-y-2 ${className}`}>
+    <div className={`space-y-1.5 ${className}`}>
       <div className="font-spec text-[10.5px] uppercase tracking-wide text-[var(--ink-secondary)]">
         Fastest Clean Sweeps
       </div>
-      <div className="grid grid-cols-1 @[520px]:grid-cols-3 gap-2">
+      <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-3 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
         {leaders.slice(0, 3).map((entry) => (
-          <div
-            key={entry.rank}
-            className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-3 py-2 flex items-center justify-between gap-2"
-          >
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="font-spec text-[10px] font-bold w-5 h-5 rounded-full inline-flex items-center justify-center bg-[var(--bg-paper-sunk)] border border-[var(--border-hairline)] text-[var(--ink-secondary)] shrink-0">
-                #{entry.rank}
-              </span>
-              <span className="text-xs font-medium truncate text-[var(--ink-primary)]">
-                u/{entry.username}
-              </span>
-            </div>
-            <span className="font-spec text-xs font-bold text-[var(--approval-forest)] shrink-0">
+          <div key={entry.rank} className="flex items-center gap-1.5 min-w-0 text-xs">
+            <span className="font-spec text-[10px] font-bold text-[var(--ink-muted)]">
+              #{entry.rank}
+            </span>
+            <span className="font-medium truncate text-[var(--ink-primary)]">
+              u/{entry.username}
+            </span>
+            <span className="font-spec text-[11px] font-bold text-[var(--approval-forest)]">
               {formatDuration(entry.timeMs)}
             </span>
           </div>

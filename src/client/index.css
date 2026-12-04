@@ -54,6 +54,7 @@
   /* Semantic proof inks */
   --proof-red: #e03e2d;
   --proof-red-hover: #c93323;
+  --proof-red-edge: #9b2217;
   --proof-red-soft: rgba(224, 62, 45, 0.09);
   --approval-forest: #1b7a4e;
   --approval-forest-soft: rgba(27, 122, 78, 0.11);
@@ -105,6 +106,7 @@
 
     --proof-red: #ff5a43;
     --proof-red-hover: #ff6e59;
+    --proof-red-edge: #b73220;
     --proof-red-soft: rgba(255, 90, 67, 0.15);
     --approval-forest: #2ba86e;
     --approval-forest-soft: rgba(43, 168, 110, 0.16);
@@ -155,6 +157,7 @@
 
   --proof-red: #ff5a43;
   --proof-red-hover: #ff6e59;
+  --proof-red-edge: #b73220;
   --proof-red-soft: rgba(255, 90, 67, 0.15);
   --approval-forest: #2ba86e;
   --approval-forest-soft: rgba(43, 168, 110, 0.16);
@@ -269,6 +272,58 @@
 
 .btn-press:active:not(:disabled) {
   transform: translateY(1px);
+}
+
+/* Unified primary tactile "squash-edge" button across all screens */
+.btn-primary-squash {
+  background-color: var(--proof-red);
+  color: #ffffff;
+  border: 1px solid var(--proof-red-edge);
+  border-bottom-width: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 3px 8px -2px rgba(22, 19, 17, 0.22);
+  transition:
+    transform 80ms ease-out,
+    background-color 140ms ease,
+    border-bottom-width 80ms ease-out,
+    box-shadow 120ms ease;
+}
+
+.btn-primary-squash:hover:not(:disabled) {
+  background-color: var(--proof-red-hover);
+}
+
+.btn-primary-squash:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+  box-shadow: inset 0 1px 2px rgba(22, 19, 17, 0.2);
+}
+
+.btn-secondary-quiet {
+  background-color: var(--bg-paper-elevated);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  transition:
+    transform 80ms ease-out,
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.btn-secondary-quiet:hover:not(:disabled) {
+  background-color: var(--bg-paper-sunk);
+}
+
+.btn-secondary-quiet:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.proof-blueprint {
+  background-image:
+    linear-gradient(to right, var(--dot-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--dot-color) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 /* Mock screens inside device frame always retain their own curated palette */
