@@ -145,6 +145,26 @@ export class MemoryKv implements Kv {
     return true;
   }
 
+  async hDel(key: string, ...fields: string[]): Promise<number> {
+    const entry = this.getLiveEntry(key);
+    if (!entry || fields.length === 0) return 0;
+    if (entry.kind !== 'hash' || !entry.hash) {
+      throw new Error(`WRONGTYPE: key "${key}" is ${entry.kind}`);
+    }
+    let removed = 0;
+    for (const f of fields) {
+      if (entry.hash.delete(f)) removed += 1;
+    }
+    return removed;
+  }
+
+  async watchClaimHashField(key: string, field: string, value: string): Promise<boolean> {
+    const entry = this.ensureType(key, 'hash');
+    if (entry.hash!.has(field)) return false;
+    entry.hash!.set(field, value);
+    return true;
+  }
+
   async hGetAll(key: string): Promise<Record<string, string>> {
     const entry = this.getLiveEntry(key);
     if (!entry) return {};

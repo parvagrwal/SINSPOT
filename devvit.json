@@ -18,29 +18,56 @@
     "dir": "dist/server",
     "entry": "index.cjs"
   },
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "enable": true
+    }
+  },
   "menu": {
     "items": [
       {
-        "label": "Create a new post",
-        "description": "sinspot",
+        "label": "Post today's Sinspot",
+        "description": "Create or open today's daily SINSPOT interactive post",
         "location": "subreddit",
         "forUserType": "moderator",
-        "endpoint": "/internal/menu/post-create"
+        "endpoint": "/internal/menu/post-today"
       },
       {
-        "label": "Example form",
-        "description": "Show a simple form",
+        "label": "Post a specific Sinspot",
+        "description": "Create a SINSPOT post for a specific day index",
         "location": "subreddit",
         "forUserType": "moderator",
-        "endpoint": "/internal/menu/example-form"
+        "endpoint": "/internal/menu/post-specific"
+      },
+      {
+        "label": "Reset today's Sinspot",
+        "description": "Clear today's daily-post lock/mapping so the next run reposts cleanly",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/reset-today"
       }
     ]
   },
   "forms": {
-    "exampleForm": "/internal/form/example-submit"
+    "specificDayForm": "/internal/form/post-specific"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-post": {
+        "endpoint": "/internal/scheduler/daily-post",
+        "cron": "5 0 * * *"
+      },
+      "heal-post": {
+        "endpoint": "/internal/scheduler/heal-post",
+        "cron": "25 * * * *"
+      }
+    }
   },
   "triggers": {
-    "onAppInstall": "/internal/triggers/on-app-install"
+    "onAppInstall": "/internal/triggers/on-app-install",
+    "onAppUpgrade": "/internal/triggers/on-app-upgrade",
+    "onPostDelete": "/internal/triggers/on-post-delete"
   },
   "settings": {
     "subreddit": {

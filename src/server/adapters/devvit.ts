@@ -69,6 +69,29 @@ export class DevvitKv implements Kv {
     return inserted === 1;
   }
 
+  async hDel(key: string, ...fields: string[]): Promise<number> {
+    if (fields.length === 0) return 0;
+    return redis.hDel(key, fields);
+  }
+
+  async watchClaimHashField(key: string, field: string, value: string): Promise<boolean> {
+    const txn = await redis.watch(key);
+    try {
+      const existing = await redis.hGet(key, field);
+      if (existing !== undefined && existing.length > 0) {
+        await txn.unwatch();
+        return false;
+      }
+      await txn.multi();
+      await txn.hSet(key, { [field]: value });
+      const res = await txn.exec();
+      return Array.isArray(res) && res.length > 0;
+    } catch (error) {
+      await txn.discard().catch(() => {});
+      throw error;
+    }
+  }
+
   async hGetAll(key: string): Promise<Record<string, string>> {
     return redis.hGetAll(key);
   }

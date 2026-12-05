@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 import type { ApiErrorResponse } from '../shared/api';
 import { getDevvitDeps, type ServerDeps } from './adapters/devvit';
 import { createApiRoutes } from './routes/api';
-import { forms } from './routes/forms';
+import { createFormRoutes } from './routes/forms';
 import { createMenuRoutes } from './routes/menu';
 import { createSchedulerRoutes } from './routes/scheduler';
 import { createTriggerRoutes } from './routes/triggers';
@@ -17,7 +17,7 @@ export function createServerApp(getDeps: () => ServerDeps = getDevvitDeps): Hono
   const internal = new Hono();
 
   internal.route('/menu', createMenuRoutes(getDeps));
-  internal.route('/form', forms);
+  internal.route('/form', createFormRoutes(getDeps));
   internal.route('/scheduler', createSchedulerRoutes(getDeps));
   internal.route('/triggers', createTriggerRoutes(getDeps));
 

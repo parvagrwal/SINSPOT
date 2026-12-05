@@ -6,7 +6,8 @@ import type {
 } from '@devvit/web/shared';
 import { Hono } from 'hono';
 import { getDevvitDeps, type ServerDeps } from '../adapters/devvit';
-import { createPost } from '../core/post';
+import { ensureDailyPost } from '../core/post';
+import { clearPostByPostId } from '../core/store';
 
 async function safeParseJson<T>(c: { req: { json: () => Promise<T> } }): Promise<T | null> {
   try {
@@ -26,14 +27,18 @@ export function createTriggerRoutes(getDeps: () => ServerDeps = getDevvitDeps): 
     const deps = getDeps();
     const { kv, reddit } = deps;
     const ctx = reddit.getContext();
+    const nowMs = deps.nowMs ? deps.nowMs() : Date.now();
     try {
-      const nowMs = deps.nowMs ? deps.nowMs() : Date.now();
-      const post = await createPost(reddit, { kv, nowMs });
+      const result = await ensureDailyPost(reddit, {
+        kv,
+        nowMs,
+        lockToken: 'app-install',
+      });
       const input = await safeParseJson<OnAppInstallRequest>(c);
       return c.json<TriggerResponse>(
         {
           status: 'success',
-          message: `Post created in subreddit ${ctx.subredditName} with id ${post.id} (trigger: ${input?.type ?? 'AppInstall'})`,
+          message: `Daily post ensured in ${ctx.subredditName} (day=${result.day}, status=${result.status}${result.post ? `, id=${result.post.id}` : ''}, trigger=${input?.type ?? 'AppInstall'})`,
         },
         200,
       );
@@ -50,25 +55,48 @@ export function createTriggerRoutes(getDeps: () => ServerDeps = getDevvitDeps): 
   });
 
   router.post('/on-app-upgrade', async (c) => {
-    void getDeps();
+    const deps = getDeps();
+    const { kv, reddit } = deps;
+    const nowMs = deps.nowMs ? deps.nowMs() : Date.now();
+    const iso = new Date(nowMs).toISOString();
     const input = await safeParseJson<OnAppUpgradeRequest>(c);
-    console.log(
-      `[triggers] on-app-upgrade at ${new Date().toISOString()} (${input?.type ?? 'AppUpgrade'})`,
-    );
-    return c.json<TriggerResponse>(
-      {
-        status: 'success',
-        message: 'Upgrade trigger acknowledged',
-      },
-      200,
-    );
+    try {
+      const result = await ensureDailyPost(reddit, {
+        kv,
+        nowMs,
+        lockToken: 'app-upgrade',
+      });
+      console.log(
+        `[triggers] on-app-upgrade at ${iso} (${input?.type ?? 'AppUpgrade'}) -> day=${result.day} status=${result.status}`,
+      );
+      return c.json<TriggerResponse>(
+        {
+          status: 'success',
+          message: `Upgrade trigger ensured day=${result.day} (${result.status})`,
+        },
+        200,
+      );
+    } catch (error) {
+      console.error(`[triggers] on-app-upgrade warning at ${iso}:`, error);
+      return c.json<TriggerResponse>(
+        {
+          status: 'success',
+          message: 'Upgrade trigger acknowledged with deferred post check',
+        },
+        200,
+      );
+    }
   });
 
   router.post('/on-post-delete', async (c) => {
-    void getDeps();
+    const deps = getDeps();
+    const nowMs = deps.nowMs ? deps.nowMs() : Date.now();
+    const iso = new Date(nowMs).toISOString();
     const input = await safeParseJson<OnPostDeleteRequest>(c);
+    const postId = typeof input?.postId === 'string' ? input.postId.trim() : '';
+    const clearedDay = postId ? await clearPostByPostId(deps.kv, postId) : null;
     console.log(
-      `[triggers] on-post-delete at ${new Date().toISOString()} (postId=${input?.postId ?? 'unknown'})`,
+      `[triggers] on-post-delete at ${iso} (postId=${postId || 'unknown'}, clearedDay=${clearedDay ?? 'none'})`,
     );
     return c.json<TriggerResponse>(
       {

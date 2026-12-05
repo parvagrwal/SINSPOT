@@ -28,6 +28,8 @@ export interface Kv {
   hGet(key: string, field: string): Promise<string | null>;
   hSet(key: string, fieldValues: Readonly<Record<string, string>>): Promise<number>;
   hSetNX(key: string, field: string, value: string): Promise<boolean>;
+  hDel(key: string, ...fields: string[]): Promise<number>;
+  watchClaimHashField?(key: string, field: string, value: string): Promise<boolean>;
   hGetAll(key: string): Promise<Record<string, string>>;
   hIncrBy(key: string, field: string, delta: number): Promise<number>;
   zAdd(key: string, member: string, score: number): Promise<number>;
@@ -229,5 +231,113 @@ export async function loadPostMetaById(
  */
 export async function loadPostIdForDay(kv: Kv, day: number): Promise<string | null> {
   const id = await kv.hGet(REDIS_KEYS.postMap, String(day));
-  return id && id.trim().length > 0 ? id.trim() : null;
+  if (!id) return null;
+  const trimmed = id.trim();
+  if (!trimmed || trimmed.startsWith('pending:')) return null;
+  return trimmed;
+}
+
+const PENDING_LOCK_PREFIX = 'pending:';
+
+function parsePendingTimestamp(value: string): number | null {
+  if (!value.startsWith(PENDING_LOCK_PREFIX)) return null;
+  const rest = value.slice(PENDING_LOCK_PREFIX.length);
+  const colon = rest.indexOf(':');
+  const rawTs = colon >= 0 ? rest.slice(0, colon) : rest;
+  const parsed = Number.parseInt(rawTs, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+export type DailyPostLockResult =
+  | { readonly status: 'acquired'; readonly lockValue: string }
+  | { readonly status: 'existing'; readonly postId: string }
+  | { readonly status: 'busy'; readonly postId: null };
+
+/**
+ * Atomically claim the daily-post slot for `day` via `HSETNX`, falling back to
+ * transactional `WATCH / MULTI / EXEC` when `hSetNX` is unavailable.
+ */
+export async function acquireDailyPostLock(
+  kv: Kv,
+  day: number,
+  nowMs: number,
+  token: string,
+): Promise<DailyPostLockResult> {
+  const field = String(day);
+  const existing = await kv.hGet(REDIS_KEYS.postMap, field);
+  if (existing && !existing.startsWith(PENDING_LOCK_PREFIX)) {
+    return { status: 'existing', postId: existing.trim() };
+  }
+  if (existing && existing.startsWith(PENDING_LOCK_PREFIX)) {
+    const lockedAt = parsePendingTimestamp(existing);
+    if (lockedAt !== null && nowMs - lockedAt >= POST_LOCK_TTL_SECONDS * 1000) {
+      await kv.hDel(REDIS_KEYS.postMap, field);
+    } else {
+      return { status: 'busy', postId: null };
+    }
+  }
+
+  const lockValue = `${PENDING_LOCK_PREFIX}${nowMs}:${token}`;
+  let acquired: boolean;
+  try {
+    acquired = await kv.hSetNX(REDIS_KEYS.postMap, field, lockValue);
+  } catch {
+    if (!kv.watchClaimHashField) {
+      throw new Error('Daily post lock backend failed without watch fallback');
+    }
+    acquired = await kv.watchClaimHashField(REDIS_KEYS.postMap, field, lockValue);
+  }
+
+  if (acquired) {
+    return { status: 'acquired', lockValue };
+  }
+
+  const after = await kv.hGet(REDIS_KEYS.postMap, field);
+  if (after && !after.startsWith(PENDING_LOCK_PREFIX)) {
+    return { status: 'existing', postId: after.trim() };
+  }
+  return { status: 'busy', postId: null };
+}
+
+/**
+ * Release a pending daily-post lock only if this invocation still owns it.
+ */
+export async function releaseDailyPostLock(
+  kv: Kv,
+  day: number,
+  lockValue: string,
+): Promise<void> {
+  const field = String(day);
+  const current = await kv.hGet(REDIS_KEYS.postMap, field);
+  if (current === lockValue) {
+    await kv.hDel(REDIS_KEYS.postMap, field);
+  }
+}
+
+/**
+ * Remove a day's post mapping (and cached postMeta) so the next run can repost cleanly.
+ */
+export async function clearPostForDay(kv: Kv, day: number): Promise<string | null> {
+  const field = String(day);
+  const existing = await kv.hGet(REDIS_KEYS.postMap, field);
+  await kv.hDel(REDIS_KEYS.postMap, field);
+  if (existing && !existing.startsWith(PENDING_LOCK_PREFIX)) {
+    await kv.del(REDIS_KEYS.postMeta(existing.trim()));
+    return existing.trim();
+  }
+  return null;
+}
+
+/**
+ * Remove post metadata on post deletion; also clear `postMap[day]` if it pointed to this post.
+ */
+export async function clearPostByPostId(kv: Kv, postId: string): Promise<number | null> {
+  const meta = await loadPostMetaById(kv, postId);
+  await kv.del(REDIS_KEYS.postMeta(postId));
+  if (!meta) return null;
+  const currentId = await kv.hGet(REDIS_KEYS.postMap, String(meta.day));
+  if (currentId === postId) {
+    await kv.hDel(REDIS_KEYS.postMap, String(meta.day));
+  }
+  return meta.day;
 }
