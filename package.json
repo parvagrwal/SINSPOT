@@ -8,6 +8,7 @@
     "build": "vite build",
     "deploy": "npm run test:types && npm run lint && devvit upload",
     "dev": "devvit playtest",
+    "foundry": "node --import ./tools/ts-resolve.mjs --experimental-strip-types --no-warnings=ExperimentalWarning tools/foundry.mjs",
     "launch": "npm run deploy && devvit publish",
     "lint": "eslint 'src/**/*.{ts,tsx}'",
     "login": "devvit login",

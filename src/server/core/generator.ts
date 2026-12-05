@@ -107,12 +107,34 @@ function shuffledArchetypeBlock(blockIndex: number): ProductArchetype[] {
   const shuffled = seededShuffle(ARCHETYPES, rng);
   if (blockIndex > 0) {
     const prevBlock = shuffledArchetypeBlock(blockIndex - 1);
-    const prevLastId = prevBlock[prevBlock.length - 1]?.archetypeId;
-    if (prevLastId && shuffled[0]?.archetypeId === prevLastId && shuffled.length > 1) {
-      const swapIdx = 1 + (hashSeed('sinspot', 'boundary-swap', blockIndex) % (shuffled.length - 1));
-      const tmp = shuffled[0];
-      shuffled[0] = shuffled[swapIdx]!;
-      shuffled[swapIdx] = tmp;
+    const n = shuffled.length;
+    const prevPosById = new Map<string, number>();
+    for (let p = 0; p < prevBlock.length; p += 1) {
+      prevPosById.set(prevBlock[p]!.archetypeId, p);
+    }
+
+    // Enforce min spacing > 3 days across block seams:
+    // day index inside current block (n + pos) minus prevPos must be >= 4.
+    for (let pos = 0; pos < 3 && pos < n; pos += 1) {
+      const cur = shuffled[pos]!;
+      const prevPos = prevPosById.get(cur.archetypeId);
+      if (prevPos !== undefined && n + pos - prevPos <= 3) {
+        // Any candidate currently at index >= 3 satisfies (n + 3 - prevPos >= 4) and
+        // swapping an earlier index >= 3 into `pos` satisfies (n + pos - prevPosCandidate > 3).
+        const safeIndices: number[] = [];
+        for (let k = 3; k < n; k += 1) {
+          const candPrevPos = prevPosById.get(shuffled[k]!.archetypeId);
+          if (candPrevPos === undefined || n + pos - candPrevPos > 3) {
+            safeIndices.push(k);
+          }
+        }
+        if (safeIndices.length > 0) {
+          const pickIdx =
+            safeIndices[hashSeed('sinspot', 'boundary-swap', blockIndex, pos) % safeIndices.length]!;
+          shuffled[pos] = shuffled[pickIdx]!;
+          shuffled[pickIdx] = cur;
+        }
+      }
     }
   }
   return shuffled;
@@ -335,6 +357,7 @@ function conflictsWithPlaced(
   candNode: IndexedNode,
   placed: readonly PlacedSin[],
 ): boolean {
+  const shiftsIntoPrev = candSin.id === 'sin-overlap' || candSin.id === 'sin-misaligned';
   for (const prev of placed) {
     if (prev.sin.id === candSin.id) return true;
     if (prev.indexed.sourceId === candNode.sourceId) return true;
@@ -345,11 +368,26 @@ function conflictsWithPlaced(
     ) {
       return true;
     }
-    // sin-overlap pulls upward -16px into the immediate previous sibling.
-    if (candSin.id === 'sin-overlap' && candNode.prevSiblingSubtree?.has(prev.indexed.sourceId)) {
+    // Spatial shift sins (sin-overlap -16px, sin-misaligned +12px/-3px) must stay clear of
+    // preceding siblings and adjacent children inside the same tight parent container.
+    if (shiftsIntoPrev && candNode.prevSiblingSubtree?.has(prev.indexed.sourceId)) {
       return true;
     }
-    if (prev.sin.id === 'sin-overlap' && prev.indexed.prevSiblingSubtree?.has(candNode.sourceId)) {
+    const prevShiftsIntoPrev =
+      prev.sin.id === 'sin-overlap' || prev.sin.id === 'sin-misaligned';
+    if (prevShiftsIntoPrev && prev.indexed.prevSiblingSubtree?.has(candNode.sourceId)) {
+      return true;
+    }
+    if (
+      (candSin.id === 'sin-misaligned' || prev.sin.id === 'sin-misaligned') &&
+      candNode.parent &&
+      prev.indexed.parent &&
+      candNode.parent.id === prev.indexed.parent.id &&
+      (candNode.parent.type === 'row' ||
+        candNode.parent.type === 'grid' ||
+        (candNode.parent.type === 'stack' &&
+          (candNode.parent.gap === 'none' || candNode.parent.gap === 'xs')))
+    ) {
       return true;
     }
   }

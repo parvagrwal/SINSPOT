@@ -1,0 +1,6400 @@
+{
+  "summary": {
+    "poolDays": 60,
+    "passingDays": 60,
+    "checkPassCounts": {
+      "contract": 60,
+      "hitbox": 60,
+      "solver": 60,
+      "visibility": 60,
+      "difficultyShape": 60,
+      "variety": 60,
+      "render": 60
+    },
+    "archetypeCounts": {
+      "food-checkout": 5,
+      "bank-transfer": 4,
+      "music-player": 4,
+      "shopping-cart": 4,
+      "ride-summary": 5,
+      "streaming-episode": 4,
+      "fitness-summary": 4,
+      "boarding-pass": 5,
+      "calendar-event": 4,
+      "weather-dashboard": 4,
+      "chat-thread": 4,
+      "profile-settings": 4,
+      "signup-form": 4,
+      "transit-departures": 5
+    },
+    "transformCounts": {
+      "sin-clip": 11,
+      "sin-overlap": 7,
+      "sin-typo": 22,
+      "sin-offedge": 17,
+      "sin-broken-img": 8,
+      "sin-stretched": 8,
+      "sin-wrong-icon": 10,
+      "sin-duplicate-label": 18,
+      "sin-low-contrast": 17,
+      "sin-misaligned": 16,
+      "sin-mismatched-corners": 16,
+      "sin-tiny-target": 9,
+      "sin-wrong-font": 21,
+      "sin-mixed-align": 15,
+      "sin-broken-price": 11,
+      "sin-inverted-hierarchy": 17,
+      "sin-no-affordance": 17,
+      "sin-inconsistent-icon": 11
+    },
+    "weekdayRanges": {
+      "mon": {
+        "count": 8,
+        "min": 20.71,
+        "max": 26.17,
+        "mean": 23.89
+      },
+      "tue": {
+        "count": 8,
+        "min": 30.88,
+        "max": 33.86,
+        "mean": 32.54
+      },
+      "wed": {
+        "count": 8,
+        "min": 42.49,
+        "max": 47.92,
+        "mean": 45.49
+      },
+      "thu": {
+        "count": 9,
+        "min": 61.74,
+        "max": 65.69,
+        "mean": 64.02
+      },
+      "fri": {
+        "count": 9,
+        "min": 65.26,
+        "max": 69.04,
+        "mean": 67.38
+      },
+      "sat": {
+        "count": 9,
+        "min": 72.32,
+        "max": 76.72,
+        "mean": 74.63
+      },
+      "sun": {
+        "count": 9,
+        "min": 82.23,
+        "max": 86.62,
+        "mean": 84.68
+      }
+    },
+    "hardestFive": [
+      {
+        "rank": 1,
+        "day": 17,
+        "issueNumber": 18,
+        "dateLabel": "NO. 018 · SUN 20 DEC",
+        "weekday": "sun",
+        "template": "bank-transfer",
+        "theme": "midnight-cobalt",
+        "sinCount": 5,
+        "measuredDifficulty": 86.62,
+        "path": "qa/content/hardest/rank-1-day-17-bank-transfer.png"
+      },
+      {
+        "rank": 2,
+        "day": 38,
+        "issueNumber": 39,
+        "dateLabel": "NO. 039 · SUN 10 JAN",
+        "weekday": "sun",
+        "template": "weather-dashboard",
+        "theme": "midnight-cobalt",
+        "sinCount": 5,
+        "measuredDifficulty": 86.17,
+        "path": "qa/content/hardest/rank-2-day-38-weather-dashboard.png"
+      },
+      {
+        "rank": 3,
+        "day": 10,
+        "issueNumber": 11,
+        "dateLabel": "NO. 011 · SUN 13 DEC",
+        "weekday": "sun",
+        "template": "ride-summary",
+        "theme": "midnight-cobalt",
+        "sinCount": 5,
+        "measuredDifficulty": 85.14,
+        "path": "qa/content/hardest/rank-3-day-10-ride-summary.png"
+      },
+      {
+        "rank": 4,
+        "day": 3,
+        "issueNumber": 4,
+        "dateLabel": "NO. 004 · SUN 6 DEC",
+        "weekday": "sun",
+        "template": "chat-thread",
+        "theme": "botanical-mint",
+        "sinCount": 5,
+        "measuredDifficulty": 85.1,
+        "path": "qa/content/hardest/rank-4-day-03-chat-thread.png"
+      },
+      {
+        "rank": 5,
+        "day": 52,
+        "issueNumber": 53,
+        "dateLabel": "NO. 053 · SUN 24 JAN",
+        "weekday": "sun",
+        "template": "music-player",
+        "theme": "editorial-mono",
+        "sinCount": 5,
+        "measuredDifficulty": 84.87,
+        "path": "qa/content/hardest/rank-5-day-52-music-player.png"
+      }
+    ]
+  },
+  "days": [
+    {
+      "day": 0,
+      "issueNumber": 1,
+      "issueCode": "NO. 001",
+      "dateLabel": "NO. 001 · THU 3 DEC",
+      "weekday": "thu",
+      "editionTag": null,
+      "template": "bank-transfer",
+      "productName": "Northstar Bank",
+      "theme": "midnight-cobalt",
+      "sinCount": 4,
+      "declaredTierMix": [
+        1,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n05_7e3c",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n06_23d5",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-inconsistent-icon",
+          "level": "L3",
+          "targetId": "n07_bc6b",
+          "spec": "3px FILLED IN 1.9px SET",
+          "visibility": {
+            "ok": true,
+            "metric": "scale=1.22 stroke=3px fill=solid"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n11_5fd7",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=2 (\"Maya Patel\")"
+          }
+        }
+      ],
+      "measuredDifficulty": 64.82,
+      "difficultyComponents": {
+        "tierWeight": 10,
+        "avgVisDiff": 0.545,
+        "avgSizeDiff": 0.778,
+        "decoyLeaves": 10,
+        "decoyDensity": 0.5
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 1,
+      "issueNumber": 2,
+      "issueCode": "NO. 002",
+      "dateLabel": "NO. 002 · FRI 4 DEC",
+      "weekday": "fri",
+      "editionTag": null,
+      "template": "fitness-summary",
+      "productName": "PaceLab",
+      "theme": "botanical-mint",
+      "sinCount": 5,
+      "declaredTierMix": [
+        2,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n06_6c50",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-broken-img",
+          "level": "L1",
+          "targetId": "n11_3b1a",
+          "spec": "404 ASSET MISSING",
+          "visibility": {
+            "ok": true,
+            "metric": "404 broken asset placeholder rendered"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n15_37d2",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n22_9de3",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-wrong-icon",
+          "level": "L1",
+          "targetId": "n24_6cd6",
+          "spec": "ICON \"TRASH\" ON \"CHECK\"",
+          "visibility": {
+            "ok": true,
+            "metric": "check -> trash"
+          }
+        }
+      ],
+      "measuredDifficulty": 67.52,
+      "difficultyComponents": {
+        "tierWeight": 11,
+        "avgVisDiff": 0.464,
+        "avgSizeDiff": 0.559,
+        "decoyLeaves": 10,
+        "decoyDensity": 0.5
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 2,
+      "issueNumber": 3,
+      "issueCode": "NO. 003",
+      "dateLabel": "NO. 003 · SAT 5 DEC",
+      "weekday": "sat",
+      "editionTag": null,
+      "template": "signup-form",
+      "productName": "Foundry Cloud",
+      "theme": "botanical-mint",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        3,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n05_d536",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n06_3aa4",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n09_21a6",
+          "spec": "TYPO · \"Strater\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Starter\" -> \"Strater\""
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n10_94f8",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n11_6422",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 72.42,
+      "difficultyComponents": {
+        "tierWeight": 12.4,
+        "avgVisDiff": 0.546,
+        "avgSizeDiff": 0.404,
+        "decoyLeaves": 3,
+        "decoyDensity": 0.15
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 3,
+      "issueNumber": 4,
+      "issueCode": "NO. 004",
+      "dateLabel": "NO. 004 · SUN 6 DEC",
+      "weekday": "sun",
+      "editionTag": "Sunday Audit",
+      "template": "chat-thread",
+      "productName": "SignalDesk",
+      "theme": "botanical-mint",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        2,
+        2
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-tiny-target",
+          "level": "L2",
+          "targetId": "n03_9d03",
+          "spec": "20×20px · MIN 44px",
+          "visibility": {
+            "ok": true,
+            "metric": "20x20px (<44px)"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n05_e91a",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n23_7192",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n26_6a20",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n27_a1e8",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 85.1,
+      "difficultyComponents": {
+        "tierWeight": 14.2,
+        "avgVisDiff": 0.608,
+        "avgSizeDiff": 0.476,
+        "decoyLeaves": 11,
+        "decoyDensity": 0.55
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 4,
+      "issueNumber": 5,
+      "issueCode": "NO. 005",
+      "dateLabel": "NO. 005 · MON 7 DEC",
+      "weekday": "mon",
+      "editionTag": null,
+      "template": "music-player",
+      "productName": "Wavecraft",
+      "theme": "studio-obsidian",
+      "sinCount": 3,
+      "declaredTierMix": [
+        3,
+        0,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-stretched",
+          "level": "L1",
+          "targetId": "n01_48e8",
+          "spec": "ASPECT SKEWED 1.36× / 0.68×",
+          "visibility": {
+            "ok": true,
+            "metric": "scaleX=1.36"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-clip",
+          "level": "L1",
+          "targetId": "n05_ad34",
+          "spec": "CLIPPED 104px · NO ELLIPSIS",
+          "visibility": {
+            "ok": true,
+            "metric": "scrollWidth=133px > clientWidth=104px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n15_cc2b",
+          "spec": "TYPO · \"Habror\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Harbor\" -> \"Habror\""
+          }
+        }
+      ],
+      "measuredDifficulty": 24.71,
+      "difficultyComponents": {
+        "tierWeight": 3,
+        "avgVisDiff": 0.22,
+        "avgSizeDiff": 0.667,
+        "decoyLeaves": 9,
+        "decoyDensity": 0.45
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 5,
+      "issueNumber": 6,
+      "issueCode": "NO. 006",
+      "dateLabel": "NO. 006 · TUE 8 DEC",
+      "weekday": "tue",
+      "editionTag": null,
+      "template": "transit-departures",
+      "productName": "MetroBoard",
+      "theme": "sky-daylight",
+      "sinCount": 3,
+      "declaredTierMix": [
+        2,
+        1,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-overlap",
+          "level": "L1",
+          "targetId": "n02_eb8f",
+          "spec": "OVERLAP -16px TOP",
+          "visibility": {
+            "ok": true,
+            "metric": "overlapY=6.0px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-clip",
+          "level": "L1",
+          "targetId": "n11_25a8",
+          "spec": "CLIPPED 104px · NO ELLIPSIS",
+          "visibility": {
+            "ok": true,
+            "metric": "scrollWidth=127px > clientWidth=104px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n12_6415",
+          "spec": "1.7:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=1.74:1 (< 4.5:1 min)"
+          }
+        }
+      ],
+      "measuredDifficulty": 33.86,
+      "difficultyComponents": {
+        "tierWeight": 4.4,
+        "avgVisDiff": 0.322,
+        "avgSizeDiff": 0.667,
+        "decoyLeaves": 12,
+        "decoyDensity": 0.6
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 6,
+      "issueNumber": 7,
+      "issueCode": "NO. 007",
+      "dateLabel": "NO. 007 · WED 9 DEC",
+      "weekday": "wed",
+      "editionTag": null,
+      "template": "food-checkout",
+      "productName": "Bento & Bowl",
+      "theme": "studio-obsidian",
+      "sinCount": 4,
+      "declaredTierMix": [
+        2,
+        2,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-broken-img",
+          "level": "L1",
+          "targetId": "n02_673d",
+          "spec": "404 ASSET MISSING",
+          "visibility": {
+            "ok": true,
+            "metric": "404 broken asset placeholder rendered"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-tiny-target",
+          "level": "L2",
+          "targetId": "n06_2c7c",
+          "spec": "20×20px · MIN 44px",
+          "visibility": {
+            "ok": true,
+            "metric": "20x20px (<44px)"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-clip",
+          "level": "L1",
+          "targetId": "n07_3377",
+          "spec": "CLIPPED 104px · NO ELLIPSIS",
+          "visibility": {
+            "ok": true,
+            "metric": "scrollWidth=222px > clientWidth=104px"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n10_ef44",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        }
+      ],
+      "measuredDifficulty": 46.07,
+      "difficultyComponents": {
+        "tierWeight": 6.8,
+        "avgVisDiff": 0.385,
+        "avgSizeDiff": 0.662,
+        "decoyLeaves": 10,
+        "decoyDensity": 0.5
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 7,
+      "issueNumber": 8,
+      "issueCode": "NO. 008",
+      "dateLabel": "NO. 008 · THU 10 DEC",
+      "weekday": "thu",
+      "editionTag": null,
+      "template": "weather-dashboard",
+      "productName": "Nimbus",
+      "theme": "midnight-cobalt",
+      "sinCount": 4,
+      "declaredTierMix": [
+        1,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-stretched",
+          "level": "L1",
+          "targetId": "n01_5b30",
+          "spec": "ASPECT SKEWED 1.36× / 0.68×",
+          "visibility": {
+            "ok": true,
+            "metric": "scaleX=1.36"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n04_60e2",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n05_b43b",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n22_ea4d",
+          "spec": "2.0:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=2.01:1 (< 4.5:1 min)"
+          }
+        }
+      ],
+      "measuredDifficulty": 65.56,
+      "difficultyComponents": {
+        "tierWeight": 10,
+        "avgVisDiff": 0.549,
+        "avgSizeDiff": 0.746,
+        "decoyLeaves": 13,
+        "decoyDensity": 0.65
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 8,
+      "issueNumber": 9,
+      "issueCode": "NO. 009",
+      "dateLabel": "NO. 009 · FRI 11 DEC",
+      "weekday": "fri",
+      "editionTag": null,
+      "template": "profile-settings",
+      "productName": "Studio Account",
+      "theme": "editorial-mono",
+      "sinCount": 5,
+      "declaredTierMix": [
+        2,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n05_b9e4",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-broken-price",
+          "level": "L2",
+          "targetId": "n06_79f9",
+          "spec": "MALFORMED \"$NaN\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Pro Plan · $12.00 / mo\" -> \"Pro Plan · $NaN / mo\""
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n11_8d3b",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n14_d865",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n17_7462",
+          "spec": "TYPO · \"Saev\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Save\" -> \"Saev\""
+          }
+        }
+      ],
+      "measuredDifficulty": 66.31,
+      "difficultyComponents": {
+        "tierWeight": 11,
+        "avgVisDiff": 0.464,
+        "avgSizeDiff": 0.557,
+        "decoyLeaves": 6,
+        "decoyDensity": 0.3
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 9,
+      "issueNumber": 10,
+      "issueCode": "NO. 010",
+      "dateLabel": "NO. 010 · SAT 12 DEC",
+      "weekday": "sat",
+      "editionTag": null,
+      "template": "boarding-pass",
+      "productName": "Skyline Air",
+      "theme": "midnight-cobalt",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        3,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-clip",
+          "level": "L1",
+          "targetId": "n05_723f",
+          "spec": "CLIPPED 104px · NO ELLIPSIS",
+          "visibility": {
+            "ok": true,
+            "metric": "scrollWidth=188px > clientWidth=104px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n18_6990",
+          "spec": "1.8:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=1.75:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n19_42fc",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-inconsistent-icon",
+          "level": "L3",
+          "targetId": "n20_476e",
+          "spec": "3px FILLED IN 1.9px SET",
+          "visibility": {
+            "ok": true,
+            "metric": "scale=1.22 stroke=3px fill=solid"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n22_317d",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        }
+      ],
+      "measuredDifficulty": 75.61,
+      "difficultyComponents": {
+        "tierWeight": 12.4,
+        "avgVisDiff": 0.542,
+        "avgSizeDiff": 0.626,
+        "decoyLeaves": 9,
+        "decoyDensity": 0.45
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 10,
+      "issueNumber": 11,
+      "issueCode": "NO. 011",
+      "dateLabel": "NO. 011 · SUN 13 DEC",
+      "weekday": "sun",
+      "editionTag": "Sunday Audit",
+      "template": "ride-summary",
+      "productName": "MetroHop",
+      "theme": "midnight-cobalt",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        2,
+        2
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-broken-img",
+          "level": "L1",
+          "targetId": "n01_f1ab",
+          "spec": "404 ASSET MISSING",
+          "visibility": {
+            "ok": true,
+            "metric": "404 broken asset placeholder rendered"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n06_fcb7",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-tiny-target",
+          "level": "L2",
+          "targetId": "n08_c396",
+          "spec": "20×20px · MIN 44px",
+          "visibility": {
+            "ok": true,
+            "metric": "20x20px (<44px)"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-broken-price",
+          "level": "L2",
+          "targetId": "n12_d502",
+          "spec": "MALFORMED \"$6.5\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"$6.50\" -> \"$6.5\""
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n22_da08",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 85.14,
+      "difficultyComponents": {
+        "tierWeight": 14.2,
+        "avgVisDiff": 0.608,
+        "avgSizeDiff": 0.575,
+        "decoyLeaves": 9,
+        "decoyDensity": 0.45
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 11,
+      "issueNumber": 12,
+      "issueCode": "NO. 012",
+      "dateLabel": "NO. 012 · MON 14 DEC",
+      "weekday": "mon",
+      "editionTag": null,
+      "template": "shopping-cart",
+      "productName": "Canvas & Loom",
+      "theme": "editorial-mono",
+      "sinCount": 3,
+      "declaredTierMix": [
+        3,
+        0,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n01_3b3e",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-wrong-icon",
+          "level": "L1",
+          "targetId": "n10_e3c3",
+          "spec": "ICON \"HEART\" ON \"TRASH\"",
+          "visibility": {
+            "ok": true,
+            "metric": "trash -> heart"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n18_45d7",
+          "spec": "TYPO · \"Discuot\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Discount\" -> \"Discuot\""
+          }
+        }
+      ],
+      "measuredDifficulty": 21.61,
+      "difficultyComponents": {
+        "tierWeight": 3,
+        "avgVisDiff": 0.193,
+        "avgSizeDiff": 0.19,
+        "decoyLeaves": 10,
+        "decoyDensity": 0.5
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 12,
+      "issueNumber": 13,
+      "issueCode": "NO. 013",
+      "dateLabel": "NO. 013 · TUE 15 DEC",
+      "weekday": "tue",
+      "editionTag": null,
+      "template": "calendar-event",
+      "productName": "Chronicle",
+      "theme": "ledger-slate",
+      "sinCount": 3,
+      "declaredTierMix": [
+        2,
+        1,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n24_5a5b",
+          "spec": "TYPO · \"Resaerch\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Research\" -> \"Resaerch\""
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-broken-price",
+          "level": "L2",
+          "targetId": "n27_b2eb",
+          "spec": "MALFORMED \"$NaN\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Chime & calendar banner · Cost $0.00\" -> \"Chime & calendar banner · Cost $NaN\""
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-wrong-icon",
+          "level": "L1",
+          "targetId": "n28_8cf7",
+          "spec": "ICON \"TRASH\" ON \"ZAP\"",
+          "visibility": {
+            "ok": true,
+            "metric": "zap -> trash"
+          }
+        }
+      ],
+      "measuredDifficulty": 33.19,
+      "difficultyComponents": {
+        "tierWeight": 4.4,
+        "avgVisDiff": 0.33,
+        "avgSizeDiff": 0.458,
+        "decoyLeaves": 14,
+        "decoyDensity": 0.7
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 13,
+      "issueNumber": 14,
+      "issueCode": "NO. 014",
+      "dateLabel": "NO. 014 · WED 16 DEC",
+      "weekday": "wed",
+      "editionTag": null,
+      "template": "streaming-episode",
+      "productName": "CineReel",
+      "theme": "sky-daylight",
+      "sinCount": 4,
+      "declaredTierMix": [
+        2,
+        2,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n01_a012",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-wrong-icon",
+          "level": "L1",
+          "targetId": "n10_4ba4",
+          "spec": "ICON \"TRASH\" ON \"PLUS\"",
+          "visibility": {
+            "ok": true,
+            "metric": "plus -> trash"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-tiny-target",
+          "level": "L2",
+          "targetId": "n14_beba",
+          "spec": "20×20px · MIN 44px",
+          "visibility": {
+            "ok": true,
+            "metric": "20x20px (<44px)"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n16_d75d",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        }
+      ],
+      "measuredDifficulty": 42.49,
+      "difficultyComponents": {
+        "tierWeight": 6.8,
+        "avgVisDiff": 0.385,
+        "avgSizeDiff": 0.25,
+        "decoyLeaves": 7,
+        "decoyDensity": 0.35
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 14,
+      "issueNumber": 15,
+      "issueCode": "NO. 015",
+      "dateLabel": "NO. 015 · THU 17 DEC",
+      "weekday": "thu",
+      "editionTag": null,
+      "template": "signup-form",
+      "productName": "Foundry Cloud",
+      "theme": "ledger-slate",
+      "sinCount": 4,
+      "declaredTierMix": [
+        1,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n07_9468",
+          "spec": "TYPO · \"Quatrerly\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Quarterly\" -> \"Quatrerly\""
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n09_7c13",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n10_1d4a",
+          "spec": "1.6:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=1.62:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n11_f11a",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 61.74,
+      "difficultyComponents": {
+        "tierWeight": 10,
+        "avgVisDiff": 0.534,
+        "avgSizeDiff": 0.598,
+        "decoyLeaves": 4,
+        "decoyDensity": 0.2
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 15,
+      "issueNumber": 16,
+      "issueCode": "NO. 016",
+      "dateLabel": "NO. 016 · FRI 18 DEC",
+      "weekday": "fri",
+      "editionTag": null,
+      "template": "shopping-cart",
+      "productName": "Canvas & Loom",
+      "theme": "editorial-mono",
+      "sinCount": 5,
+      "declaredTierMix": [
+        2,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n06_b1dd",
+          "spec": "TYPO · \"Meirno\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Merino\" -> \"Meirno\""
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n07_f7b0",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-clip",
+          "level": "L1",
+          "targetId": "n14_b42c",
+          "spec": "CLIPPED 104px · NO ELLIPSIS",
+          "visibility": {
+            "ok": true,
+            "metric": "scrollWidth=114px > clientWidth=104px"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-broken-price",
+          "level": "L2",
+          "targetId": "n16_41b7",
+          "spec": "MALFORMED \"$NaN\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"$26.00\" -> \"$NaN\""
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-inconsistent-icon",
+          "level": "L3",
+          "targetId": "n17_ee05",
+          "spec": "3px FILLED IN 1.9px SET",
+          "visibility": {
+            "ok": true,
+            "metric": "scale=1.22 stroke=3px fill=solid"
+          }
+        }
+      ],
+      "measuredDifficulty": 69.04,
+      "difficultyComponents": {
+        "tierWeight": 11,
+        "avgVisDiff": 0.48,
+        "avgSizeDiff": 0.856,
+        "decoyLeaves": 8,
+        "decoyDensity": 0.4
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 16,
+      "issueNumber": 17,
+      "issueCode": "NO. 017",
+      "dateLabel": "NO. 017 · SAT 19 DEC",
+      "weekday": "sat",
+      "editionTag": null,
+      "template": "transit-departures",
+      "productName": "MetroBoard",
+      "theme": "transit-board",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        3,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n05_92de",
+          "spec": "1.7:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=1.73:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-wrong-icon",
+          "level": "L1",
+          "targetId": "n06_6e3c",
+          "spec": "ICON \"TRASH\" ON \"SEARCH\"",
+          "visibility": {
+            "ok": true,
+            "metric": "search -> trash"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n07_f43e",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n23_8c60",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n24_6bd4",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 75.21,
+      "difficultyComponents": {
+        "tierWeight": 12.4,
+        "avgVisDiff": 0.541,
+        "avgSizeDiff": 0.518,
+        "decoyLeaves": 10,
+        "decoyDensity": 0.5
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 17,
+      "issueNumber": 18,
+      "issueCode": "NO. 018",
+      "dateLabel": "NO. 018 · SUN 20 DEC",
+      "weekday": "sun",
+      "editionTag": "Sunday Audit",
+      "template": "bank-transfer",
+      "productName": "Northstar Bank",
+      "theme": "midnight-cobalt",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        2,
+        2
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n05_17b0",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-clip",
+          "level": "L1",
+          "targetId": "n06_bd06",
+          "spec": "CLIPPED 104px · NO ELLIPSIS",
+          "visibility": {
+            "ok": true,
+            "metric": "scrollWidth=122px > clientWidth=104px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-tiny-target",
+          "level": "L2",
+          "targetId": "n07_a9d2",
+          "spec": "20×20px · MIN 44px",
+          "visibility": {
+            "ok": true,
+            "metric": "20x20px (<44px)"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-broken-price",
+          "level": "L2",
+          "targetId": "n20_12db",
+          "spec": "MALFORMED \"USD --.--\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"$0.00\" -> \"USD --.--\""
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n21_2f35",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 86.62,
+      "difficultyComponents": {
+        "tierWeight": 14.2,
+        "avgVisDiff": 0.624,
+        "avgSizeDiff": 0.775,
+        "decoyLeaves": 9,
+        "decoyDensity": 0.45
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 18,
+      "issueNumber": 19,
+      "issueCode": "NO. 019",
+      "dateLabel": "NO. 019 · MON 21 DEC",
+      "weekday": "mon",
+      "editionTag": null,
+      "template": "calendar-event",
+      "productName": "Chronicle",
+      "theme": "warm-stone",
+      "sinCount": 3,
+      "declaredTierMix": [
+        3,
+        0,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-overlap",
+          "level": "L1",
+          "targetId": "n05_5dc4",
+          "spec": "OVERLAP -16px TOP",
+          "visibility": {
+            "ok": true,
+            "metric": "overlapY=6.0px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n24_9437",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=2 (\"Samir Rao · Product\")"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n26_fe2b",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        }
+      ],
+      "measuredDifficulty": 23.7,
+      "difficultyComponents": {
+        "tierWeight": 3,
+        "avgVisDiff": 0.193,
+        "avgSizeDiff": 0.327,
+        "decoyLeaves": 14,
+        "decoyDensity": 0.7
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 19,
+      "issueNumber": 20,
+      "issueCode": "NO. 020",
+      "dateLabel": "NO. 020 · TUE 22 DEC",
+      "weekday": "tue",
+      "editionTag": null,
+      "template": "ride-summary",
+      "productName": "MetroHop",
+      "theme": "midnight-cobalt",
+      "sinCount": 3,
+      "declaredTierMix": [
+        2,
+        1,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-overlap",
+          "level": "L1",
+          "targetId": "n02_3785",
+          "spec": "OVERLAP -16px TOP",
+          "visibility": {
+            "ok": true,
+            "metric": "overlapY=6.0px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n14_2489",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=2 (\"Add Driver Tip\")"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n19_1061",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        }
+      ],
+      "measuredDifficulty": 33.16,
+      "difficultyComponents": {
+        "tierWeight": 4.4,
+        "avgVisDiff": 0.33,
+        "avgSizeDiff": 0.592,
+        "decoyLeaves": 11,
+        "decoyDensity": 0.55
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 20,
+      "issueNumber": 21,
+      "issueCode": "NO. 021",
+      "dateLabel": "NO. 021 · WED 23 DEC",
+      "weekday": "wed",
+      "editionTag": null,
+      "template": "boarding-pass",
+      "productName": "Skyline Air",
+      "theme": "midnight-cobalt",
+      "sinCount": 4,
+      "declaredTierMix": [
+        2,
+        2,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n03_dfb9",
+          "spec": "2.0:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=2.01:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n05_988f",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=4 (\"Elena Vance · Zone 2\")"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n19_f08e",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-stretched",
+          "level": "L1",
+          "targetId": "n21_c391",
+          "spec": "ASPECT SKEWED 1.36× / 0.68×",
+          "visibility": {
+            "ok": true,
+            "metric": "scaleX=1.36"
+          }
+        }
+      ],
+      "measuredDifficulty": 46.46,
+      "difficultyComponents": {
+        "tierWeight": 6.8,
+        "avgVisDiff": 0.389,
+        "avgSizeDiff": 0.714,
+        "decoyLeaves": 10,
+        "decoyDensity": 0.5
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 21,
+      "issueNumber": 22,
+      "issueCode": "NO. 022",
+      "dateLabel": "NO. 022 · THU 24 DEC",
+      "weekday": "thu",
+      "editionTag": null,
+      "template": "weather-dashboard",
+      "productName": "Nimbus",
+      "theme": "midnight-cobalt",
+      "sinCount": 4,
+      "declaredTierMix": [
+        1,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n04_87d2",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n05_1e8e",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n11_fee9",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n27_1b14",
+          "spec": "TYPO · \"Opne\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Open\" -> \"Opne\""
+          }
+        }
+      ],
+      "measuredDifficulty": 63.95,
+      "difficultyComponents": {
+        "tierWeight": 10,
+        "avgVisDiff": 0.545,
+        "avgSizeDiff": 0.504,
+        "decoyLeaves": 13,
+        "decoyDensity": 0.65
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 22,
+      "issueNumber": 23,
+      "issueCode": "NO. 023",
+      "dateLabel": "NO. 023 · FRI 25 DEC",
+      "weekday": "fri",
+      "editionTag": null,
+      "template": "food-checkout",
+      "productName": "Bento & Bowl",
+      "theme": "warm-stone",
+      "sinCount": 5,
+      "declaredTierMix": [
+        2,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-broken-img",
+          "level": "L1",
+          "targetId": "n02_73a2",
+          "spec": "404 ASSET MISSING",
+          "visibility": {
+            "ok": true,
+            "metric": "404 broken asset placeholder rendered"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n04_6165",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n13_c979",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=4 (\"Spicy Katsu Bowl\")"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n19_8989",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-broken-price",
+          "level": "L2",
+          "targetId": "n21_2a72",
+          "spec": "MALFORMED \"$19.7\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Place Order · $19.75\" -> \"Place Order · $19.7\""
+          }
+        }
+      ],
+      "measuredDifficulty": 66.74,
+      "difficultyComponents": {
+        "tierWeight": 11,
+        "avgVisDiff": 0.464,
+        "avgSizeDiff": 0.486,
+        "decoyLeaves": 9,
+        "decoyDensity": 0.45
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 23,
+      "issueNumber": 24,
+      "issueCode": "NO. 024",
+      "dateLabel": "NO. 024 · SAT 26 DEC",
+      "weekday": "sat",
+      "editionTag": null,
+      "template": "streaming-episode",
+      "productName": "CineReel",
+      "theme": "sky-daylight",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        3,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n03_3b57",
+          "spec": "1.6:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=1.57:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n09_4949",
+          "spec": "TYPO · \"Resmue\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Resume\" -> \"Resmue\""
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n10_2397",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n13_ce49",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-tiny-target",
+          "level": "L2",
+          "targetId": "n14_aed6",
+          "spec": "20×20px · MIN 44px",
+          "visibility": {
+            "ok": true,
+            "metric": "20x20px (<44px)"
+          }
+        }
+      ],
+      "measuredDifficulty": 74.76,
+      "difficultyComponents": {
+        "tierWeight": 12.4,
+        "avgVisDiff": 0.552,
+        "avgSizeDiff": 0.614,
+        "decoyLeaves": 6,
+        "decoyDensity": 0.3
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 24,
+      "issueNumber": 25,
+      "issueCode": "NO. 025",
+      "dateLabel": "NO. 025 · SUN 27 DEC",
+      "weekday": "sun",
+      "editionTag": "Sunday Audit",
+      "template": "profile-settings",
+      "productName": "Studio Account",
+      "theme": "editorial-mono",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        2,
+        2
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n05_6e83",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=4 (\"Connected devices (3 active)\")"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n09_3f2b",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n12_a025",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-inconsistent-icon",
+          "level": "L3",
+          "targetId": "n13_9c35",
+          "spec": "3px FILLED IN 1.9px SET",
+          "visibility": {
+            "ok": true,
+            "metric": "scale=1.22 stroke=3px fill=solid"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n17_ed0f",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 84.21,
+      "difficultyComponents": {
+        "tierWeight": 14.2,
+        "avgVisDiff": 0.608,
+        "avgSizeDiff": 0.571,
+        "decoyLeaves": 6,
+        "decoyDensity": 0.3
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 25,
+      "issueNumber": 26,
+      "issueCode": "NO. 026",
+      "dateLabel": "NO. 026 · MON 28 DEC",
+      "weekday": "mon",
+      "editionTag": null,
+      "template": "fitness-summary",
+      "productName": "PaceLab",
+      "theme": "botanical-mint",
+      "sinCount": 3,
+      "declaredTierMix": [
+        3,
+        0,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n07_deec",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=3 (\"31:18\")"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n12_447a",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n19_3163",
+          "spec": "TYPO · \"Wamrup\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Warmup\" -> \"Wamrup\""
+          }
+        }
+      ],
+      "measuredDifficulty": 25.27,
+      "difficultyComponents": {
+        "tierWeight": 3,
+        "avgVisDiff": 0.193,
+        "avgSizeDiff": 0.661,
+        "decoyLeaves": 12,
+        "decoyDensity": 0.6
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 26,
+      "issueNumber": 27,
+      "issueCode": "NO. 027",
+      "dateLabel": "NO. 027 · TUE 29 DEC",
+      "weekday": "tue",
+      "editionTag": null,
+      "template": "chat-thread",
+      "productName": "SignalDesk",
+      "theme": "botanical-mint",
+      "sinCount": 3,
+      "declaredTierMix": [
+        2,
+        1,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n02_d924",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=5 (\"Jordan Park\")"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n26_a9fc",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n27_6758",
+          "spec": "TYPO · \"Sned\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Send\" -> \"Sned\""
+          }
+        }
+      ],
+      "measuredDifficulty": 33.22,
+      "difficultyComponents": {
+        "tierWeight": 4.4,
+        "avgVisDiff": 0.33,
+        "avgSizeDiff": 0.508,
+        "decoyLeaves": 13,
+        "decoyDensity": 0.65
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 27,
+      "issueNumber": 28,
+      "issueCode": "NO. 028",
+      "dateLabel": "NO. 028 · WED 30 DEC",
+      "weekday": "wed",
+      "editionTag": null,
+      "template": "music-player",
+      "productName": "Wavecraft",
+      "theme": "editorial-mono",
+      "sinCount": 4,
+      "declaredTierMix": [
+        2,
+        2,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-broken-img",
+          "level": "L1",
+          "targetId": "n01_46cc",
+          "spec": "404 ASSET MISSING",
+          "visibility": {
+            "ok": true,
+            "metric": "404 broken asset placeholder rendered"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n04_918b",
+          "spec": "TYPO · \"Midinght\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Midnight\" -> \"Midinght\""
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n05_f99f",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n08_157b",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        }
+      ],
+      "measuredDifficulty": 43.96,
+      "difficultyComponents": {
+        "tierWeight": 6.8,
+        "avgVisDiff": 0.365,
+        "avgSizeDiff": 0.464,
+        "decoyLeaves": 8,
+        "decoyDensity": 0.4
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 28,
+      "issueNumber": 29,
+      "issueCode": "NO. 029",
+      "dateLabel": "NO. 029 · THU 31 DEC",
+      "weekday": "thu",
+      "editionTag": null,
+      "template": "transit-departures",
+      "productName": "MetroBoard",
+      "theme": "transit-board",
+      "sinCount": 4,
+      "declaredTierMix": [
+        1,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n04_6db4",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-inconsistent-icon",
+          "level": "L3",
+          "targetId": "n06_e607",
+          "spec": "3px FILLED IN 1.9px SET",
+          "visibility": {
+            "ok": true,
+            "metric": "scale=1.22 stroke=3px fill=solid"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n20_e7f6",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=4 (\"Zone 1 → North Terminal\")"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-broken-price",
+          "level": "L2",
+          "targetId": "n24_b491",
+          "spec": "MALFORMED \"USD --.--\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Buy Single Ticket · $14.50\" -> \"Buy Single Ticket · USD --.--\""
+          }
+        }
+      ],
+      "measuredDifficulty": 63.47,
+      "difficultyComponents": {
+        "tierWeight": 10,
+        "avgVisDiff": 0.545,
+        "avgSizeDiff": 0.523,
+        "decoyLeaves": 11,
+        "decoyDensity": 0.55
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 29,
+      "issueNumber": 30,
+      "issueCode": "NO. 030",
+      "dateLabel": "NO. 030 · FRI 1 JAN",
+      "weekday": "fri",
+      "editionTag": null,
+      "template": "streaming-episode",
+      "productName": "CineReel",
+      "theme": "studio-obsidian",
+      "sinCount": 5,
+      "declaredTierMix": [
+        2,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-broken-img",
+          "level": "L1",
+          "targetId": "n01_2592",
+          "spec": "404 ASSET MISSING",
+          "visibility": {
+            "ok": true,
+            "metric": "404 broken asset placeholder rendered"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n03_d768",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-wrong-icon",
+          "level": "L1",
+          "targetId": "n09_3c5d",
+          "spec": "ICON \"TRASH\" ON \"PLAY\"",
+          "visibility": {
+            "ok": true,
+            "metric": "play -> trash"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n15_1c0d",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n17_2a2c",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        }
+      ],
+      "measuredDifficulty": 65.26,
+      "difficultyComponents": {
+        "tierWeight": 11,
+        "avgVisDiff": 0.464,
+        "avgSizeDiff": 0.396,
+        "decoyLeaves": 6,
+        "decoyDensity": 0.3
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 30,
+      "issueNumber": 31,
+      "issueCode": "NO. 031",
+      "dateLabel": "NO. 031 · SAT 2 JAN",
+      "weekday": "sat",
+      "editionTag": null,
+      "template": "fitness-summary",
+      "productName": "PaceLab",
+      "theme": "studio-obsidian",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        3,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n04_96be",
+          "spec": "TYPO · \"Distnace\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Distance\" -> \"Distnace\""
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n11_3bbf",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n15_48fb",
+          "spec": "2.0:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=1.74:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n19_6395",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n24_4512",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 75.47,
+      "difficultyComponents": {
+        "tierWeight": 12.4,
+        "avgVisDiff": 0.541,
+        "avgSizeDiff": 0.559,
+        "decoyLeaves": 10,
+        "decoyDensity": 0.5
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 31,
+      "issueNumber": 32,
+      "issueCode": "NO. 032",
+      "dateLabel": "NO. 032 · SUN 3 JAN",
+      "weekday": "sun",
+      "editionTag": "Sunday Audit",
+      "template": "shopping-cart",
+      "productName": "Canvas & Loom",
+      "theme": "editorial-mono",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        2,
+        2
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n01_2ec8",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n06_8138",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-inconsistent-icon",
+          "level": "L3",
+          "targetId": "n17_2285",
+          "spec": "3px FILLED IN 1.9px SET",
+          "visibility": {
+            "ok": true,
+            "metric": "scale=1.22 stroke=3px fill=solid"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n20_ff37",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n22_4b38",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        }
+      ],
+      "measuredDifficulty": 83.91,
+      "difficultyComponents": {
+        "tierWeight": 14.2,
+        "avgVisDiff": 0.592,
+        "avgSizeDiff": 0.46,
+        "decoyLeaves": 8,
+        "decoyDensity": 0.4
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 32,
+      "issueNumber": 33,
+      "issueCode": "NO. 033",
+      "dateLabel": "NO. 033 · MON 4 JAN",
+      "weekday": "mon",
+      "editionTag": null,
+      "template": "calendar-event",
+      "productName": "Chronicle",
+      "theme": "ledger-slate",
+      "sinCount": 3,
+      "declaredTierMix": [
+        3,
+        0,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-clip",
+          "level": "L1",
+          "targetId": "n08_b407",
+          "spec": "CLIPPED 104px · NO ELLIPSIS",
+          "visibility": {
+            "ok": true,
+            "metric": "scrollWidth=185px > clientWidth=104px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-overlap",
+          "level": "L1",
+          "targetId": "n26_26da",
+          "spec": "OVERLAP -16px TOP",
+          "visibility": {
+            "ok": true,
+            "metric": "overlapY=6.0px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n28_3d92",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        }
+      ],
+      "measuredDifficulty": 23.78,
+      "difficultyComponents": {
+        "tierWeight": 3,
+        "avgVisDiff": 0.193,
+        "avgSizeDiff": 0.339,
+        "decoyLeaves": 14,
+        "decoyDensity": 0.7
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 33,
+      "issueNumber": 34,
+      "issueCode": "NO. 034",
+      "dateLabel": "NO. 034 · TUE 5 JAN",
+      "weekday": "tue",
+      "editionTag": null,
+      "template": "food-checkout",
+      "productName": "Bento & Bowl",
+      "theme": "warm-stone",
+      "sinCount": 3,
+      "declaredTierMix": [
+        2,
+        1,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-stretched",
+          "level": "L1",
+          "targetId": "n02_ab28",
+          "spec": "ASPECT SKEWED 1.36× / 0.68×",
+          "visibility": {
+            "ok": true,
+            "metric": "scaleX=1.36"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n13_96af",
+          "spec": "TYPO · \"Ordr\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Order\" -> \"Ordr\""
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-broken-price",
+          "level": "L2",
+          "targetId": "n20_d600",
+          "spec": "MALFORMED \"$NaN\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"$19.75\" -> \"$NaN\""
+          }
+        }
+      ],
+      "measuredDifficulty": 33.61,
+      "difficultyComponents": {
+        "tierWeight": 4.4,
+        "avgVisDiff": 0.33,
+        "avgSizeDiff": 0.661,
+        "decoyLeaves": 11,
+        "decoyDensity": 0.55
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 34,
+      "issueNumber": 35,
+      "issueCode": "NO. 035",
+      "dateLabel": "NO. 035 · WED 6 JAN",
+      "weekday": "wed",
+      "editionTag": null,
+      "template": "boarding-pass",
+      "productName": "Skyline Air",
+      "theme": "sky-daylight",
+      "sinCount": 4,
+      "declaredTierMix": [
+        2,
+        2,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n05_9195",
+          "spec": "TYPO · \"Fracnisco\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Francisco\" -> \"Fracnisco\""
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n08_5f39",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=4 (\"SEAT\")"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-tiny-target",
+          "level": "L2",
+          "targetId": "n20_b423",
+          "spec": "20×20px · MIN 44px",
+          "visibility": {
+            "ok": true,
+            "metric": "20x20px (<44px)"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n22_8802",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        }
+      ],
+      "measuredDifficulty": 46.67,
+      "difficultyComponents": {
+        "tierWeight": 6.8,
+        "avgVisDiff": 0.405,
+        "avgSizeDiff": 0.719,
+        "decoyLeaves": 10,
+        "decoyDensity": 0.5
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 35,
+      "issueNumber": 36,
+      "issueCode": "NO. 036",
+      "dateLabel": "NO. 036 · THU 7 JAN",
+      "weekday": "thu",
+      "editionTag": null,
+      "template": "music-player",
+      "productName": "Wavecraft",
+      "theme": "studio-obsidian",
+      "sinCount": 4,
+      "declaredTierMix": [
+        1,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n01_b4f9",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n04_702b",
+          "spec": "2.1:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=2.14:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n05_6d5c",
+          "spec": "TYPO · \"Quratet\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Quartet\" -> \"Quratet\""
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n11_66f7",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 62.64,
+      "difficultyComponents": {
+        "tierWeight": 10,
+        "avgVisDiff": 0.554,
+        "avgSizeDiff": 0.518,
+        "decoyLeaves": 8,
+        "decoyDensity": 0.4
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 36,
+      "issueNumber": 37,
+      "issueCode": "NO. 037",
+      "dateLabel": "NO. 037 · FRI 8 JAN",
+      "weekday": "fri",
+      "editionTag": null,
+      "template": "ride-summary",
+      "productName": "MetroHop",
+      "theme": "ledger-slate",
+      "sinCount": 5,
+      "declaredTierMix": [
+        2,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n06_668e",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=2 (\"Add Driver Tip\")"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n07_7259",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n09_88eb",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n17_80be",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n22_d8c1",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 67.42,
+      "difficultyComponents": {
+        "tierWeight": 11,
+        "avgVisDiff": 0.464,
+        "avgSizeDiff": 0.59,
+        "decoyLeaves": 9,
+        "decoyDensity": 0.45
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 37,
+      "issueNumber": 38,
+      "issueCode": "NO. 038",
+      "dateLabel": "NO. 038 · SAT 9 JAN",
+      "weekday": "sat",
+      "editionTag": null,
+      "template": "signup-form",
+      "productName": "Foundry Cloud",
+      "theme": "botanical-mint",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        3,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n03_19e4",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n05_20d6",
+          "spec": "TYPO · \"Workspcae\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Workspace\" -> \"Workspcae\""
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n06_3471",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n09_87e6",
+          "spec": "1.7:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=1.66:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n10_7f98",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        }
+      ],
+      "measuredDifficulty": 72.32,
+      "difficultyComponents": {
+        "tierWeight": 12.4,
+        "avgVisDiff": 0.539,
+        "avgSizeDiff": 0.4,
+        "decoyLeaves": 3,
+        "decoyDensity": 0.15
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 38,
+      "issueNumber": 39,
+      "issueCode": "NO. 039",
+      "dateLabel": "NO. 039 · SUN 10 JAN",
+      "weekday": "sun",
+      "editionTag": "Sunday Audit",
+      "template": "weather-dashboard",
+      "productName": "Nimbus",
+      "theme": "midnight-cobalt",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        2,
+        2
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-stretched",
+          "level": "L1",
+          "targetId": "n01_bb14",
+          "spec": "ASPECT SKEWED 1.36× / 0.68×",
+          "visibility": {
+            "ok": true,
+            "metric": "scaleX=1.36"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n04_d86d",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n05_a931",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n15_7729",
+          "spec": "1.8:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=1.75:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n27_7d9e",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 86.17,
+      "difficultyComponents": {
+        "tierWeight": 14.2,
+        "avgVisDiff": 0.604,
+        "avgSizeDiff": 0.604,
+        "decoyLeaves": 12,
+        "decoyDensity": 0.6
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 39,
+      "issueNumber": 40,
+      "issueCode": "NO. 040",
+      "dateLabel": "NO. 040 · MON 11 JAN",
+      "weekday": "mon",
+      "editionTag": null,
+      "template": "bank-transfer",
+      "productName": "Northstar Bank",
+      "theme": "ledger-slate",
+      "sinCount": 3,
+      "declaredTierMix": [
+        3,
+        0,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n05_a6f1",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=2 (\"Amount to send\")"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n06_e408",
+          "spec": "TYPO · \"Verfiied\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Verified\" -> \"Verfiied\""
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-stretched",
+          "level": "L1",
+          "targetId": "n08_60b4",
+          "spec": "ASPECT SKEWED 1.36× / 0.68×",
+          "visibility": {
+            "ok": true,
+            "metric": "scaleX=1.36"
+          }
+        }
+      ],
+      "measuredDifficulty": 25.17,
+      "difficultyComponents": {
+        "tierWeight": 3,
+        "avgVisDiff": 0.22,
+        "avgSizeDiff": 0.644,
+        "decoyLeaves": 11,
+        "decoyDensity": 0.55
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 40,
+      "issueNumber": 41,
+      "issueCode": "NO. 041",
+      "dateLabel": "NO. 041 · TUE 12 JAN",
+      "weekday": "tue",
+      "editionTag": null,
+      "template": "profile-settings",
+      "productName": "Studio Account",
+      "theme": "studio-obsidian",
+      "sinCount": 3,
+      "declaredTierMix": [
+        2,
+        1,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n05_3907",
+          "spec": "TYPO · \"Kursoawa\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Kurosawa\" -> \"Kursoawa\""
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-overlap",
+          "level": "L1",
+          "targetId": "n14_6529",
+          "spec": "OVERLAP -16px TOP",
+          "visibility": {
+            "ok": true,
+            "metric": "overlapY=6.0px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n17_672e",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        }
+      ],
+      "measuredDifficulty": 30.9,
+      "difficultyComponents": {
+        "tierWeight": 4.4,
+        "avgVisDiff": 0.33,
+        "avgSizeDiff": 0.382,
+        "decoyLeaves": 8,
+        "decoyDensity": 0.4
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 41,
+      "issueNumber": 42,
+      "issueCode": "NO. 042",
+      "dateLabel": "NO. 042 · WED 13 JAN",
+      "weekday": "wed",
+      "editionTag": null,
+      "template": "chat-thread",
+      "productName": "SignalDesk",
+      "theme": "botanical-mint",
+      "sinCount": 4,
+      "declaredTierMix": [
+        2,
+        2,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-wrong-icon",
+          "level": "L1",
+          "targetId": "n03_aebe",
+          "spec": "ICON \"TRASH\" ON \"BOOKMARK\"",
+          "visibility": {
+            "ok": true,
+            "metric": "bookmark -> trash"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n08_91e4",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n16_128d",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-clip",
+          "level": "L1",
+          "targetId": "n18_56ac",
+          "spec": "CLIPPED 104px · NO ELLIPSIS",
+          "visibility": {
+            "ok": true,
+            "metric": "scrollWidth=264px > clientWidth=104px"
+          }
+        }
+      ],
+      "measuredDifficulty": 47.92,
+      "difficultyComponents": {
+        "tierWeight": 6.8,
+        "avgVisDiff": 0.385,
+        "avgSizeDiff": 0.854,
+        "decoyLeaves": 12,
+        "decoyDensity": 0.6
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 42,
+      "issueNumber": 43,
+      "issueCode": "NO. 043",
+      "dateLabel": "NO. 043 · THU 14 JAN",
+      "weekday": "thu",
+      "editionTag": null,
+      "template": "transit-departures",
+      "productName": "MetroBoard",
+      "theme": "sky-daylight",
+      "sinCount": 4,
+      "declaredTierMix": [
+        1,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-inconsistent-icon",
+          "level": "L3",
+          "targetId": "n06_f268",
+          "spec": "3px FILLED IN 1.9px SET",
+          "visibility": {
+            "ok": true,
+            "metric": "scale=1.22 stroke=3px fill=solid"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n08_7402",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n21_9419",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=2 (\"Platform 7 · Departs in 8 min\")"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n23_a4e5",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        }
+      ],
+      "measuredDifficulty": 64.57,
+      "difficultyComponents": {
+        "tierWeight": 10,
+        "avgVisDiff": 0.545,
+        "avgSizeDiff": 0.692,
+        "decoyLeaves": 11,
+        "decoyDensity": 0.55
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 43,
+      "issueNumber": 44,
+      "issueCode": "NO. 044",
+      "dateLabel": "NO. 044 · FRI 15 JAN",
+      "weekday": "fri",
+      "editionTag": null,
+      "template": "boarding-pass",
+      "productName": "Skyline Air",
+      "theme": "sky-daylight",
+      "sinCount": 5,
+      "declaredTierMix": [
+        2,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n03_df21",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n05_d067",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n19_ca4d",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-wrong-icon",
+          "level": "L1",
+          "targetId": "n20_fb3c",
+          "spec": "ICON \"TRASH\" ON \"EDIT\"",
+          "visibility": {
+            "ok": true,
+            "metric": "edit -> trash"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n22_860c",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        }
+      ],
+      "measuredDifficulty": 68.07,
+      "difficultyComponents": {
+        "tierWeight": 11,
+        "avgVisDiff": 0.464,
+        "avgSizeDiff": 0.689,
+        "decoyLeaves": 9,
+        "decoyDensity": 0.45
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 44,
+      "issueNumber": 45,
+      "issueCode": "NO. 045",
+      "dateLabel": "NO. 045 · SAT 16 JAN",
+      "weekday": "sat",
+      "editionTag": null,
+      "template": "streaming-episode",
+      "productName": "CineReel",
+      "theme": "sky-daylight",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        3,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n03_2171",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n10_2f19",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n13_2cd9",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-inconsistent-icon",
+          "level": "L3",
+          "targetId": "n14_9834",
+          "spec": "3px FILLED IN 1.9px SET",
+          "visibility": {
+            "ok": true,
+            "metric": "scale=1.22 stroke=3px fill=solid"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n16_a3c5",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        }
+      ],
+      "measuredDifficulty": 73.48,
+      "difficultyComponents": {
+        "tierWeight": 12.4,
+        "avgVisDiff": 0.53,
+        "avgSizeDiff": 0.456,
+        "decoyLeaves": 6,
+        "decoyDensity": 0.3
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 45,
+      "issueNumber": 46,
+      "issueCode": "NO. 046",
+      "dateLabel": "NO. 046 · SUN 17 JAN",
+      "weekday": "sun",
+      "editionTag": "Sunday Audit",
+      "template": "signup-form",
+      "productName": "Foundry Cloud",
+      "theme": "ledger-slate",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        2,
+        2
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n05_4e97",
+          "spec": "TYPO · \"Workspcae\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Workspace\" -> \"Workspcae\""
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n06_4114",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n09_91a6",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n10_bd59",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n11_d33a",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 82.23,
+      "difficultyComponents": {
+        "tierWeight": 14.2,
+        "avgVisDiff": 0.608,
+        "avgSizeDiff": 0.404,
+        "decoyLeaves": 3,
+        "decoyDensity": 0.15
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 46,
+      "issueNumber": 47,
+      "issueCode": "NO. 047",
+      "dateLabel": "NO. 047 · MON 18 JAN",
+      "weekday": "mon",
+      "editionTag": null,
+      "template": "weather-dashboard",
+      "productName": "Nimbus",
+      "theme": "midnight-cobalt",
+      "sinCount": 3,
+      "declaredTierMix": [
+        3,
+        0,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-stretched",
+          "level": "L1",
+          "targetId": "n01_bf97",
+          "spec": "ASPECT SKEWED 1.36× / 0.68×",
+          "visibility": {
+            "ok": true,
+            "metric": "scaleX=1.36"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-clip",
+          "level": "L1",
+          "targetId": "n05_daa2",
+          "spec": "CLIPPED 104px · NO ELLIPSIS",
+          "visibility": {
+            "ok": true,
+            "metric": "scrollWidth=139px > clientWidth=104px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n22_929c",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=4 (\"HUMIDITY\")"
+          }
+        }
+      ],
+      "measuredDifficulty": 26.17,
+      "difficultyComponents": {
+        "tierWeight": 3,
+        "avgVisDiff": 0.22,
+        "avgSizeDiff": 0.661,
+        "decoyLeaves": 14,
+        "decoyDensity": 0.7
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 47,
+      "issueNumber": 48,
+      "issueCode": "NO. 048",
+      "dateLabel": "NO. 048 · TUE 19 JAN",
+      "weekday": "tue",
+      "editionTag": null,
+      "template": "fitness-summary",
+      "productName": "PaceLab",
+      "theme": "botanical-mint",
+      "sinCount": 3,
+      "declaredTierMix": [
+        2,
+        1,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n12_fa39",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n22_d554",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-wrong-icon",
+          "level": "L1",
+          "targetId": "n24_b8c5",
+          "spec": "ICON \"TRASH\" ON \"CHECK\"",
+          "visibility": {
+            "ok": true,
+            "metric": "check -> trash"
+          }
+        }
+      ],
+      "measuredDifficulty": 31.48,
+      "difficultyComponents": {
+        "tierWeight": 4.4,
+        "avgVisDiff": 0.303,
+        "avgSizeDiff": 0.333,
+        "decoyLeaves": 12,
+        "decoyDensity": 0.6
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 48,
+      "issueNumber": 49,
+      "issueCode": "NO. 049",
+      "dateLabel": "NO. 049 · WED 20 JAN",
+      "weekday": "wed",
+      "editionTag": null,
+      "template": "profile-settings",
+      "productName": "Studio Account",
+      "theme": "studio-obsidian",
+      "sinCount": 4,
+      "declaredTierMix": [
+        2,
+        2,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n05_43b0",
+          "spec": "2.0:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=1.95:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n10_d835",
+          "spec": "TYPO · \"Frdiays\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Fridays\" -> \"Frdiays\""
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-clip",
+          "level": "L1",
+          "targetId": "n12_42b6",
+          "spec": "CLIPPED 104px · NO ELLIPSIS",
+          "visibility": {
+            "ok": true,
+            "metric": "scrollWidth=149px > clientWidth=104px"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-mismatched-corners",
+          "level": "L2",
+          "targetId": "n17_2ae8",
+          "spec": "RADIUS 0px IN ROUNDED UI",
+          "visibility": {
+            "ok": true,
+            "metric": "borderRadius=0px"
+          }
+        }
+      ],
+      "measuredDifficulty": 44.96,
+      "difficultyComponents": {
+        "tierWeight": 6.8,
+        "avgVisDiff": 0.387,
+        "avgSizeDiff": 0.626,
+        "decoyLeaves": 7,
+        "decoyDensity": 0.35
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 49,
+      "issueNumber": 50,
+      "issueCode": "NO. 050",
+      "dateLabel": "NO. 050 · THU 21 JAN",
+      "weekday": "thu",
+      "editionTag": null,
+      "template": "calendar-event",
+      "productName": "Chronicle",
+      "theme": "warm-stone",
+      "sinCount": 4,
+      "declaredTierMix": [
+        1,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n07_9183",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n08_70a9",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=2 (\"Tessa Cho · Research\")"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-inconsistent-icon",
+          "level": "L3",
+          "targetId": "n09_a325",
+          "spec": "3px FILLED IN 1.9px SET",
+          "visibility": {
+            "ok": true,
+            "metric": "scale=1.22 stroke=3px fill=solid"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n19_69c6",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        }
+      ],
+      "measuredDifficulty": 65.69,
+      "difficultyComponents": {
+        "tierWeight": 10,
+        "avgVisDiff": 0.545,
+        "avgSizeDiff": 0.773,
+        "decoyLeaves": 13,
+        "decoyDensity": 0.65
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 50,
+      "issueNumber": 51,
+      "issueCode": "NO. 051",
+      "dateLabel": "NO. 051 · FRI 22 JAN",
+      "weekday": "fri",
+      "editionTag": null,
+      "template": "ride-summary",
+      "productName": "MetroHop",
+      "theme": "ledger-slate",
+      "sinCount": 5,
+      "declaredTierMix": [
+        2,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-broken-img",
+          "level": "L1",
+          "targetId": "n01_ed0b",
+          "spec": "404 ASSET MISSING",
+          "visibility": {
+            "ok": true,
+            "metric": "404 broken asset placeholder rendered"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n06_9454",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n07_fbb5",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n13_f7f9",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n22_e4c6",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        }
+      ],
+      "measuredDifficulty": 67.3,
+      "difficultyComponents": {
+        "tierWeight": 11,
+        "avgVisDiff": 0.448,
+        "avgSizeDiff": 0.6,
+        "decoyLeaves": 9,
+        "decoyDensity": 0.45
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 51,
+      "issueNumber": 52,
+      "issueCode": "NO. 052",
+      "dateLabel": "NO. 052 · SAT 23 JAN",
+      "weekday": "sat",
+      "editionTag": null,
+      "template": "food-checkout",
+      "productName": "Bento & Bowl",
+      "theme": "warm-stone",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        3,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n01_d0e4",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n05_7153",
+          "spec": "1.8:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=1.83:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-inconsistent-icon",
+          "level": "L3",
+          "targetId": "n06_cfe5",
+          "spec": "3px FILLED IN 1.9px SET",
+          "visibility": {
+            "ok": true,
+            "metric": "scale=1.22 stroke=3px fill=solid"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n09_cf04",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-broken-price",
+          "level": "L2",
+          "targetId": "n14_d66c",
+          "spec": "MALFORMED \"USD --.--\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"$16.50\" -> \"USD --.--\""
+          }
+        }
+      ],
+      "measuredDifficulty": 75.64,
+      "difficultyComponents": {
+        "tierWeight": 12.4,
+        "avgVisDiff": 0.528,
+        "avgSizeDiff": 0.654,
+        "decoyLeaves": 9,
+        "decoyDensity": 0.45
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 52,
+      "issueNumber": 53,
+      "issueCode": "NO. 053",
+      "dateLabel": "NO. 053 · SUN 24 JAN",
+      "weekday": "sun",
+      "editionTag": "Sunday Audit",
+      "template": "music-player",
+      "productName": "Wavecraft",
+      "theme": "editorial-mono",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        2,
+        2
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-stretched",
+          "level": "L1",
+          "targetId": "n01_1cff",
+          "spec": "ASPECT SKEWED 1.36× / 0.68×",
+          "visibility": {
+            "ok": true,
+            "metric": "scaleX=1.36"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-inverted-hierarchy",
+          "level": "L3",
+          "targetId": "n04_32c7",
+          "spec": "HEADING 10.5px · OPACITY 0.78",
+          "visibility": {
+            "ok": true,
+            "metric": "fontSize=10.5px opacity=0.78"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n05_d289",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n11_a573",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n16_d8bf",
+          "spec": "1.6:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=1.57:1 (< 4.5:1 min)"
+          }
+        }
+      ],
+      "measuredDifficulty": 84.87,
+      "difficultyComponents": {
+        "tierWeight": 14.2,
+        "avgVisDiff": 0.598,
+        "avgSizeDiff": 0.643,
+        "decoyLeaves": 7,
+        "decoyDensity": 0.35
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 53,
+      "issueNumber": 54,
+      "issueCode": "NO. 054",
+      "dateLabel": "NO. 054 · MON 25 JAN",
+      "weekday": "mon",
+      "editionTag": null,
+      "template": "bank-transfer",
+      "productName": "Northstar Bank",
+      "theme": "midnight-cobalt",
+      "sinCount": 3,
+      "declaredTierMix": [
+        3,
+        0,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-broken-img",
+          "level": "L1",
+          "targetId": "n08_29f0",
+          "spec": "404 ASSET MISSING",
+          "visibility": {
+            "ok": true,
+            "metric": "404 broken asset placeholder rendered"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-overlap",
+          "level": "L1",
+          "targetId": "n17_72b4",
+          "spec": "OVERLAP -16px TOP",
+          "visibility": {
+            "ok": true,
+            "metric": "overlapY=6.0px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-wrong-icon",
+          "level": "L1",
+          "targetId": "n21_efb3",
+          "spec": "ICON \"TRASH\" ON \"SEND\"",
+          "visibility": {
+            "ok": true,
+            "metric": "send -> trash"
+          }
+        }
+      ],
+      "measuredDifficulty": 20.71,
+      "difficultyComponents": {
+        "tierWeight": 3,
+        "avgVisDiff": 0.193,
+        "avgSizeDiff": 0.006,
+        "decoyLeaves": 11,
+        "decoyDensity": 0.55
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 54,
+      "issueNumber": 55,
+      "issueCode": "NO. 055",
+      "dateLabel": "NO. 055 · TUE 26 JAN",
+      "weekday": "tue",
+      "editionTag": null,
+      "template": "shopping-cart",
+      "productName": "Canvas & Loom",
+      "theme": "editorial-mono",
+      "sinCount": 3,
+      "declaredTierMix": [
+        2,
+        1,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n03_e291",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-typo",
+          "level": "L1",
+          "targetId": "n18_ad86",
+          "spec": "TYPO · \"Discuot\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Discount\" -> \"Discuot\""
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-broken-price",
+          "level": "L2",
+          "targetId": "n21_a789",
+          "spec": "MALFORMED \"$NaN\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"$94.00\" -> \"$NaN\""
+          }
+        }
+      ],
+      "measuredDifficulty": 30.88,
+      "difficultyComponents": {
+        "tierWeight": 4.4,
+        "avgVisDiff": 0.303,
+        "avgSizeDiff": 0.333,
+        "decoyLeaves": 10,
+        "decoyDensity": 0.5
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 55,
+      "issueNumber": 56,
+      "issueCode": "NO. 056",
+      "dateLabel": "NO. 056 · WED 27 JAN",
+      "weekday": "wed",
+      "editionTag": null,
+      "template": "chat-thread",
+      "productName": "SignalDesk",
+      "theme": "botanical-mint",
+      "sinCount": 4,
+      "declaredTierMix": [
+        2,
+        2,
+        0
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n01_5af5",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n05_ca33",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n16_6824",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n25_426a",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=4 (\"Jordan Park\")"
+          }
+        }
+      ],
+      "measuredDifficulty": 45.36,
+      "difficultyComponents": {
+        "tierWeight": 6.8,
+        "avgVisDiff": 0.365,
+        "avgSizeDiff": 0.496,
+        "decoyLeaves": 12,
+        "decoyDensity": 0.6
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 56,
+      "issueNumber": 57,
+      "issueCode": "NO. 057",
+      "dateLabel": "NO. 057 · THU 28 JAN",
+      "weekday": "thu",
+      "editionTag": null,
+      "template": "transit-departures",
+      "productName": "MetroBoard",
+      "theme": "sky-daylight",
+      "sinCount": 4,
+      "declaredTierMix": [
+        1,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-offedge",
+          "level": "L1",
+          "targetId": "n01_278c",
+          "spec": "CLIPPED +30px RIGHT",
+          "visibility": {
+            "ok": true,
+            "metric": "rightOverflow=15px visW=267px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-tiny-target",
+          "level": "L2",
+          "targetId": "n06_9697",
+          "spec": "20×20px · MIN 44px",
+          "visibility": {
+            "ok": true,
+            "metric": "20x20px (<44px)"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-mixed-align",
+          "level": "L2",
+          "targetId": "n11_7f29",
+          "spec": "RIGHT-ALIGNED IN LEFT STACK",
+          "visibility": {
+            "ok": true,
+            "metric": "textAlign=right"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n24_19d7",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 63.71,
+      "difficultyComponents": {
+        "tierWeight": 10,
+        "avgVisDiff": 0.545,
+        "avgSizeDiff": 0.56,
+        "decoyLeaves": 11,
+        "decoyDensity": 0.55
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 57,
+      "issueNumber": 58,
+      "issueCode": "NO. 058",
+      "dateLabel": "NO. 058 · FRI 29 JAN",
+      "weekday": "fri",
+      "editionTag": null,
+      "template": "boarding-pass",
+      "productName": "Skyline Air",
+      "theme": "midnight-cobalt",
+      "sinCount": 5,
+      "declaredTierMix": [
+        2,
+        2,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n03_2cdc",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=4 (\"BOARD\")"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n05_6f69",
+          "spec": "2.0:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=2.01:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-clip",
+          "level": "L1",
+          "targetId": "n18_4073",
+          "spec": "CLIPPED 104px · NO ELLIPSIS",
+          "visibility": {
+            "ok": true,
+            "metric": "scrollWidth=117px > clientWidth=104px"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-broken-price",
+          "level": "L2",
+          "targetId": "n19_1b7e",
+          "spec": "MALFORMED \"USD --.--\"",
+          "visibility": {
+            "ok": true,
+            "metric": "\"Carry-on included · Upgrade $29.00\" -> \"Carry-on included · Upgrade USD --.--\""
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n22_4dc2",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 68.76,
+      "difficultyComponents": {
+        "tierWeight": 11,
+        "avgVisDiff": 0.483,
+        "avgSizeDiff": 0.761,
+        "decoyLeaves": 9,
+        "decoyDensity": 0.45
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 58,
+      "issueNumber": 59,
+      "issueCode": "NO. 059",
+      "dateLabel": "NO. 059 · SAT 30 JAN",
+      "weekday": "sat",
+      "editionTag": null,
+      "template": "ride-summary",
+      "productName": "MetroHop",
+      "theme": "midnight-cobalt",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        3,
+        1
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-tiny-target",
+          "level": "L2",
+          "targetId": "n08_78fb",
+          "spec": "20×20px · MIN 44px",
+          "visibility": {
+            "ok": true,
+            "metric": "20x20px (<44px)"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-duplicate-label",
+          "level": "L1",
+          "targetId": "n11_f199",
+          "spec": "REPEATED LABEL COPY",
+          "visibility": {
+            "ok": true,
+            "metric": "duplicate occurrences=4 (\"4.96 Rating · 1,420 completed trips\")"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n12_31c7",
+          "spec": "1.8:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=1.75:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-wrong-font",
+          "level": "L2",
+          "targetId": "n14_cb13",
+          "spec": "SERIF ITALIC IN SANS UI",
+          "visibility": {
+            "ok": true,
+            "metric": "Georgia italic"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n22_f68c",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 76.72,
+      "difficultyComponents": {
+        "tierWeight": 12.4,
+        "avgVisDiff": 0.557,
+        "avgSizeDiff": 0.768,
+        "decoyLeaves": 9,
+        "decoyDensity": 0.45
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    },
+    {
+      "day": 59,
+      "issueNumber": 60,
+      "issueCode": "NO. 060",
+      "dateLabel": "NO. 060 · SUN 31 JAN",
+      "weekday": "sun",
+      "editionTag": "Sunday Audit",
+      "template": "food-checkout",
+      "productName": "Bento & Bowl",
+      "theme": "studio-obsidian",
+      "sinCount": 5,
+      "declaredTierMix": [
+        1,
+        2,
+        2
+      ],
+      "sins": [
+        {
+          "id": "s1",
+          "sinId": "sin-overlap",
+          "level": "L1",
+          "targetId": "n02_cc06",
+          "spec": "OVERLAP -16px TOP",
+          "visibility": {
+            "ok": true,
+            "metric": "overlapY=6.0px"
+          }
+        },
+        {
+          "id": "s2",
+          "sinId": "sin-inconsistent-icon",
+          "level": "L3",
+          "targetId": "n06_c58a",
+          "spec": "3px FILLED IN 1.9px SET",
+          "visibility": {
+            "ok": true,
+            "metric": "scale=1.22 stroke=3px fill=solid"
+          }
+        },
+        {
+          "id": "s3",
+          "sinId": "sin-misaligned",
+          "level": "L2",
+          "targetId": "n08_b719",
+          "spec": "OFFSET +12px / -3px",
+          "visibility": {
+            "ok": true,
+            "metric": "tx=12px"
+          }
+        },
+        {
+          "id": "s4",
+          "sinId": "sin-low-contrast",
+          "level": "L2",
+          "targetId": "n16_2ef7",
+          "spec": "1.7:1 · MIN 4.5:1",
+          "visibility": {
+            "ok": true,
+            "metric": "measuredContrast=1.74:1 (< 4.5:1 min)"
+          }
+        },
+        {
+          "id": "s5",
+          "sinId": "sin-no-affordance",
+          "level": "L3",
+          "targetId": "n21_a25c",
+          "spec": "FLAT TEXT · NO CHROME",
+          "visibility": {
+            "ok": true,
+            "metric": "transparent bg + 0px border"
+          }
+        }
+      ],
+      "measuredDifficulty": 83.91,
+      "difficultyComponents": {
+        "tierWeight": 14.2,
+        "avgVisDiff": 0.603,
+        "avgSizeDiff": 0.394,
+        "decoyLeaves": 9,
+        "decoyDensity": 0.45
+      },
+      "checks": {
+        "contract": {
+          "pass": true,
+          "errors": []
+        },
+        "hitbox": {
+          "pass": true,
+          "errors": []
+        },
+        "solver": {
+          "pass": true,
+          "errors": []
+        },
+        "visibility": {
+          "pass": true,
+          "errors": []
+        },
+        "difficultyShape": {
+          "pass": true,
+          "errors": []
+        },
+        "variety": {
+          "pass": true,
+          "errors": []
+        },
+        "render": {
+          "pass": true,
+          "errors": []
+        }
+      },
+      "overallPass": true
+    }
+  ]
+}

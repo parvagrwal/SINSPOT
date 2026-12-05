@@ -391,11 +391,21 @@ export const SIN_TRANSFORMS: readonly SinTransform[] = [
     id: 'sin-clip',
     level: 'L1',
     title: 'Clipped text',
-    isEligible: (node, ctx) =>
-      node.type === 'text' &&
-      !ctx.inThreeColGrid &&
-      node.variant !== 'mono' &&
-      node.text.length >= 20,
+    isEligible: (node, ctx) => {
+      if (node.type !== 'text' || ctx.inThreeColGrid) return false;
+      if (node.variant === 'mono' || node.variant === 'label' || node.variant === 'price') {
+        return false;
+      }
+      const minChars =
+        node.variant === 'title'
+          ? 16
+          : node.variant === 'heading'
+            ? 19
+            : node.variant === 'caption'
+              ? 26
+              : 22;
+      return node.text.length >= minChars;
+    },
     apply: (node, theme, partialCtx) => {
       void defaultContext(theme, partialCtx);
       const cloned = cloneNodeShallow(node) as TextNode;
@@ -426,11 +436,12 @@ export const SIN_TRANSFORMS: readonly SinTransform[] = [
       ctx.indexInParent >= 1 &&
       ctx.parent !== null &&
       (ctx.parent.type === 'screen' || ctx.parent.type === 'stack') &&
+      node.type !== 'button' &&
       (isSurfaceBlock(node) ||
         node.type === 'image' ||
         node.type === 'input' ||
         node.type === 'tabs' ||
-        node.type === 'button'),
+        node.type === 'progress'),
     apply: (node, theme, partialCtx) => {
       void defaultContext(theme, partialCtx);
       const cloned = cloneNodeShallow(node);
@@ -505,13 +516,12 @@ export const SIN_TRANSFORMS: readonly SinTransform[] = [
     level: 'L1',
     title: 'Cut off at edge',
     isEligible: (node, ctx) => {
-      if (node.type === 'button' && node.fullWidth) return true;
-      if (node.type === 'input' || node.type === 'tabs' || node.type === 'progress') return true;
-      if (isSurfaceBlock(node)) return true;
-      if (ctx.rightAlignedRowChild && (node.type === 'icon' || node.type === 'chip' || node.type === 'text')) {
-        return true;
+      if (ctx.inThreeColGrid || !ctx.parent || ctx.parent.type !== 'screen') {
+        return false;
       }
-      return false;
+      if (node.type === 'button' && Boolean(node.fullWidth)) return true;
+      if (node.type === 'input' || node.type === 'tabs' || node.type === 'progress') return true;
+      return isSurfaceBlock(node);
     },
     apply: (node, theme, partialCtx) => {
       void defaultContext(theme, partialCtx);
@@ -698,13 +708,23 @@ export const SIN_TRANSFORMS: readonly SinTransform[] = [
     id: 'sin-misaligned',
     level: 'L2',
     title: 'Misaligned row',
-    isEligible: (node, ctx) =>
-      !ctx.inThreeColGrid &&
-      (node.type === 'input' ||
+    isEligible: (node, ctx) => {
+      if (ctx.inThreeColGrid) return false;
+      if (
+        node.type === 'text' &&
+        ctx.parent?.type === 'stack' &&
+        (ctx.parent.gap ?? 'sm') === 'none'
+      ) {
+        return false;
+      }
+      return (
+        node.type === 'input' ||
         node.type === 'toggle' ||
         node.type === 'chip' ||
         (node.type === 'row' && node.role !== 'card') ||
-        (node.type === 'text' && ctx.inLeftAlignedStack)),
+        (node.type === 'text' && ctx.inLeftAlignedStack)
+      );
+    },
     apply: (node, theme, partialCtx) => {
       void defaultContext(theme, partialCtx);
       const cloned = cloneNodeShallow(node);

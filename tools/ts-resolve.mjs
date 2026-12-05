@@ -3,13 +3,14 @@ import { registerHooks } from 'node:module';
 import { dirname, extname, resolve as resolvePath } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const CANDIDATE_EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.mjs', '.json'];
+const CANDIDATE_EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.json'];
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (
       (specifier.startsWith('./') || specifier.startsWith('../')) &&
       context.parentURL?.startsWith('file:') &&
+      !context.parentURL.includes('/node_modules/') &&
       extname(specifier) === ''
     ) {
       const parentDir = dirname(fileURLToPath(context.parentURL));
@@ -31,7 +32,12 @@ registerHooks({
     return nextResolve(specifier, context);
   },
   load(url, context, nextLoad) {
-    if (url.endsWith('.json') && url.startsWith('file:') && !context.importAttributes?.type) {
+    if (
+      url.startsWith('file:') &&
+      url.endsWith('.json') &&
+      !url.includes('/node_modules/') &&
+      !context.importAttributes?.type
+    ) {
       const jsonSource = readFileSync(fileURLToPath(url), 'utf8');
       return {
         format: 'module',
