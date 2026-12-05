@@ -77,10 +77,12 @@ export interface UserSummary {
   readonly avatarSeed: string;
   readonly streak: number;
   readonly bestStreak: number;
+  readonly lastDay?: number | null | undefined;
   readonly totalPlayed: number;
   readonly totalSweeps: number;
   readonly subscribed: boolean;
   readonly unsavedGuestNotice: boolean;
+  readonly showLoginPrompt: boolean;
 }
 
 /**
@@ -173,6 +175,7 @@ export interface TapResponse {
   readonly decoyHint: string | null;
   readonly round: RoundSnapshot;
   readonly completed: boolean;
+  readonly saved?: boolean | undefined;
   readonly revealedSins: readonly RevealSin[];
   readonly user: UserSummary;
   readonly community: CommunitySummary;
@@ -188,6 +191,7 @@ export interface FinishRequest {
 export interface FinishResponse {
   readonly type: 'finish';
   readonly round: RoundSnapshot;
+  readonly saved?: boolean | undefined;
   readonly revealedSins: readonly RevealSin[];
   readonly user: UserSummary;
   readonly community: CommunitySummary;

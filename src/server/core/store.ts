@@ -163,6 +163,26 @@ export async function loadUserRecord(kv: Kv, userId: string): Promise<StoredUser
   };
 }
 
+export async function saveUserRecord(
+  kv: Kv,
+  userId: string,
+  record: StoredUserRecord,
+): Promise<void> {
+  const key = REDIS_KEYS.user(userId);
+  await kv.hSet(key, {
+    streak: String(Math.max(0, record.streak)),
+    bestStreak: String(Math.max(0, record.bestStreak)),
+    plays: String(Math.max(0, record.plays)),
+    sweeps: String(Math.max(0, record.sweeps)),
+    subscribed: record.subscribed ? '1' : '0',
+    ...(record.lastDay !== null ? { lastDay: String(record.lastDay) } : {}),
+  });
+  if (record.lastDay === null) {
+    await kv.hDel(key, 'lastDay');
+  }
+  await kv.expire(key, USER_TTL_SECONDS);
+}
+
 export async function loadDayStats(kv: Kv, day: number): Promise<StoredDayStats> {
   const [main, missHash, voteHash] = await Promise.all([
     kv.hGetAll(REDIS_KEYS.dayStats(day)),

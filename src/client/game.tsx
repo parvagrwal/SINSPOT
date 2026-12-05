@@ -89,6 +89,7 @@ export function App() {
   const [replayKey, setReplayKey] = useState<number>(0);
   const [copied, setCopied] = useState<boolean>(false);
   const [subscribed, setSubscribed] = useState<boolean>(false);
+  const [roundSaved, setRoundSaved] = useState<boolean>(true);
 
   const requestIdRef = useRef<number>(0);
   const tapInFlightRef = useRef<boolean>(false);
@@ -103,6 +104,7 @@ export function App() {
       setInit(res);
       setLoadError(null);
       setSubscribed(res.user.subscribed);
+      setRoundSaved(true);
       setShowCoachMark(
         shouldShowFirstRunCoachMark(
           res.user.totalPlayed,
@@ -248,6 +250,7 @@ export function App() {
       showCoachMark,
       showGiveUpConfirm,
       tapFeedback,
+      saved: roundSaved,
     });
   }, [
     init,
@@ -259,6 +262,7 @@ export function App() {
     showCoachMark,
     showGiveUpConfirm,
     tapFeedback,
+    roundSaved,
   ]);
 
   const archiveItems = useMemo(
@@ -293,6 +297,9 @@ export function App() {
         });
 
         setInit((prev) => (prev ? mergeTapResponse(prev, tapRes) : prev));
+        if (tapRes.saved === false) {
+          setRoundSaved(false);
+        }
 
         if (tapRes.outcome === 'hit') {
           playPenHit(soundEnabled);
@@ -390,6 +397,9 @@ export function App() {
       playPaperFlip(soundEnabled);
       playStampThud(soundEnabled, 0.22);
       setInit((prev) => (prev ? mergeFinishResponse(prev, finishRes) : prev));
+      if (finishRes.saved === false) {
+        setRoundSaved(false);
+      }
       setShowGiveUpConfirm(false);
       setTapFeedback(undefined);
       setActiveHint(undefined);

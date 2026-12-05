@@ -44,6 +44,7 @@ import {
   isTerminalStatus,
   toRoundSnapshot,
 } from './session';
+import { persistRoundCompletion } from './stats';
 import {
   loadDayStats,
   loadPostIdForDay,
@@ -55,6 +56,7 @@ import {
   saveSession,
   type Kv,
   type StoredSession,
+  type StoredUserRecord,
 } from './store';
 
 export interface RouteErrorResult {
@@ -248,11 +250,11 @@ async function resolveTodayDay(redditApi: RedditApi, nowMs: number): Promise<num
   return resolveEffectiveTodayDay(redditApi, nowMs);
 }
 
-async function buildUserSummary(
-  kv: Kv,
+function userRecordToSummary(
   actor: ResolvedActor,
-): Promise<UserSummary> {
-  if (!actor.authenticated || !actor.userId) {
+  rec: StoredUserRecord | null,
+): UserSummary {
+  if (!actor.authenticated || !actor.userId || !rec) {
     return {
       authenticated: false,
       username: actor.username,
@@ -260,13 +262,14 @@ async function buildUserSummary(
       avatarSeed: actor.avatarSeed,
       streak: 0,
       bestStreak: 0,
+      lastDay: null,
       totalPlayed: 0,
       totalSweeps: 0,
       subscribed: false,
       unsavedGuestNotice: true,
+      showLoginPrompt: true,
     };
   }
-  const rec = await loadUserRecord(kv, actor.userId);
   return {
     authenticated: true,
     username: actor.username,
@@ -274,11 +277,46 @@ async function buildUserSummary(
     avatarSeed: actor.avatarSeed,
     streak: rec.streak,
     bestStreak: rec.bestStreak,
+    lastDay: rec.lastDay,
     totalPlayed: rec.plays,
     totalSweeps: rec.sweeps,
     subscribed: rec.subscribed,
     unsavedGuestNotice: false,
+    showLoginPrompt: false,
   };
+}
+
+async function buildUserSummary(
+  kv: Kv,
+  actor: ResolvedActor,
+  overrideRecord?: StoredUserRecord | null,
+): Promise<UserSummary> {
+  if (!actor.authenticated || !actor.userId) {
+    return userRecordToSummary(actor, null);
+  }
+  if (overrideRecord) {
+    return userRecordToSummary(actor, overrideRecord);
+  }
+  try {
+    const rec = await loadUserRecord(kv, actor.userId);
+    return userRecordToSummary(actor, rec);
+  } catch (error) {
+    console.error('[validate] Failed to load user record:', error);
+    return {
+      authenticated: true,
+      username: actor.username,
+      displayName: actor.displayName,
+      avatarSeed: actor.avatarSeed,
+      streak: 0,
+      bestStreak: 0,
+      lastDay: null,
+      totalPlayed: 0,
+      totalSweeps: 0,
+      subscribed: false,
+      unsavedGuestNotice: false,
+      showLoginPrompt: false,
+    };
+  }
 }
 
 async function buildCommunitySummary(
@@ -681,12 +719,34 @@ export async function handleTap(
     };
   }
 
-  if (actor.persistActorId) {
-    await saveSession(deps.kv, actor.persistActorId, transition.session, isPractice);
+  const completedNow =
+    !isTerminalStatus(current.status) && isTerminalStatus(transition.session.status);
+
+  let saved = true;
+  let updatedRecord: StoredUserRecord | null = null;
+  if (completedNow) {
+    const persistence = await persistRoundCompletion(deps.kv, {
+      persistActorId: actor.persistActorId,
+      userId: actor.userId,
+      day: req.day,
+      session: transition.session,
+      isPractice,
+    });
+    saved = persistence.saved;
+    updatedRecord = persistence.userRecord;
+  } else if (actor.persistActorId) {
+    try {
+      await saveSession(deps.kv, actor.persistActorId, transition.session, isPractice);
+    } catch (error) {
+      console.error('[validate] Failed to save mid-round session:', error);
+      saved = false;
+    }
+  } else {
+    saved = false;
   }
 
   const [user, community] = await Promise.all([
-    buildUserSummary(deps.kv, actor),
+    buildUserSummary(deps.kv, actor, updatedRecord),
     buildCommunitySummary(deps.kv, puzzle, actor),
   ]);
 
@@ -707,6 +767,7 @@ export async function handleTap(
       decoyHint,
       round: toRoundSnapshot(transition.session),
       completed,
+      saved,
       revealedSins: buildRevealedSins(puzzle, transition.session),
       user,
       community,
@@ -740,12 +801,22 @@ export async function handleFinish(
     nowMs,
   });
 
-  if (actor.persistActorId && transition.completedNow) {
-    await saveSession(deps.kv, actor.persistActorId, transition.session, isPractice);
+  let saved = true;
+  let updatedRecord: StoredUserRecord | null = null;
+  if (transition.completedNow) {
+    const persistence = await persistRoundCompletion(deps.kv, {
+      persistActorId: actor.persistActorId,
+      userId: actor.userId,
+      day: req.day,
+      session: transition.session,
+      isPractice,
+    });
+    saved = persistence.saved;
+    updatedRecord = persistence.userRecord;
   }
 
   const [user, community] = await Promise.all([
-    buildUserSummary(deps.kv, actor),
+    buildUserSummary(deps.kv, actor, updatedRecord),
     buildCommunitySummary(deps.kv, puzzle, actor),
   ]);
 
@@ -754,6 +825,7 @@ export async function handleFinish(
     data: {
       type: 'finish',
       round: toRoundSnapshot(transition.session),
+      saved,
       revealedSins: buildRevealedSins(puzzle, transition.session),
       user,
       community,
