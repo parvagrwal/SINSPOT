@@ -231,15 +231,19 @@ export class MemoryRedditApi implements RedditApi {
   private seq = 1;
 
   constructor(config: MemoryRedditConfig = {}) {
+    const ctxOverride = config.context;
     this.ctx = {
-      subredditName: config.context?.subredditName ?? 'sinspot_dev',
-      subredditId: config.context?.subredditId ?? 't5_sinspot_dev',
-      userId: config.context?.userId ?? 't2_testuser',
-      username: config.context?.username ?? 'test_auditor',
-      snoovatar: config.context?.snoovatar ?? null,
-      postId: config.context?.postId ?? 't3_testpost',
-      postDataDay: config.context?.postDataDay ?? null,
-      loid: config.context?.loid ?? null,
+      subredditName: ctxOverride?.subredditName ?? 'sinspot_dev',
+      subredditId: ctxOverride?.subredditId ?? 't5_sinspot_dev',
+      userId: ctxOverride && 'userId' in ctxOverride ? (ctxOverride.userId ?? null) : 't2_testuser',
+      username:
+        ctxOverride && 'username' in ctxOverride
+          ? (ctxOverride.username ?? null)
+          : 'test_auditor',
+      snoovatar: ctxOverride?.snoovatar ?? null,
+      postId: ctxOverride && 'postId' in ctxOverride ? (ctxOverride.postId ?? null) : 't3_testpost',
+      postDataDay: ctxOverride?.postDataDay ?? null,
+      loid: ctxOverride?.loid ?? null,
     };
     if (config.users) {
       for (const [id, profile] of Object.entries(config.users)) {

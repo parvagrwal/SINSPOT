@@ -24,6 +24,13 @@ import {
 } from '../src/server/core/store';
 import { createServerApp } from '../src/server/index';
 import { MAX_SESSION_ELAPSED_MS, MAX_STRIKES } from '../src/shared/config';
+import type {
+  ApiErrorResponse,
+  FinishResponse,
+  HintResponse,
+  InitResponse,
+  TapResponse,
+} from '../src/shared/api';
 import type { SceneNode } from '../src/shared/scene';
 
 function findNonSinNodeId(puzzle: ReturnType<typeof puzzleForDay>): string {
@@ -291,8 +298,11 @@ test('T15 server Hono routes return 0 server 500s across api, menu, scheduler, a
   const tplBody = (await tplRes.json()) as { templates: unknown[] };
   assert.equal(tplBody.templates.length, 14);
 
-  const initStub = await app.request('/api/init');
-  assert.equal(initStub.status, 501);
+  const initRes = await app.request('/api/init');
+  assert.equal(initRes.status, 200);
+  const initBody = (await initRes.json()) as InitResponse;
+  assert.equal(initBody.type, 'init');
+  assert.equal(initBody.round.status, 'ready');
 
   const dailyRes = await app.request('/internal/scheduler/daily-post', {
     method: 'POST',
@@ -324,4 +334,263 @@ test('T15 server Hono routes return 0 server 500s across api, menu, scheduler, a
 
   const missingRes = await app.request('/api/does-not-exist');
   assert.equal(missingRes.status, 404);
+});
+
+test('T16 API /api/init never leaks unfound answer keys and strips location metadata', async () => {
+  const fixedNow = Date.parse('2026-12-08T12:00:00Z'); // Day 5 (NO. 006 · TUE 8 DEC)
+  const kv = new MemoryKv(() => fixedNow);
+  const reddit = new MemoryRedditApi({
+    context: { subredditName: 'sinspot_daily', userId: 't2_parv', username: 'parv', postDataDay: 5 },
+  });
+  const app = createServerApp(() => ({ kv, reddit, nowMs: () => fixedNow }));
+
+  const res = await app.request('/api/init');
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as InitResponse;
+
+  assert.equal(body.day, 5);
+  assert.equal(body.todayDay, 5);
+  assert.equal(body.isPractice, false);
+  assert.equal(body.puzzle.dateLabel, 'NO. 006 · TUE 8 DEC');
+  assert.equal(body.round.status, 'ready');
+  assert.deepEqual(body.revealedSins, []);
+  assert.equal(body.archive.length, 6);
+  assert.equal(body.archive[0]!.day, 5);
+  assert.equal(body.archive[0]!.isToday, true);
+
+  // Verify no unfound sin answer metadata leaks inside /api/init JSON before round ends
+  const fullPuzzle = puzzleForDay(5);
+  const jsonDump = JSON.stringify(body);
+  assert.equal('sins' in (body.puzzle as unknown as Record<string, unknown>), false);
+  assert.equal('ancestorMap' in (body.puzzle as unknown as Record<string, unknown>), false);
+  assert.equal(jsonDump.includes('"location"'), false, 'Scene nodes must strip location metadata');
+  for (const sin of fullPuzzle.sins) {
+    assert.equal(jsonDump.includes(sin.reason), false, `Unfound sin reason leaked: ${sin.id}`);
+    assert.equal(jsonDump.includes(sin.spec), false, `Unfound sin spec leaked: ${sin.id}`);
+  }
+});
+
+test('T16 API /api/tap resolves ancestor-chain hits, duplicate hits, mid-round resume, 3 strikes, and post-finish lock', async () => {
+  const fixedNow = Date.parse('2026-12-08T12:00:00Z'); // todayDay = 5
+  const kv = new MemoryKv(() => fixedNow);
+  const reddit = new MemoryRedditApi({
+    context: { subredditName: 'sinspot_daily', userId: 't2_player1', username: 'player1' },
+  });
+  const app = createServerApp(() => ({ kv, reddit, nowMs: () => fixedNow }));
+
+  // Find a day in [0..5] containing a container sin with a child element
+  let targetDay = 0;
+  let childOfSin: string | null = null;
+  let owningSinId: string | null = null;
+  for (let d = 0; d <= 5; d += 1) {
+    const p = puzzleForDay(d);
+    for (const s of p.sins) {
+      const desc = findDescendantNodeId(p.scene.root, s.targetId);
+      if (desc) {
+        targetDay = d;
+        childOfSin = desc;
+        owningSinId = s.id;
+        break;
+      }
+    }
+    if (childOfSin) break;
+  }
+  assert.ok(childOfSin && owningSinId, 'Expected a container sin within days 0..5');
+
+  const puzzle = puzzleForDay(targetDay);
+  const nonSinId = findNonSinNodeId(puzzle);
+
+  // 1) Ancestor-chain hit on child node hits owning container sin (practice mode if targetDay !== 5)
+  const practiceMode = targetDay !== 5;
+  const tap1Res = await app.request('/api/tap', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      day: targetDay,
+      targetId: childOfSin,
+      elapsedMs: 1800,
+      practice: practiceMode,
+    }),
+  });
+  assert.equal(tap1Res.status, 200);
+  const tap1 = (await tap1Res.json()) as TapResponse;
+  assert.equal(tap1.type, 'tap');
+  assert.equal(tap1.outcome, 'hit');
+  assert.equal(tap1.sin?.id, owningSinId);
+  assert.equal(tap1.sin?.found, true);
+  assert.equal(tap1.completed, false);
+  assert.equal(tap1.round.status, 'in-progress');
+  assert.equal(tap1.revealedSins.length, 1);
+
+  // 2) Duplicate tap on the same sin returns duplicate with 0 new strikes
+  const dupRes = await app.request('/api/tap', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      day: targetDay,
+      targetId: tap1.sin!.targetId,
+      elapsedMs: 2200,
+      practice: practiceMode,
+    }),
+  });
+  assert.equal(dupRes.status, 200);
+  const dup = (await dupRes.json()) as TapResponse;
+  assert.equal(dup.outcome, 'duplicate');
+  assert.equal(dup.round.strikes, 0);
+
+  // 3) Mid-round resume via GET /api/init restores exact persisted progress without exposing unfound answer key
+  const resumeRes = await app.request(`/api/init?day=${targetDay}&practice=${practiceMode}`);
+  assert.equal(resumeRes.status, 200);
+  const resumed = (await resumeRes.json()) as InitResponse;
+  assert.equal(resumed.round.status, 'in-progress');
+  assert.deepEqual(resumed.round.foundSinIds, [owningSinId]);
+  assert.equal(resumed.round.elapsedMs, 2200);
+  assert.equal(resumed.revealedSins.length, 1);
+  const resumedJson = JSON.stringify(resumed);
+  for (const unfound of puzzle.sins.filter((s) => s.id !== owningSinId)) {
+    assert.equal(resumedJson.includes(unfound.reason), false);
+  }
+
+  // 4) Miss 3 times -> ends round cleanly as 'struck-out' and reveals full answer key
+  for (let strike = 1; strike <= MAX_STRIKES; strike += 1) {
+    const missRes = await app.request('/api/tap', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        day: targetDay,
+        targetId: nonSinId,
+        elapsedMs: 3000 + strike * 1000,
+        practice: practiceMode,
+      }),
+    });
+    assert.equal(missRes.status, 200);
+    const missBody = (await missRes.json()) as TapResponse;
+    assert.equal(missBody.outcome, 'miss');
+    assert.equal(missBody.round.strikes, strike);
+    if (strike < MAX_STRIKES) {
+      assert.equal(missBody.completed, false);
+      assert.ok(missBody.decoyHint && missBody.decoyHint.length > 0);
+      assert.equal(missBody.revealedSins.length, 1);
+    } else {
+      assert.equal(missBody.completed, true);
+      assert.equal(missBody.round.status, 'struck-out');
+      assert.equal(missBody.revealedSins.length, puzzle.sinCount);
+      assert.equal(missBody.revealedSins.filter((s) => s.found).length, 1);
+    }
+  }
+
+  // 5) Post-finish tap returns 409 ROUND_LOCKED and leaves Redis session untouched
+  const postTapRes = await app.request('/api/tap', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      day: targetDay,
+      targetId: puzzle.sins[0]!.targetId,
+      elapsedMs: 99_000,
+      practice: practiceMode,
+    }),
+  });
+  assert.equal(postTapRes.status, 409);
+  const postErr = (await postTapRes.json()) as ApiErrorResponse;
+  assert.equal(postErr.code, 'ROUND_LOCKED');
+
+  // Reload confirms struck-out session was preserved untouched (including full answer key)
+  const finalResume = (await (
+    await app.request(`/api/init?day=${targetDay}&practice=${practiceMode}`)
+  ).json()) as InitResponse;
+  assert.equal(finalResume.round.status, 'struck-out');
+  assert.equal(finalResume.round.strikes, 3);
+  assert.equal(finalResume.round.elapsedMs, 6000);
+  assert.equal(finalResume.revealedSins.length, puzzle.sinCount);
+
+  // 6) Post-finish POST /api/finish is idempotent 200 without mutating status or timestamps
+  const idemFinishRes = await app.request('/api/finish', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      day: targetDay,
+      reason: 'give-up',
+      elapsedMs: 120_000,
+      practice: practiceMode,
+    }),
+  });
+  assert.equal(idemFinishRes.status, 200);
+  const idemFinish = (await idemFinishRes.json()) as FinishResponse;
+  assert.equal(idemFinish.round.status, 'struck-out');
+  assert.equal(idemFinish.round.elapsedMs, 6000);
+});
+
+test('T16 API /api/hint, /api/finish give-up, guest sessions, and validation guards', async () => {
+  const fixedNow = Date.parse('2026-12-08T12:00:00Z'); // Day 5
+  const kv = new MemoryKv(() => fixedNow);
+  const reddit = new MemoryRedditApi({
+    context: {
+      subredditName: 'sinspot_daily',
+      userId: null,
+      username: null,
+      loid: null,
+    },
+  });
+  const app = createServerApp(() => ({ kv, reddit, nowMs: () => fixedNow }));
+  const guestHeaders = {
+    'Content-Type': 'application/json',
+    'x-sinspot-guest': 'anon_session_99',
+  };
+
+  // Logged-out guest triggers /api/hint on day 5
+  const hintRes = await app.request('/api/hint', {
+    method: 'POST',
+    headers: guestHeaders,
+    body: JSON.stringify({ day: 5 }),
+  });
+  assert.equal(hintRes.status, 200);
+  const hintBody = (await hintRes.json()) as HintResponse;
+  assert.equal(hintBody.type, 'hint');
+  assert.ok(hintBody.targetId && hintBody.hintText);
+  assert.equal(hintBody.round.hintUsed, true);
+
+  // Reloading preserves hintUsed & unsavedGuestNotice for guest
+  const initGuest = (await (
+    await app.request('/api/init?day=5', { headers: { 'x-sinspot-guest': 'anon_session_99' } })
+  ).json()) as InitResponse;
+  assert.equal(initGuest.user.authenticated, false);
+  assert.equal(initGuest.user.unsavedGuestNotice, true);
+  assert.equal(initGuest.round.hintUsed, true);
+  assert.equal(initGuest.round.hintedTargetId, hintBody.targetId);
+
+  // Finish via give-up reveals answer key cleanly
+  const giveUpRes = await app.request('/api/finish', {
+    method: 'POST',
+    headers: guestHeaders,
+    body: JSON.stringify({ day: 5, reason: 'give-up', elapsedMs: 14_500 }),
+  });
+  assert.equal(giveUpRes.status, 200);
+  const giveUp = (await giveUpRes.json()) as FinishResponse;
+  assert.equal(giveUp.round.status, 'gave-up');
+  assert.equal(giveUp.revealedSins.length, 3);
+  assert.equal(giveUp.user.unsavedGuestNotice, true);
+
+  // Post-finish hint rejects cleanly with 409 ROUND_LOCKED
+  const lateHint = await app.request('/api/hint', {
+    method: 'POST',
+    headers: guestHeaders,
+    body: JSON.stringify({ day: 5 }),
+  });
+  assert.equal(lateHint.status, 409);
+
+  // Invalid inputs return 400 (zero 500s)
+  const futureDay = await app.request('/api/init?day=99');
+  assert.equal(futureDay.status, 400);
+  const badTap = await app.request('/api/tap', {
+    method: 'POST',
+    headers: guestHeaders,
+    body: JSON.stringify({ day: 5, targetId: '', elapsedMs: 100 }),
+  });
+  assert.equal(badTap.status, 400);
+  const badJson = await app.request('/api/tap', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{bad',
+  });
+  assert.equal(badJson.status, 400);
 });

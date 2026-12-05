@@ -1,15 +1,39 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import type { ApiErrorResponse } from '../../shared/api';
 import { getDevvitDeps, type ServerDeps } from '../adapters/devvit';
 import { ARCHETYPES } from '../content/archetypes/index';
 import { REDIS_KEYS } from '../core/store';
+import {
+  handleFinish,
+  handleHint,
+  handleInit,
+  handleTap,
+  type RouteErrorResult,
+} from '../core/validate';
 
 function notImplemented(endpoint: string): ApiErrorResponse {
   return {
     type: 'error',
     code: 'NOT_IMPLEMENTED',
-    message: `${endpoint} will be wired in Phase C/D.`,
+    message: `${endpoint} will be wired in Phase D/E.`,
   };
+}
+
+function errorPayload(err: RouteErrorResult): ApiErrorResponse {
+  return {
+    type: 'error',
+    code: err.code,
+    message: err.message,
+  };
+}
+
+async function parseJsonBody(c: Context): Promise<{ ok: true; body: unknown } | { ok: false }> {
+  try {
+    const body: unknown = await c.req.json();
+    return { ok: true, body };
+  } catch {
+    return { ok: false };
+  }
 }
 
 /**
@@ -29,10 +53,90 @@ export function createApiRoutes(getDeps: () => ServerDeps = getDevvitDeps): Hono
     return c.json({ templates: ARCHETYPES });
   });
 
-  router.get('/init', (c) => c.json(notImplemented('GET /api/init'), 501));
-  router.post('/tap', (c) => c.json(notImplemented('POST /api/tap'), 501));
-  router.post('/finish', (c) => c.json(notImplemented('POST /api/finish'), 501));
-  router.post('/hint', (c) => c.json(notImplemented('POST /api/hint'), 501));
+  router.get('/init', async (c) => {
+    const deps = getDeps();
+    const now = deps.nowMs ? deps.nowMs() : Date.now();
+    const result = await handleInit(
+      deps,
+      {
+        queryDay: c.req.query('day'),
+        queryPractice: c.req.query('practice'),
+        guestToken: c.req.header('x-sinspot-guest'),
+      },
+      now,
+    );
+    if (!result.ok) {
+      return c.json(errorPayload(result), result.status);
+    }
+    return c.json(result.data, 200);
+  });
+
+  router.post('/tap', async (c) => {
+    const parsedBody = await parseJsonBody(c);
+    if (!parsedBody.ok) {
+      return c.json<ApiErrorResponse>(
+        { type: 'error', code: 'BAD_REQUEST', message: 'Invalid JSON request body.' },
+        400,
+      );
+    }
+    const deps = getDeps();
+    const now = deps.nowMs ? deps.nowMs() : Date.now();
+    const result = await handleTap(
+      deps,
+      parsedBody.body,
+      now,
+      c.req.header('x-sinspot-guest'),
+    );
+    if (!result.ok) {
+      return c.json(errorPayload(result), result.status);
+    }
+    return c.json(result.data, 200);
+  });
+
+  router.post('/finish', async (c) => {
+    const parsedBody = await parseJsonBody(c);
+    if (!parsedBody.ok) {
+      return c.json<ApiErrorResponse>(
+        { type: 'error', code: 'BAD_REQUEST', message: 'Invalid JSON request body.' },
+        400,
+      );
+    }
+    const deps = getDeps();
+    const now = deps.nowMs ? deps.nowMs() : Date.now();
+    const result = await handleFinish(
+      deps,
+      parsedBody.body,
+      now,
+      c.req.header('x-sinspot-guest'),
+    );
+    if (!result.ok) {
+      return c.json(errorPayload(result), result.status);
+    }
+    return c.json(result.data, 200);
+  });
+
+  router.post('/hint', async (c) => {
+    const parsedBody = await parseJsonBody(c);
+    if (!parsedBody.ok) {
+      return c.json<ApiErrorResponse>(
+        { type: 'error', code: 'BAD_REQUEST', message: 'Invalid JSON request body.' },
+        400,
+      );
+    }
+    const deps = getDeps();
+    const now = deps.nowMs ? deps.nowMs() : Date.now();
+    const result = await handleHint(
+      deps,
+      parsedBody.body,
+      now,
+      c.req.header('x-sinspot-guest'),
+    );
+    if (!result.ok) {
+      return c.json(errorPayload(result), result.status);
+    }
+    return c.json(result.data, 200);
+  });
+
   router.post('/vote', (c) => c.json(notImplemented('POST /api/vote'), 501));
   router.post('/subscribe', (c) => c.json(notImplemented('POST /api/subscribe'), 501));
 

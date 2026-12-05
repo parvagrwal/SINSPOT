@@ -49,7 +49,8 @@ export const REDIS_KEYS = {
   postMap: 'np:post',
   postMeta: (postId: string): string => `np:postmeta:${postId}`,
   user: (userId: string): string => `np:u:${userId}`,
-  session: (userId: string, day: number): string => `np:s:${userId}:${day}`,
+  session: (userId: string, day: number, practice = false): string =>
+    practice ? `np:s:${userId}:p:${day}` : `np:s:${userId}:${day}`,
   dayStats: (day: number): string => `np:d:${day}`,
   dayMiss: (day: number): string => `np:d:${day}:miss`,
   dayVote: (day: number): string => `np:d:${day}:vote`,
@@ -72,6 +73,30 @@ export interface StoredSession extends RoundSnapshot {
   readonly tapHistory: readonly TapOutcomeKind[];
 }
 
+export interface StoredUserRecord {
+  readonly streak: number;
+  readonly bestStreak: number;
+  readonly lastDay: number | null;
+  readonly plays: number;
+  readonly sweeps: number;
+  readonly subscribed: boolean;
+}
+
+export interface StoredDayStats {
+  readonly plays: number;
+  readonly sumFound: number;
+  readonly sumElapsedMs: number;
+  readonly sweeps: number;
+  readonly missBySin: Readonly<Record<string, number>>;
+  readonly votesBySin: Readonly<Record<string, number>>;
+}
+
+function parseIntSafe(raw: string | undefined, fallback = 0): number {
+  if (!raw) return fallback;
+  const n = Number.parseInt(raw, 10);
+  return Number.isFinite(n) ? n : fallback;
+}
+
 export function isValidStoredSession(value: unknown): value is StoredSession {
   if (!value || typeof value !== 'object') return false;
   const v = value as Record<string, unknown>;
@@ -90,10 +115,11 @@ export function isValidStoredSession(value: unknown): value is StoredSession {
 
 export async function loadSession(
   kv: Kv,
-  userId: string,
+  actorId: string,
   day: number,
+  practice = false,
 ): Promise<StoredSession | null> {
-  const raw = await kv.get(REDIS_KEYS.session(userId, day));
+  const raw = await kv.get(REDIS_KEYS.session(actorId, day, practice));
   if (!raw) return null;
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -105,10 +131,54 @@ export async function loadSession(
 
 export async function saveSession(
   kv: Kv,
-  userId: string,
+  actorId: string,
   session: StoredSession,
+  practice = false,
 ): Promise<void> {
-  await kv.set(REDIS_KEYS.session(userId, session.day), JSON.stringify(session), {
+  await kv.set(REDIS_KEYS.session(actorId, session.day, practice), JSON.stringify(session), {
     ttlSeconds: SESSION_TTL_SECONDS,
   });
+}
+
+export async function loadUserRecord(kv: Kv, userId: string): Promise<StoredUserRecord> {
+  const fields = await kv.hGetAll(REDIS_KEYS.user(userId));
+  const lastRaw = fields.lastDay;
+  const lastNum = lastRaw !== undefined ? Number.parseInt(lastRaw, 10) : Number.NaN;
+  return {
+    streak: Math.max(0, parseIntSafe(fields.streak, 0)),
+    bestStreak: Math.max(0, parseIntSafe(fields.bestStreak, 0)),
+    lastDay: Number.isFinite(lastNum) ? lastNum : null,
+    plays: Math.max(0, parseIntSafe(fields.plays, 0)),
+    sweeps: Math.max(0, parseIntSafe(fields.sweeps, 0)),
+    subscribed: fields.subscribed === '1' || fields.subscribed === 'true',
+  };
+}
+
+export async function loadDayStats(kv: Kv, day: number): Promise<StoredDayStats> {
+  const [main, missHash, voteHash] = await Promise.all([
+    kv.hGetAll(REDIS_KEYS.dayStats(day)),
+    kv.hGetAll(REDIS_KEYS.dayMiss(day)),
+    kv.hGetAll(REDIS_KEYS.dayVote(day)),
+  ]);
+
+  const missBySin: Record<string, number> = {};
+  for (const [k, v] of Object.entries(missHash)) {
+    const num = parseIntSafe(v, 0);
+    if (num > 0) missBySin[k] = num;
+  }
+
+  const votesBySin: Record<string, number> = {};
+  for (const [k, v] of Object.entries(voteHash)) {
+    const num = parseIntSafe(v, 0);
+    if (num > 0) votesBySin[k] = num;
+  }
+
+  return {
+    plays: Math.max(0, parseIntSafe(main.plays, 0)),
+    sumFound: Math.max(0, parseIntSafe(main.sumFound, 0)),
+    sumElapsedMs: Math.max(0, parseIntSafe(main.sumElapsedMs, 0)),
+    sweeps: Math.max(0, parseIntSafe(main.sweeps, 0)),
+    missBySin,
+    votesBySin,
+  };
 }

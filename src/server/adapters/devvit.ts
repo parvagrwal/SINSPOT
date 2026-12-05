@@ -20,6 +20,7 @@ import type {
 export interface ServerDeps {
   readonly kv: Kv;
   readonly reddit: RedditApi;
+  readonly nowMs?: (() => number) | undefined;
 }
 
 /**
