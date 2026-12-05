@@ -1,26 +1,42 @@
 import { Hono } from 'hono';
-import { redis } from '@devvit/web/server';
 import type { ApiErrorResponse } from '../../shared/api';
-import { ARCHETYPES } from '../content/archetypes';
+import { getDevvitDeps, type ServerDeps } from '../adapters/devvit';
+import { ARCHETYPES } from '../content/archetypes/index';
+import { REDIS_KEYS } from '../core/store';
 
-export const api = new Hono();
-
-api.get('/init', (c) => {
-  const payload: ApiErrorResponse = {
+function notImplemented(endpoint: string): ApiErrorResponse {
+  return {
     type: 'error',
     code: 'NOT_IMPLEMENTED',
-    message: 'SINSPOT daily init endpoint will be implemented in T15.',
+    message: `${endpoint} will be wired in Phase C/D.`,
   };
-  return c.json(payload, 501);
-});
+}
 
-api.get('/ping', async (c) => {
-  await redis.set('sinspot:ping', 'pong');
-  const value = await redis.get('sinspot:ping');
-  console.log('ping', value);
-  return c.json({ type: 'ping', result: value ?? null });
-});
+/**
+ * Create the `/api` Hono sub-router with injectable `ServerDeps`.
+ */
+export function createApiRoutes(getDeps: () => ServerDeps = getDevvitDeps): Hono {
+  const router = new Hono();
 
-api.get('/t12/templates', (c) => {
-  return c.json({ templates: ARCHETYPES });
-});
+  router.get('/ping', async (c) => {
+    const { kv } = getDeps();
+    await kv.set(REDIS_KEYS.ping, 'pong');
+    const value = await kv.get(REDIS_KEYS.ping);
+    return c.json({ type: 'ping', result: value });
+  });
+
+  router.get('/t12/templates', (c) => {
+    return c.json({ templates: ARCHETYPES });
+  });
+
+  router.get('/init', (c) => c.json(notImplemented('GET /api/init'), 501));
+  router.post('/tap', (c) => c.json(notImplemented('POST /api/tap'), 501));
+  router.post('/finish', (c) => c.json(notImplemented('POST /api/finish'), 501));
+  router.post('/hint', (c) => c.json(notImplemented('POST /api/hint'), 501));
+  router.post('/vote', (c) => c.json(notImplemented('POST /api/vote'), 501));
+  router.post('/subscribe', (c) => c.json(notImplemented('POST /api/subscribe'), 501));
+
+  return router;
+}
+
+export const api = createApiRoutes();
