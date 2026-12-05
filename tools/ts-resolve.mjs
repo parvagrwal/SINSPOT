@@ -1,9 +1,9 @@
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { dirname, extname, resolve as resolvePath } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const CANDIDATE_EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.mjs'];
+const CANDIDATE_EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.mjs', '.json'];
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -29,5 +29,16 @@ registerHooks({
     }
 
     return nextResolve(specifier, context);
+  },
+  load(url, context, nextLoad) {
+    if (url.endsWith('.json') && url.startsWith('file:') && !context.importAttributes?.type) {
+      const jsonSource = readFileSync(fileURLToPath(url), 'utf8');
+      return {
+        format: 'module',
+        shortCircuit: true,
+        source: `export default ${jsonSource};`,
+      };
+    }
+    return nextLoad(url, context);
   },
 });
