@@ -57,8 +57,8 @@
       "tue": {
         "count": 8,
         "min": 30.88,
-        "max": 33.86,
-        "mean": 32.54
+        "max": 33.95,
+        "mean": 32.55
       },
       "wed": {
         "count": 8,
@@ -80,15 +80,15 @@
       },
       "sat": {
         "count": 9,
-        "min": 72.32,
+        "min": 72.37,
         "max": 76.72,
-        "mean": 74.63
+        "mean": 74.64
       },
       "sun": {
         "count": 9,
         "min": 82.23,
         "max": 86.62,
-        "mean": 84.68
+        "mean": 84.69
       }
     },
     "hardestFive": [
@@ -149,7 +149,7 @@
         "template": "music-player",
         "theme": "editorial-mono",
         "sinCount": 5,
-        "measuredDifficulty": 84.87,
+        "measuredDifficulty": 84.93,
         "path": "qa/content/hardest/rank-5-day-52-music-player.png"
       }
     ]
@@ -731,17 +731,17 @@
           "sinId": "sin-low-contrast",
           "level": "L2",
           "targetId": "n12_6415",
-          "spec": "1.7:1 · MIN 4.5:1",
+          "spec": "1.9:1 · MIN 4.5:1",
           "visibility": {
             "ok": true,
-            "metric": "measuredContrast=1.74:1 (< 4.5:1 min)"
+            "metric": "measuredContrast=1.9:1 (< 4.5:1 min)"
           }
         }
       ],
-      "measuredDifficulty": 33.86,
+      "measuredDifficulty": 33.95,
       "difficultyComponents": {
         "tierWeight": 4.4,
-        "avgVisDiff": 0.322,
+        "avgVisDiff": 0.33,
         "avgSizeDiff": 0.667,
         "decoyLeaves": 12,
         "decoyDensity": 0.6
@@ -2567,10 +2567,10 @@
           "sinId": "sin-low-contrast",
           "level": "L2",
           "targetId": "n03_3b57",
-          "spec": "1.6:1 · MIN 4.5:1",
+          "spec": "1.7:1 · MIN 4.5:1",
           "visibility": {
             "ok": true,
-            "metric": "measuredContrast=1.57:1 (< 4.5:1 min)"
+            "metric": "measuredContrast=1.72:1 (< 4.5:1 min)"
           }
         },
         {
@@ -2618,10 +2618,10 @@
           }
         }
       ],
-      "measuredDifficulty": 74.76,
+      "measuredDifficulty": 74.81,
       "difficultyComponents": {
         "tierWeight": 12.4,
-        "avgVisDiff": 0.552,
+        "avgVisDiff": 0.557,
         "avgSizeDiff": 0.614,
         "decoyLeaves": 6,
         "decoyDensity": 0.3
@@ -4050,10 +4050,10 @@
           "sinId": "sin-low-contrast",
           "level": "L2",
           "targetId": "n09_87e6",
-          "spec": "1.7:1 · MIN 4.5:1",
+          "spec": "1.8:1 · MIN 4.5:1",
           "visibility": {
             "ok": true,
-            "metric": "measuredContrast=1.66:1 (< 4.5:1 min)"
+            "metric": "measuredContrast=1.83:1 (< 4.5:1 min)"
           }
         },
         {
@@ -4068,10 +4068,10 @@
           }
         }
       ],
-      "measuredDifficulty": 72.32,
+      "measuredDifficulty": 72.37,
       "difficultyComponents": {
         "tierWeight": 12.4,
-        "avgVisDiff": 0.539,
+        "avgVisDiff": 0.544,
         "avgSizeDiff": 0.4,
         "decoyLeaves": 3,
         "decoyDensity": 0.15
@@ -5478,10 +5478,10 @@
           "sinId": "sin-low-contrast",
           "level": "L2",
           "targetId": "n05_7153",
-          "spec": "1.8:1 · MIN 4.5:1",
+          "spec": "2.0:1 · MIN 4.5:1",
           "visibility": {
             "ok": true,
-            "metric": "measuredContrast=1.83:1 (< 4.5:1 min)"
+            "metric": "measuredContrast=2.01:1 (< 4.5:1 min)"
           }
         },
         {
@@ -5518,10 +5518,10 @@
           }
         }
       ],
-      "measuredDifficulty": 75.64,
+      "measuredDifficulty": 75.7,
       "difficultyComponents": {
         "tierWeight": 12.4,
-        "avgVisDiff": 0.528,
+        "avgVisDiff": 0.533,
         "avgSizeDiff": 0.654,
         "decoyLeaves": 9,
         "decoyDensity": 0.45
@@ -5624,17 +5624,17 @@
           "sinId": "sin-low-contrast",
           "level": "L2",
           "targetId": "n16_d8bf",
-          "spec": "1.6:1 · MIN 4.5:1",
+          "spec": "1.8:1 · MIN 4.5:1",
           "visibility": {
             "ok": true,
-            "metric": "measuredContrast=1.57:1 (< 4.5:1 min)"
+            "metric": "measuredContrast=1.76:1 (< 4.5:1 min)"
           }
         }
       ],
-      "measuredDifficulty": 84.87,
+      "measuredDifficulty": 84.93,
       "difficultyComponents": {
         "tierWeight": 14.2,
-        "avgVisDiff": 0.598,
+        "avgVisDiff": 0.604,
         "avgSizeDiff": 0.643,
         "decoyLeaves": 7,
         "decoyDensity": 0.35

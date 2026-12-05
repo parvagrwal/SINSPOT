@@ -129,7 +129,7 @@ export const PRODUCT_PALETTES: Record<ProductPaletteId, ProductPalette> = {
     danger: '#C8281E',
     success: '#166534',
     warning: '#9A5B00',
-    lowContrastText: '#C5BFB5',
+    lowContrastText: '#BDB6AA',
   },
   'ledger-slate': {
     id: 'ledger-slate',
@@ -205,7 +205,7 @@ export const PRODUCT_PALETTES: Record<ProductPaletteId, ProductPalette> = {
     danger: '#B91C1C',
     success: '#047857',
     warning: '#A16207',
-    lowContrastText: '#B2C6BA',
+    lowContrastText: '#A6BEB0',
   },
   'sky-daylight': {
     id: 'sky-daylight',
@@ -224,7 +224,7 @@ export const PRODUCT_PALETTES: Record<ProductPaletteId, ProductPalette> = {
     danger: '#DC2626',
     success: '#15803D',
     warning: '#A16207',
-    lowContrastText: '#B7C6DA',
+    lowContrastText: '#AABED6',
   },
   'midnight-cobalt': {
     id: 'midnight-cobalt',
@@ -262,7 +262,7 @@ export const PRODUCT_PALETTES: Record<ProductPaletteId, ProductPalette> = {
     danger: '#DC2626',
     success: '#15803D',
     warning: '#A16207',
-    lowContrastText: '#C2C2C9',
+    lowContrastText: '#B7B7C0',
   },
 };
 

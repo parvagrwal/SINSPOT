@@ -13,6 +13,7 @@
     "lint": "eslint 'src/**/*.{ts,tsx}'",
     "login": "devvit login",
     "prettier": "prettier --write .",
+    "qa:content": "node --import ./tools/ts-resolve.mjs --experimental-strip-types --no-warnings=ExperimentalWarning qa/render.mjs",
     "qa:ui": "vite --config qa/vite.config.ts",
     "test": "node --import ./tools/ts-resolve.mjs --experimental-strip-types --no-warnings=ExperimentalWarning --test \"tests/**/*.test.ts\"",
     "test:types": "tsc --build",
