@@ -11,6 +11,7 @@ import type {
   RevealSin,
   RoundSnapshot,
   RoundStatus,
+  SubscribeResponse,
   TapRequest,
   TapResponse,
 } from '../../shared/api';
@@ -22,6 +23,7 @@ import type {
   MockTapFeedback,
   SinAnswerItem,
 } from '../fixtures/mockStates';
+import type { HostContextSnapshot } from './host';
 import { getOrCreateGuestToken } from './time';
 
 export type ClientErrorCode = ApiErrorCode | 'NETWORK_ERROR';
@@ -318,11 +320,44 @@ export function buildTapFeedback(tap: TapResponse): MockTapFeedback | undefined 
   return undefined;
 }
 
-function formatShortElapsed(ms: number): string {
-  const secs = Math.max(0, Math.round(ms / 1000));
-  const m = Math.floor(secs / 60);
-  const s = secs % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+function formatElapsedMmSs(ms: number): string {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+export interface ShareCardInput {
+  readonly issueNumber: number;
+  readonly productName: string;
+  readonly sinCount: number;
+  readonly revealedSins: readonly RevealSin[];
+  readonly round: Pick<RoundSnapshot, 'elapsedMs' | 'strikes' | 'tapHistory'>;
+  readonly isPractice: boolean;
+  readonly elapsedMsOverride?: number | undefined;
+}
+
+/**
+ * Format a spoiler-free shareable result card matching the plan specification:
+ * `Sinspot #6 · Food-delivery checkout\n🟩🟩🟥 2/3 · 00:41 · 1 strike`
+ */
+export function formatSinspotShareCard(input: ShareCardInput): string {
+  const foundCount = input.revealedSins.filter((s) => s.found).length;
+  const elapsedMs = input.elapsedMsOverride ?? input.round.elapsedMs;
+  const grid =
+    input.revealedSins.length > 0
+      ? input.revealedSins.map((sin) => (sin.found ? '🟩' : '🟥')).join('')
+      : Array.from({ length: input.sinCount }, (_, idx) =>
+          idx < foundCount ? '🟩' : '🟥',
+        ).join('');
+
+  const strikeWord = input.round.strikes === 1 ? '1 strike' : `${input.round.strikes} strikes`;
+  const practiceSuffix = input.isPractice ? ' (Practice)' : '';
+
+  return [
+    `Sinspot #${input.issueNumber} · ${input.productName}${practiceSuffix}`,
+    `${grid} ${foundCount}/${input.sinCount} · ${formatElapsedMmSs(elapsedMs)} · ${strikeWord}`,
+  ].join('\n');
 }
 
 /**
@@ -335,27 +370,37 @@ export function buildLiveShareText(
   isPractice: boolean,
   elapsedMsOverride?: number,
 ): string {
-  const foundCount = revealedSins.filter((s) => s.found).length;
-  const elapsedMs = elapsedMsOverride ?? round.elapsedMs;
-  const sinTiles =
-    revealedSins.length > 0
-      ? revealedSins.map((s) => (s.found ? '🟥' : '⬜')).join('')
-      : round.tapHistory.map((step) => (step === 'found' ? '🟥' : '✖️')).join('');
+  return formatSinspotShareCard({
+    issueNumber: puzzle.issueNumber,
+    productName: puzzle.productName,
+    sinCount: puzzle.sinCount,
+    revealedSins,
+    round,
+    isPractice,
+    elapsedMsOverride,
+  });
+}
 
-  const statusTag =
-    round.status === 'clean-sweep'
-      ? 'CLEAN SWEEP'
-      : round.status === 'struck-out'
-        ? `${round.strikes}/${round.maxStrikes} STRIKES`
-        : 'ENDED EARLY';
-
-  const modeTag = isPractice ? ' [PRACTICE]' : '';
-  return [
-    `SINSPOT ${puzzle.issueCode} (${puzzle.shortDate})${modeTag}`,
-    `${foundCount}/${puzzle.sinCount} sins · ${formatShortElapsed(elapsedMs)} · ${statusTag}`,
-    sinTiles,
-    'Spot UX sins before the clock stops.',
-  ].join('\n');
+/**
+ * Resolve the canonical Reddit thread permalink for the currently loaded post.
+ */
+export function resolveCommentsPermalink(
+  init: InitResponse,
+  host: Pick<HostContextSnapshot, 'postId' | 'subredditName'>,
+): string {
+  if (init.postPermalink) {
+    return init.postPermalink;
+  }
+  if (!init.isPractice && init.todayPost?.permalink) {
+    return init.todayPost.permalink;
+  }
+  const sub = host.subredditName ?? 'sinspot_daily';
+  const rawId = host.postId ?? (init.postId.startsWith('t3_') ? init.postId : '');
+  if (rawId) {
+    const id36 = rawId.replace(/^t3_/, '');
+    return `https://www.reddit.com/r/${encodeURIComponent(sub)}/comments/${encodeURIComponent(id36)}/`;
+  }
+  return `https://www.reddit.com/r/${encodeURIComponent(sub)}/`;
 }
 
 export type TodayNavigationAction =
@@ -513,5 +558,16 @@ export async function postHint(body: HintRequest): Promise<HintResponse> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+  });
+}
+
+/**
+ * Subscribe the current Reddit player to the subreddit via `POST /api/subscribe`.
+ */
+export async function postSubscribe(): Promise<SubscribeResponse> {
+  return requestJson<SubscribeResponse>('/api/subscribe', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
   });
 }

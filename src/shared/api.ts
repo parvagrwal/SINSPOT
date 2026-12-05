@@ -145,6 +145,7 @@ export interface TodayPostLink {
 export interface InitResponse {
   readonly type: 'init';
   readonly postId: string;
+  readonly postPermalink?: string | null | undefined;
   readonly day: number;
   readonly todayDay: number;
   readonly isPractice: boolean;
@@ -226,6 +227,7 @@ export interface VoteResponse {
 export interface SubscribeResponse {
   readonly type: 'subscribe';
   readonly subscribed: boolean;
+  readonly fallbackUrl?: string | undefined;
 }
 
 export type ApiErrorCode =

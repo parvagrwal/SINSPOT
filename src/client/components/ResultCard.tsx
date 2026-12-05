@@ -14,6 +14,7 @@ export interface ResultCardProps {
   replayKey?: number;
   copied?: boolean;
   subscribed?: boolean;
+  subscribing?: boolean;
   symbolsMode?: boolean;
   archiveIssues?: ArchiveIssueItem[] | undefined;
   onToggleSymbols?: (() => void) | undefined;
@@ -59,6 +60,7 @@ export function ResultCard({
   replayKey = 0,
   copied = false,
   subscribed = false,
+  subscribing = false,
   symbolsMode: controlledSymbols,
   archiveIssues,
   onToggleSymbols,
@@ -346,14 +348,15 @@ export function ResultCard({
 
               <button
                 type="button"
+                disabled={subscribing}
                 onClick={onSubscribe}
-                className={`btn-secondary-quiet min-h-11 px-3 rounded-lg text-xs font-medium cursor-pointer ${
+                className={`btn-secondary-quiet min-h-11 px-3 rounded-lg text-xs font-medium cursor-pointer disabled:opacity-60 ${
                   subscribed
                     ? '!border-[var(--approval-forest)] !text-[var(--approval-forest)]'
                     : ''
                 }`}
               >
-                {subscribed ? 'Subscribed ✓' : 'Subscribe'}
+                {subscribing ? 'Subscribing…' : subscribed ? 'Subscribed ✓' : 'Subscribe'}
               </button>
             </div>
 

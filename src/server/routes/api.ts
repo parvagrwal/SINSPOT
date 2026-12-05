@@ -7,6 +7,7 @@ import {
   handleFinish,
   handleHint,
   handleInit,
+  handleSubscribe,
   handleTap,
   type RouteErrorResult,
 } from '../core/validate';
@@ -138,7 +139,14 @@ export function createApiRoutes(getDeps: () => ServerDeps = getDevvitDeps): Hono
   });
 
   router.post('/vote', (c) => c.json(notImplemented('POST /api/vote'), 501));
-  router.post('/subscribe', (c) => c.json(notImplemented('POST /api/subscribe'), 501));
+  router.post('/subscribe', async (c) => {
+    const deps = getDeps();
+    const result = await handleSubscribe(deps, c.req.header('x-sinspot-guest'));
+    if (!result.ok) {
+      return c.json(errorPayload(result), result.status);
+    }
+    return c.json(result.data, 200);
+  });
 
   return router;
 }

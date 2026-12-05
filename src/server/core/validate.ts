@@ -9,6 +9,7 @@ import type {
   InitResponse,
   PublicPuzzlePayload,
   RevealSin,
+  SubscribeResponse,
   TapRequest,
   TapResponse,
   TodayPostLink,
@@ -51,6 +52,7 @@ import {
   loadUserRecord,
   savePostMeta,
   saveSession,
+  saveUserRecord,
   type Kv,
   type StoredSession,
   type StoredUserRecord,
@@ -557,10 +559,11 @@ export async function handleInit(
   const todayDay = await resolveTodayDay(deps.reddit, nowMs);
   const ctx = deps.reddit.getContext();
 
+  const postMetaForCurrentId = ctx.postId
+    ? await loadPostMetaById(deps.kv, ctx.postId)
+    : null;
   const storedPostMeta =
-    ctx.postDataDay === null && ctx.postId
-      ? await loadPostMetaById(deps.kv, ctx.postId)
-      : null;
+    ctx.postDataDay === null ? postMetaForCurrentId : null;
 
   let targetDay =
     ctx.postDataDay !== null
@@ -608,6 +611,16 @@ export async function handleInit(
     ),
   ]);
 
+  let postPermalink: string | null = null;
+  if (postMetaForCurrentId?.permalink) {
+    postPermalink = postMetaForCurrentId.permalink;
+  } else if (todayPost && ctx.postId && todayPost.postId === ctx.postId) {
+    postPermalink = todayPost.permalink;
+  } else if (ctx.postId) {
+    const raw = await deps.reddit.getPostPermalink(ctx.postId);
+    postPermalink = normalizeRedditPermalink(raw, ctx.subredditName, ctx.postId);
+  }
+
   const tomorrowCurve = weekdayOf(todayDay + 1);
   const tomorrowHook = tomorrowCurve.editionTag
     ? `Tomorrow: ${tomorrowCurve.editionTag}, ${tomorrowCurve.sinCount} sins. Drops at 00:00 UTC.`
@@ -620,6 +633,7 @@ export async function handleInit(
     data: {
       type: 'init',
       postId: ctx.postId ?? `post_day_${targetDay}`,
+      postPermalink,
       day: targetDay,
       todayDay,
       isPractice,
@@ -829,6 +843,58 @@ export async function handleHint(
       targetId: transition.targetSin?.targetId ?? null,
       hintText: transition.targetSin?.hint ?? null,
       round: toRoundSnapshot(transition.session),
+    },
+  };
+}
+
+/**
+ * Subscribe the current user to the subreddit, returning a safe subreddit URL fallback
+ * when logged-out or when native subreddit subscription isn't permitted.
+ */
+export async function handleSubscribe(
+  deps: { readonly kv: Kv; readonly reddit: RedditApi },
+  guestToken?: string,
+): Promise<ServiceResult<SubscribeResponse>> {
+  const actor = await resolveActor(deps.reddit, guestToken);
+  const ctx = deps.reddit.getContext();
+  const fallbackSubUrl = `https://www.reddit.com/r/${encodeURIComponent(ctx.subredditName)}/`;
+
+  if (!actor.authenticated || !actor.userId) {
+    return {
+      ok: true,
+      data: {
+        type: 'subscribe',
+        subscribed: false,
+        fallbackUrl: fallbackSubUrl,
+      },
+    };
+  }
+
+  const subRes = await deps.reddit.subscribeCurrentSubreddit();
+  if (subRes.subscribed) {
+    try {
+      const existing = await loadUserRecord(deps.kv, actor.userId);
+      if (!existing.subscribed) {
+        await saveUserRecord(deps.kv, actor.userId, { ...existing, subscribed: true });
+      }
+    } catch (error) {
+      console.error('[subscribe] Failed to cache subscribed flag on user record:', error);
+    }
+    return {
+      ok: true,
+      data: {
+        type: 'subscribe',
+        subscribed: true,
+      },
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      type: 'subscribe',
+      subscribed: false,
+      fallbackUrl: subRes.fallbackUrl ?? fallbackSubUrl,
     },
   };
 }

@@ -24,19 +24,22 @@ import {
   mergeTapResponse,
   postFinish,
   postHint,
+  postSubscribe,
   postTap,
   readNodeLabelFromScene,
+  resolveCommentsPermalink,
   resolveTodayNavigationTarget,
   toMockErrorNotice,
 } from './lib/api';
+import { copyTextWithFallback } from './lib/clipboard';
 import {
   getHostContext,
   isDevvitHost,
   notifyToast,
   openRedditUrl,
-  openShareSheet,
   promptLogin,
 } from './lib/host';
+import { shareScoreResult } from './lib/share';
 import { playMissThud, playPaperFlip, playPenHit, playStampThud } from './lib/sound';
 import {
   consumePendingLaunchTarget,
@@ -89,6 +92,7 @@ export function App() {
   const [replayKey, setReplayKey] = useState<number>(0);
   const [copied, setCopied] = useState<boolean>(false);
   const [subscribed, setSubscribed] = useState<boolean>(false);
+  const [subscribing, setSubscribing] = useState<boolean>(false);
   const [roundSaved, setRoundSaved] = useState<boolean>(true);
 
   const requestIdRef = useRef<number>(0);
@@ -424,14 +428,15 @@ export function App() {
       init.revealedSins,
       init.isPractice,
     );
-    try {
-      await navigator.clipboard.writeText(shareText);
+    const ok = await copyTextWithFallback(shareText);
+    if (ok) {
       setCopied(true);
+      notifyToast('Score card copied to clipboard.');
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
       copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
-    } catch {
+    } else {
       notifyToast('Copy unavailable in this preview browser.');
     }
   }, [init]);
@@ -444,30 +449,54 @@ export function App() {
       init.revealedSins,
       init.isPractice,
     );
-    const shared = await openShareSheet({
-      title: `SINSPOT ${init.puzzle.issueCode}`,
+    const outcome = await shareScoreResult({
+      title: `Sinspot #${init.puzzle.issueNumber}`,
       text: shareText,
+      permalink: resolveCommentsPermalink(init, getHostContext()),
     });
-    if (!shared) {
-      await handleCopyResult();
+    if (outcome.method === 'clipboard') {
+      setCopied(true);
+      notifyToast('Share card copied to clipboard.');
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
+    } else if (outcome.method === 'failed') {
+      notifyToast('Share unavailable in this preview browser.');
     }
-  }, [init, handleCopyResult]);
+  }, [init]);
 
   const handleOpenComments = useCallback(() => {
-    const host = getHostContext();
-    if (host.subredditName && host.postId) {
-      const id36 = host.postId.replace(/^t3_/, '');
+    if (!init) {
+      openRedditUrl('https://www.reddit.com/r/sinspot_daily/');
+      return;
+    }
+    openRedditUrl(resolveCommentsPermalink(init, getHostContext()));
+  }, [init]);
+
+  const handleSubscribe = useCallback(async () => {
+    if (subscribing || subscribed) return;
+    setSubscribing(true);
+    try {
+      const res = await postSubscribe();
+      if (res.subscribed) {
+        setSubscribed(true);
+        notifyToast('Subscribed to daily SINSPOT updates ✓');
+      } else if (res.fallbackUrl) {
+        openRedditUrl(res.fallbackUrl);
+      } else {
+        openRedditUrl(
+          `https://www.reddit.com/r/${encodeURIComponent(getHostContext().subredditName ?? 'sinspot_daily')}/`,
+        );
+      }
+    } catch {
       openRedditUrl(
-        `https://www.reddit.com/r/${encodeURIComponent(host.subredditName)}/comments/${encodeURIComponent(id36)}/`,
+        `https://www.reddit.com/r/${encodeURIComponent(getHostContext().subredditName ?? 'sinspot_daily')}/`,
       );
-      return;
+    } finally {
+      setSubscribing(false);
     }
-    if (host.subredditName) {
-      openRedditUrl(`https://www.reddit.com/r/${encodeURIComponent(host.subredditName)}/`);
-      return;
-    }
-    openRedditUrl('https://www.reddit.com/r/sinspot_daily/');
-  }, []);
+  }, [subscribing, subscribed]);
 
   if (loading && !init) {
     return (
@@ -517,6 +546,7 @@ export function App() {
           replayKey={replayKey}
           copied={copied}
           subscribed={subscribed}
+          subscribing={subscribing}
           symbolsMode={symbolsMode}
           archiveIssues={archiveItems}
           onToggleSymbols={() => setSymbolsMode((v) => !v)}
@@ -528,7 +558,7 @@ export function App() {
             void handleShare();
           }}
           onSubscribe={() => {
-            notifyToast('Daily digest alerts unlock in Phase E.');
+            void handleSubscribe();
           }}
           onSignIn={() => {
             if (!promptLogin()) {

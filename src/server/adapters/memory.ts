@@ -358,7 +358,7 @@ export class MemoryRedditApi implements RedditApi {
     }
     return {
       subscribed: false,
-      fallbackUrl: `https://reddit.com/r/${this.ctx.subredditName}`,
+      fallbackUrl: `https://www.reddit.com/r/${encodeURIComponent(this.ctx.subredditName)}/`,
     };
   }
 

@@ -253,8 +253,8 @@ test('T17 api mappers translate live server round flow cleanly into Phase B UI s
     completedState.revealedSins,
     false,
   );
-  assert.match(shareText, /SINSPOT NO\./);
-  assert.match(shareText, /ENDED EARLY/);
+  assert.match(shareText, /^Sinspot #6 · /);
+  assert.match(shareText, /00:12 · 1 strike/);
 
   // 6. Error classification helper
   const invalidDayNotice = toMockErrorNotice(

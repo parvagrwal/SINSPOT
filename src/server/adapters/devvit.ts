@@ -257,7 +257,7 @@ export class DevvitRedditApi implements RedditApi {
     } catch {
       return {
         subscribed: false,
-        fallbackUrl: `https://reddit.com/r/${sub}`,
+        fallbackUrl: `https://www.reddit.com/r/${encodeURIComponent(sub)}/`,
       };
     }
   }
