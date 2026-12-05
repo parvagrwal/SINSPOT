@@ -5,6 +5,7 @@ import type {
   IncrementResponse,
   InitResponse,
 } from '../../shared/api';
+import { ARCHETYPES } from '../content/archetypes';
 
 type ErrorResponse = {
   status: 'error';
@@ -57,6 +58,10 @@ api.get('/ping', async (c) => {
   const value = await redis.get('sinspot:ping');
   console.log('ping', value);
   return c.json({ type: 'ping', result: value ?? null });
+});
+
+api.get('/t12/templates', (c) => {
+  return c.json({ templates: ARCHETYPES });
 });
 
 api.post('/increment', async (c) => {

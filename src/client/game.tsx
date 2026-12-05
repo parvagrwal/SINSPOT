@@ -2,6 +2,8 @@ import './index.css';
 
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import type { ProductArchetype, ProductScene, SceneNode } from '../shared/scene';
+import type { ArchiveIssueItem } from './components/ArchiveModal';
 import { ErrorState } from './components/ErrorState';
 import { PlayStage } from './components/PlayStage';
 import { ResultCard } from './components/ResultCard';
@@ -11,6 +13,7 @@ import {
   type MockScreenState,
   type ScreenStateId,
 } from './fixtures/mockStates';
+import { SceneView } from './kit/SceneView';
 import {
   getHostContext,
   notifyToast,
@@ -19,6 +22,29 @@ import {
   promptLogin,
 } from './lib/host';
 import { playMissThud, playPaperFlip, playPenHit, playStampThud } from './lib/sound';
+
+function findNodeSlot(node: SceneNode, nid: string): { role: string; location: string } | null {
+  if (node.id === nid && node.role && node.location) {
+    return { role: node.role, location: node.location };
+  }
+  if ('children' in node && Array.isArray(node.children)) {
+    for (const child of node.children) {
+      const hit = findNodeSlot(child, nid);
+      if (hit) return hit;
+    }
+  }
+  return null;
+}
+
+function buildPreviewScene(archetype: ProductArchetype, slot: 0 | 1): ProductScene {
+  return {
+    archetypeId: archetype.archetypeId,
+    productName: archetype.productName,
+    category: archetype.category,
+    paletteId: archetype.palettes[slot],
+    root: archetype.root,
+  };
+}
 
 function createInitialGameState(): MockScreenState {
   const host = getHostContext();
@@ -53,6 +79,9 @@ function buildShareText(state: MockScreenState): string {
 
 export function App() {
   const [state, setState] = useState<MockScreenState>(createInitialGameState);
+  const [t12Templates, setT12Templates] = useState<readonly ProductArchetype[]>([]);
+  const [practiceTemplateIdx, setPracticeTemplateIdx] = useState<number | null>(null);
+  const [practicePaletteSlot, setPracticePaletteSlot] = useState<0 | 1>(0);
   const [replayKey, setReplayKey] = useState(0);
   const [activeHint, setActiveHint] = useState<string | undefined>(undefined);
   const [copied, setCopied] = useState(false);
@@ -60,6 +89,21 @@ export function App() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [timerHidden, setTimerHidden] = useState(false);
   const [symbolsMode, setSymbolsMode] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void fetch('/api/t12/templates')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { templates?: ProductArchetype[] } | null) => {
+        if (active && data?.templates?.length) {
+          setT12Templates(data.templates);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (state.round.status !== 'playing') return;
@@ -174,6 +218,19 @@ export function App() {
     state.round.status === 'out-of-strikes' ||
     state.round.status === 'gave-up';
 
+  const archiveIssues: ArchiveIssueItem[] | undefined =
+    t12Templates.length > 0
+      ? t12Templates.map((archetype, idx) => ({
+          day: idx,
+          issueCode: `NO. ${String(idx + 1).padStart(3, '0')}`,
+          dateLabel: archetype.palettes.join(' / ').toUpperCase(),
+          category: archetype.category,
+          productName: `${archetype.productName} (${archetype.archetypeId})`,
+          sinCount: 3,
+          isToday: idx === 0,
+        }))
+      : undefined;
+
   if (isFinished) {
     return (
       <div className="h-dvh w-full overflow-hidden">
@@ -183,6 +240,7 @@ export function App() {
           copied={copied}
           subscribed={subscribed}
           symbolsMode={symbolsMode}
+          archiveIssues={archiveIssues}
           onToggleSymbols={() => setSymbolsMode((v) => !v)}
           onCopyResult={handleCopy}
           onOpenComments={() => openRedditUrl('https://www.reddit.com/r/sinspot_daily')}
@@ -208,18 +266,59 @@ export function App() {
               },
             }))
           }
-          onSelectArchiveIssue={() => {
+          onSelectArchiveIssue={(day) => {
             playPaperFlip(soundEnabled);
-            setState(MOCK_STATES['practice-result']);
+            const archetype = t12Templates[day];
+            if (!archetype) {
+              setPracticeTemplateIdx(null);
+              setState(MOCK_STATES['practice-result']);
+              return;
+            }
+            setPracticeTemplateIdx(day);
+            setPracticePaletteSlot(0);
+            setActiveHint(undefined);
+            setState({
+              ...MOCK_STATES.practice,
+              surfaceMode: 'expanded',
+              isPractice: true,
+              puzzle: {
+                ...MOCK_STATES.practice.puzzle,
+                day,
+                issueCode: `NO. ${String(day + 1).padStart(3, '0')}`,
+                category: archetype.category,
+                productName: archetype.productName,
+                archetypeId: archetype.archetypeId,
+                polarity:
+                  archetype.palettes[0] === 'studio-obsidian' ||
+                  archetype.palettes[0] === 'transit-board' ||
+                  archetype.palettes[0] === 'midnight-cobalt'
+                    ? 'dark'
+                    : 'light',
+              },
+              round: {
+                ...MOCK_STATES.practice.round,
+                status: 'playing',
+                showCoachMark: false,
+                showGiveUpConfirm: false,
+                hintAvailable: true,
+              },
+            });
           }}
           onPlayToday={() => {
             playPaperFlip(soundEnabled);
+            setPracticeTemplateIdx(null);
             setState(MOCK_STATES['active-play']);
           }}
         />
       </div>
     );
   }
+
+  const activeArchetype =
+    practiceTemplateIdx !== null ? t12Templates[practiceTemplateIdx] : undefined;
+  const activeTemplateScene = activeArchetype
+    ? buildPreviewScene(activeArchetype, practicePaletteSlot)
+    : undefined;
 
   return (
     <div className="h-dvh w-full overflow-hidden">
@@ -230,6 +329,24 @@ export function App() {
         soundEnabled={soundEnabled}
         timerHidden={timerHidden}
         symbolsMode={symbolsMode}
+        screenSlot={
+          activeTemplateScene ? (
+            <SceneView
+              scene={activeTemplateScene}
+              replayKey={replayKey}
+              symbolsMode={symbolsMode}
+              onTapNode={(nid) => {
+                playPenHit(soundEnabled);
+                const slot = findNodeSlot(activeTemplateScene.root, nid);
+                setActiveHint(
+                  slot
+                    ? `Slot "${slot.role}" (${slot.location}) · Palette: ${activeTemplateScene.paletteId}`
+                    : `Node [${nid}] · Palette: ${activeTemplateScene.paletteId} (tap Hint to swap palette)`,
+                );
+              }}
+            />
+          ) : undefined
+        }
         onToggleSound={() => {
           const next = !soundEnabled;
           setSoundEnabled(next);
@@ -251,11 +368,20 @@ export function App() {
             return rest;
           });
         }}
-        onRequestHint={() =>
+        onRequestHint={() => {
+          if (activeArchetype) {
+            const nextSlot: 0 | 1 = practicePaletteSlot === 0 ? 1 : 0;
+            playPaperFlip(soundEnabled);
+            setPracticePaletteSlot(nextSlot);
+            setActiveHint(
+              `Switched ${activeArchetype.productName} to paired palette: ${activeArchetype.palettes[nextSlot]}`,
+            );
+            return;
+          }
           setActiveHint(
             state.round.hintText ?? 'Inspect small interactive icons and subtle fee contrast.',
-          )
-        }
+          );
+        }}
         onOpenGiveUp={() => {
           playPaperFlip(soundEnabled);
           setState((prev) => ({
@@ -273,6 +399,7 @@ export function App() {
         onConfirmGiveUp={() => {
           playPaperFlip(soundEnabled);
           playStampThud(soundEnabled, 0.22);
+          setPracticeTemplateIdx(null);
           setState((prev) => ({
             ...prev,
             round: {

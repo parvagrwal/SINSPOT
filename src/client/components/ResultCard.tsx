@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { MockScreenState } from '../fixtures/mockStates';
-import { ArchiveModal } from './ArchiveModal';
+import { ArchiveModal, type ArchiveIssueItem } from './ArchiveModal';
 import { Avatar } from './Avatar';
 import { CommunityRow } from './CommunityRow';
 import { UnsavedStreakBanner } from './ErrorState';
@@ -15,6 +15,7 @@ export interface ResultCardProps {
   copied?: boolean;
   subscribed?: boolean;
   symbolsMode?: boolean;
+  archiveIssues?: ArchiveIssueItem[] | undefined;
   onToggleSymbols?: (() => void) | undefined;
   onCopyResult?: (() => void) | undefined;
   onOpenComments?: (() => void) | undefined;
@@ -59,6 +60,7 @@ export function ResultCard({
   copied = false,
   subscribed = false,
   symbolsMode: controlledSymbols,
+  archiveIssues,
   onToggleSymbols,
   onCopyResult,
   onOpenComments,
@@ -372,6 +374,7 @@ export function ResultCard({
       <ArchiveModal
         open={archiveOpen}
         currentDay={state.puzzle.day}
+        {...(archiveIssues ? { issues: archiveIssues } : {})}
         onSelectIssue={onSelectArchiveIssue}
         onClose={() => setArchiveOpen(false)}
       />
