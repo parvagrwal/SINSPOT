@@ -224,6 +224,7 @@ export function initResponseToScreenState(
     community: {
       plays: init.community.plays,
       avgFound: init.community.avgFound,
+      ...(init.community.winRate !== undefined ? { winRate: init.community.winRate } : {}),
       totalSins: init.puzzle.sinCount,
       mostMissedTitle: init.community.mostMissedTitle,
       mostMissedPct: init.community.mostMissedPct,

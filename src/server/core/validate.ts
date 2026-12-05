@@ -16,7 +16,6 @@ import type {
 } from '../../shared/api';
 import {
   ARCHIVE_LIMIT,
-  COMMUNITY_MIN_PLAYS,
   MAX_STRIKES,
 } from '../../shared/config';
 import {
@@ -44,14 +43,12 @@ import {
   isTerminalStatus,
   toRoundSnapshot,
 } from './session';
-import { persistRoundCompletion } from './stats';
+import { computeCommunitySummary, persistRoundCompletion } from './stats';
 import {
-  loadDayStats,
   loadPostIdForDay,
   loadPostMetaById,
   loadSession,
   loadUserRecord,
-  REDIS_KEYS,
   savePostMeta,
   saveSession,
   type Kv,
@@ -324,51 +321,7 @@ async function buildCommunitySummary(
   puzzle: GeneratedPuzzle,
   actor: ResolvedActor,
 ): Promise<CommunitySummary> {
-  const stats = await loadDayStats(kv, puzzle.day);
-  const userVoteId = actor.userId
-    ? await kv.hGet(REDIS_KEYS.dayUserVote(puzzle.day), actor.userId)
-    : null;
-
-  let mostMissedSinId: string | null = null;
-  let mostMissedTitle: string | null = null;
-  let mostMissedPct: number | null = null;
-
-  if (stats.plays >= COMMUNITY_MIN_PLAYS) {
-    let highestMiss = -1;
-    for (const sin of puzzle.sins) {
-      const m = stats.missBySin[sin.id] ?? 0;
-      if (m > highestMiss) {
-        highestMiss = m;
-        mostMissedSinId = sin.id;
-        mostMissedTitle = sin.title;
-      }
-    }
-    if (highestMiss > 0) {
-      mostMissedPct = Math.round((highestMiss / stats.plays) * 100);
-    } else {
-      mostMissedSinId = null;
-      mostMissedTitle = null;
-    }
-  }
-
-  let totalVotes = 0;
-  for (const v of Object.values(stats.votesBySin)) {
-    totalVotes += v;
-  }
-
-  return {
-    plays: stats.plays,
-    minPlaysForBenchmark: COMMUNITY_MIN_PLAYS,
-    avgFound: stats.plays > 0 ? Number((stats.sumFound / stats.plays).toFixed(2)) : 0,
-    avgElapsedMs: stats.plays > 0 ? Math.round(stats.sumElapsedMs / stats.plays) : 0,
-    mostMissedSinId,
-    mostMissedTitle,
-    mostMissedPct,
-    votesBySin: stats.votesBySin,
-    totalVotes,
-    userVoteId,
-    leaders: [],
-  };
+  return computeCommunitySummary(kv, puzzle, actor.userId);
 }
 
 async function buildArchiveList(
@@ -729,6 +682,7 @@ export async function handleTap(
       persistActorId: actor.persistActorId,
       userId: actor.userId,
       day: req.day,
+      puzzle,
       session: transition.session,
       isPractice,
     });
@@ -808,6 +762,7 @@ export async function handleFinish(
       persistActorId: actor.persistActorId,
       userId: actor.userId,
       day: req.day,
+      puzzle,
       session: transition.session,
       isPractice,
     });

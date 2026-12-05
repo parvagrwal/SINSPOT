@@ -106,6 +106,7 @@ export interface CommunitySummary {
   readonly plays: number;
   readonly minPlaysForBenchmark: number;
   readonly avgFound: number;
+  readonly winRate?: number | undefined;
   readonly avgElapsedMs: number;
   readonly mostMissedSinId: string | null;
   readonly mostMissedTitle: string | null;

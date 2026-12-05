@@ -111,6 +111,7 @@ export interface MockUserStats {
 export interface MockCommunityStats {
   plays: number;
   avgFound: number;
+  winRate?: number | undefined;
   totalSins: number;
   mostMissedTitle: string | null;
   mostMissedPct: number | null;

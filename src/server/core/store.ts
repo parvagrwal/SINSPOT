@@ -55,6 +55,7 @@ export const REDIS_KEYS = {
     practice ? `np:s:${userId}:p:${day}` : `np:s:${userId}:${day}`,
   dayStats: (day: number): string => `np:d:${day}`,
   dayMiss: (day: number): string => `np:d:${day}:miss`,
+  dayCounted: (day: number): string => `np:d:${day}:counted`,
   dayVote: (day: number): string => `np:d:${day}:vote`,
   dayUserVote: (day: number): string => `np:d:${day}:uvote`,
   dayLeaders: (day: string | number): string => `np:d:${day}:lb`,
@@ -98,6 +99,7 @@ export interface StoredPostMeta {
   readonly postId: string;
   readonly permalink: string;
   readonly createdAtMs: number;
+  readonly commentId?: string | undefined;
 }
 
 function parseIntSafe(raw: string | undefined, fallback = 0): number {
@@ -223,6 +225,7 @@ export async function savePostMeta(kv: Kv, meta: StoredPostMeta): Promise<void> 
       postId: meta.postId,
       permalink: meta.permalink,
       createdAtMs: String(meta.createdAtMs),
+      ...(meta.commentId ? { commentId: meta.commentId } : {}),
     }),
   ]);
 }
@@ -243,6 +246,7 @@ export async function loadPostMetaById(
     postId: fields.postId,
     permalink: fields.permalink ?? '',
     createdAtMs: Math.max(0, parseIntSafe(fields.createdAtMs, 0)),
+    ...(fields.commentId ? { commentId: fields.commentId } : {}),
   };
 }
 

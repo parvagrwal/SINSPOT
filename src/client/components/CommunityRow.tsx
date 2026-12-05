@@ -33,7 +33,16 @@ export function CommunityRow({
         r/sinspot_daily {isPractice ? 'archive' : 'today'}: avg{' '}
         <strong className="font-spec text-[var(--ink-primary)]">
           {community.avgFound.toFixed(1)}/{community.totalSins}
-        </strong>{' '}
+        </strong>
+        {typeof community.winRate === 'number' && community.winRate > 0 ? (
+          <>
+            {' '}
+            ·{' '}
+            <strong className="font-spec text-[var(--approval-forest)]">
+              {community.winRate}% sweep
+            </strong>
+          </>
+        ) : null}{' '}
         · {community.plays} plays
         {community.mostMissedTitle && community.mostMissedPct !== null ? (
           <>

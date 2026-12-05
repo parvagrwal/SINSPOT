@@ -1,19 +1,115 @@
-import { clampDayIndex, dayIndex, issueOf } from '../../shared/day';
+import { clampDayIndex, dayIndex, issueCodeOf, issueOf } from '../../shared/day';
+import { archetypeForDay, puzzleForDay } from './generator';
 import type { CreatedPost, RedditApi } from './reddit';
 import {
   acquireDailyPostLock,
   clearPostForDay,
   loadPostMetaById,
+  REDIS_KEYS,
   releaseDailyPostLock,
   savePostMeta,
   type Kv,
 } from './store';
+
+const SCREEN_DESIGN_PROMPTS: Readonly<Record<string, string>> = {
+  'food-checkout':
+    'In a real food-delivery checkout, which defect hurts user trust fastest — weak fee hierarchy, clipped CTA framing, or undersized edit controls?',
+  'bank-transfer':
+    'Money movement demands zero ambiguity. Which defect on this transfer sheet would make you hesitate before confirming?',
+  'music-player':
+    'Media controls live on muscle memory. Which flaw here would break eyes-free playback control first?',
+  'shopping-cart':
+    'Cart screens balance density and clarity. Which layout or pricing sin stood out most to you today?',
+  'ride-summary':
+    'Post-trip receipts get glanced at for three seconds. Which issue here hides critical fare or route context?',
+  'streaming-episode':
+    'Streaming pages juggle metadata and playback CTAs. Which visual sin felt sneakiest?',
+  'fitness-summary':
+    'Workout recaps rely on fast metric scanning. Which typographic or hierarchy sin slowed your eye down?',
+  'boarding-pass':
+    'At an airport gate, bad contrast or clipped actions cause real stress. Which defect here is the worst offender?',
+  'calendar-event':
+    'Scheduling details need airtight alignment and hierarchy. Which sin took you longest to spot?',
+  'weather-dashboard':
+    'Forecast cards pack several units on one screen. Which visual inconsistency broke the scan pattern?',
+  'chat-thread':
+    'Messaging UIs hide flaws inside familiar bubble rhythms. Did your eye catch the decoy or the real sin first?',
+  'profile-settings':
+    'Settings rows depend on consistent affordances and toggles. Which subtle inconsistency almost slipped past you?',
+  'signup-form':
+    'Account creation drops off fast when inputs fail UX basics. Which sin here hurts form completion most?',
+  'transit-departures':
+    'Live departure boards depend on scannable contrast and status cues. Which flaw is most dangerous to a rushing commuter?',
+};
+
+/**
+ * Build a spoiler-free, screen-specific discussion prompt posted by the app on each daily post.
+ * Never reveals injected sin answers and is never stored in Redis.
+ */
+export function buildDiscussionCommentText(day: number): string {
+  const puzzle = puzzleForDay(day);
+  const arch = archetypeForDay(day);
+  const prompt =
+    SCREEN_DESIGN_PROMPTS[arch.archetypeId] ??
+    'Which UX sin on today’s screen caught your eye last — and why does it hurt real usability?';
+  const editionNote = puzzle.editionTag ? ` · ${puzzle.editionTag}` : '';
+
+  return [
+    `**SINSPOT ${issueCodeOf(day)} — ${puzzle.productName}** (${puzzle.shortDate}${editionNote})`,
+    '',
+    `${puzzle.sinCount} deliberate UX defects are hiding on today’s ${puzzle.category.toLowerCase()} screen. Drop your **Copy score card** grid below and compare notes! *(Use \`>!spoilers!<` + '` when naming a specific sin.)*',
+    '',
+    `> **Design prompt:** ${prompt}`,
+  ].join('\n');
+}
+
+/**
+ * Ensure at most 1 top-level app discussion comment exists on a newly created SINSPOT post,
+ * distinguishing/stickying when permitted and catching permission errors safely.
+ */
+export async function ensureDailyDiscussionComment(
+  redditApi: RedditApi,
+  postId: string,
+  day: number,
+  kv?: Kv,
+): Promise<string | null> {
+  if (kv) {
+    const existingMeta = await loadPostMetaById(kv, postId);
+    if (existingMeta?.commentId) {
+      return existingMeta.commentId;
+    }
+  }
+
+  try {
+    const submitted = await redditApi.submitAppComment(
+      postId,
+      buildDiscussionCommentText(day),
+    );
+    if (!submitted) return null;
+
+    if (kv) {
+      await kv.hSet(REDIS_KEYS.postMeta(postId), { commentId: submitted.id });
+    }
+
+    try {
+      await redditApi.distinguishComment(submitted.id, true);
+    } catch {
+      // Distinguish/sticky requires mod privileges; ignore cleanly if unpermitted.
+    }
+
+    return submitted.id;
+  } catch (error) {
+    console.error(`[post] Failed to create discussion comment on ${postId}:`, error);
+    return null;
+  }
+}
 
 export interface CreateSinspotPostOptions {
   readonly day?: number | undefined;
   readonly title?: string | undefined;
   readonly kv?: Kv | undefined;
   readonly nowMs?: number | undefined;
+  readonly skipComment?: boolean | undefined;
 }
 
 export interface EnsureDailyPostOptions {
@@ -80,8 +176,8 @@ export function normalizeRedditPermalink(
 }
 
 /**
- * Create an Interactive SINSPOT custom post via the injected `RedditApi` seam.
- * Keeps all `@devvit/*` dependencies out of `src/server/core/`.
+ * Create an Interactive SINSPOT custom post via the injected `RedditApi` seam
+ * and attach one spoiler-free app discussion comment.
  */
 export async function createPost(
   redditApi: RedditApi,
@@ -109,6 +205,10 @@ export async function createPost(
       permalink: normalizeRedditPermalink(created.permalink, ctx.subredditName, created.id),
       createdAtMs: nowMs,
     });
+  }
+
+  if (!options?.skipComment) {
+    await ensureDailyDiscussionComment(redditApi, created.id, targetDay, options?.kv);
   }
 
   return created;
