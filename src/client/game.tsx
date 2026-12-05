@@ -1,19 +1,33 @@
 import './index.css';
 
-import { StrictMode, useEffect, useState } from 'react';
+import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { ProductArchetype, ProductScene, SceneNode } from '../shared/scene';
-import type { ArchiveIssueItem } from './components/ArchiveModal';
+import { HINT_IDLE_MS, TAP_DEBOUNCE_MS } from '../shared/config';
+import type { InitResponse } from '../shared/api';
 import { ErrorState } from './components/ErrorState';
 import { PlayStage } from './components/PlayStage';
 import { ResultCard } from './components/ResultCard';
-import {
-  MOCK_STATE_ORDER,
-  MOCK_STATES,
-  type MockScreenState,
-  type ScreenStateId,
-} from './fixtures/mockStates';
+import { StartCardLoading } from './components/StartCard';
+import type { MockErrorNotice, MockTapFeedback } from './fixtures/mockStates';
 import { SceneView } from './kit/SceneView';
+import {
+  ApiClientError,
+  archiveSummaryToItems,
+  buildLiveShareText,
+  buildTapFeedback,
+  fetchInit,
+  initResponseToScreenState,
+  isRoundActiveStatus,
+  isRoundCompletedStatus,
+  mergeFinishResponse,
+  mergeHintResponse,
+  mergeTapResponse,
+  postFinish,
+  postHint,
+  postTap,
+  readNodeLabelFromScene,
+  toMockErrorNotice,
+} from './lib/api';
 import {
   getHostContext,
   notifyToast,
@@ -22,392 +36,583 @@ import {
   promptLogin,
 } from './lib/host';
 import { playMissThud, playPaperFlip, playPenHit, playStampThud } from './lib/sound';
+import {
+  consumePendingLaunchTarget,
+  getSoundPreference,
+  markCoachMarkSeen,
+  parseLaunchQuery,
+  setSoundPreference,
+  shouldShowFirstRunCoachMark,
+  useUtcCountdown,
+  useVisibilityElapsedTimer,
+} from './lib/time';
 
-function findNodeSlot(node: SceneNode, nid: string): { role: string; location: string } | null {
-  if (node.id === nid && node.role && node.location) {
-    return { role: node.role, location: node.location };
-  }
-  if ('children' in node && Array.isArray(node.children)) {
-    for (const child of node.children) {
-      const hit = findNodeSlot(child, nid);
-      if (hit) return hit;
-    }
-  }
-  return null;
+interface LaunchTarget {
+  readonly day?: number | undefined;
+  readonly practice?: boolean | undefined;
 }
 
-function buildPreviewScene(archetype: ProductArchetype, slot: 0 | 1): ProductScene {
-  return {
-    archetypeId: archetype.archetypeId,
-    productName: archetype.productName,
-    category: archetype.category,
-    paletteId: archetype.palettes[slot],
-    root: archetype.root,
-  };
-}
-
-function createInitialGameState(): MockScreenState {
+function resolveInitialLaunchTarget(): LaunchTarget {
+  if (typeof window === 'undefined') return {};
+  const query = parseLaunchQuery(window.location.search);
   const host = getHostContext();
-  let stateId: ScreenStateId = 'coach-mark';
-
-  if (typeof window !== 'undefined') {
-    const param = new URLSearchParams(window.location.search).get('state');
-    if (param && (MOCK_STATE_ORDER as readonly string[]).includes(param)) {
-      stateId = param as ScreenStateId;
-    }
+  const pending = consumePendingLaunchTarget(host.postId);
+  if (query.day !== undefined || query.practice !== undefined) {
+    return query;
   }
-
-  const base = MOCK_STATES[stateId];
-  return {
-    ...base,
-    user: {
-      ...base.user,
-      username: host.username ?? base.user.username,
-      loggedIn: host.isReddit ? Boolean(host.username) : base.user.loggedIn,
-    },
-  };
-}
-
-function buildShareText(state: MockScreenState): string {
-  const tiles = state.sins.map((s) => (s.found ? '🟩' : '🟥')).join('');
-  const found = state.sins.filter((s) => s.found).length;
-  const totalSec = Math.max(0, Math.floor(state.round.elapsedMs / 1000));
-  const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
-  const ss = String(totalSec % 60).padStart(2, '0');
-  return `Sinspot #${state.puzzle.issueNumber} · ${state.puzzle.productName}\n${tiles} ${found}/${state.puzzle.sinCount} · ${mm}:${ss} · ${state.round.strikes} strike${state.round.strikes === 1 ? '' : 's'}`;
+  if (pending) {
+    return { day: pending.day, practice: pending.isPractice };
+  }
+  return {};
 }
 
 export function App() {
-  const [state, setState] = useState<MockScreenState>(createInitialGameState);
-  const [t12Templates, setT12Templates] = useState<readonly ProductArchetype[]>([]);
-  const [practiceTemplateIdx, setPracticeTemplateIdx] = useState<number | null>(null);
-  const [practicePaletteSlot, setPracticePaletteSlot] = useState<0 | 1>(0);
-  const [replayKey, setReplayKey] = useState(0);
+  const initialTarget = useMemo<LaunchTarget>(() => resolveInitialLaunchTarget(), []);
+
+  const [target, setTarget] = useState<LaunchTarget>(initialTarget);
+  const [init, setInit] = useState<InitResponse | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<MockErrorNotice | null>(null);
+  const [loadEpoch, setLoadEpoch] = useState<number>(0);
+
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => getSoundPreference());
+  const [timerHidden, setTimerHidden] = useState<boolean>(false);
+  const [symbolsMode, setSymbolsMode] = useState<boolean>(false);
+  const [showCoachMark, setShowCoachMark] = useState<boolean>(false);
+  const [showGiveUpConfirm, setShowGiveUpConfirm] = useState<boolean>(false);
+  const [hintUnlocked, setHintUnlocked] = useState<boolean>(false);
   const [activeHint, setActiveHint] = useState<string | undefined>(undefined);
-  const [copied, setCopied] = useState(false);
-  const [subscribed, setSubscribed] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [timerHidden, setTimerHidden] = useState(false);
-  const [symbolsMode, setSymbolsMode] = useState(false);
+  const [tapFeedback, setTapFeedback] = useState<MockTapFeedback | undefined>(undefined);
+  const [lastTappedNid, setLastTappedNid] = useState<string | undefined>(undefined);
+  const [replayKey, setReplayKey] = useState<number>(0);
+  const [copied, setCopied] = useState<boolean>(false);
+  const [subscribed, setSubscribed] = useState<boolean>(false);
 
-  useEffect(() => {
-    let active = true;
-    void fetch('/api/t12/templates')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { templates?: ProductArchetype[] } | null) => {
-        if (active && data?.templates?.length) {
-          setT12Templates(data.templates);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
+  const requestIdRef = useRef<number>(0);
+  const tapInFlightRef = useRef<boolean>(false);
+  const hintInFlightRef = useRef<boolean>(false);
+  const finishInFlightRef = useRef<boolean>(false);
+  const lastTapTimestampRef = useRef<number>(0);
+  const activeIdleMsRef = useRef<number>(0);
+  const copyTimerRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    if (state.round.status !== 'playing') return;
-    const id = window.setInterval(() => {
-      setState((prev) =>
-        prev.round.status === 'playing' && !prev.round.showGiveUpConfirm
-          ? {
-              ...prev,
-              round: {
-                ...prev.round,
-                elapsedMs: prev.round.elapsedMs + 1000,
-              },
-            }
-          : prev,
+  const applyLoadedInit = useCallback(
+    (res: InitResponse, silent: boolean) => {
+      setInit(res);
+      setLoadError(null);
+      setSubscribed(res.user.subscribed);
+      setShowCoachMark(
+        shouldShowFirstRunCoachMark(
+          res.user.totalPlayed,
+          res.round.status,
+          res.isPractice,
+        ),
       );
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [state.round.status]);
+      setHintUnlocked(false);
+      activeIdleMsRef.current = 0;
 
-  const handleTapElement = (elementId: string) => {
-    if (state.round.status !== 'playing') return;
-    setActiveHint(undefined);
-
-    const matchedSin = state.sins.find((s) => s.elementId === elementId);
-    if (matchedSin) {
-      if (matchedSin.found) return;
-      const nextSins = state.sins.map((s) =>
-        s.id === matchedSin.id ? { ...s, found: true, foundAtMs: state.round.elapsedMs } : s,
-      );
-      const allFound = nextSins.every((s) => s.found);
-      playPenHit(soundEnabled);
-      if (allFound) {
-        playStampThud(soundEnabled, 0.22);
+      if (
+        res.round.hintUsed &&
+        res.round.hintedTargetId &&
+        !res.round.foundTargetIds.includes(res.round.hintedTargetId) &&
+        !isRoundCompletedStatus(res.round.status)
+      ) {
+        setActiveHint(
+          'Highlighted area needs closer inspection — tap carefully inside the dashed frame.',
+        );
+      } else {
+        setActiveHint(undefined);
       }
+
+      if (!silent) {
+        setLoadEpoch((e) => e + 1);
+        setReplayKey((k) => k + 1);
+      }
+    },
+    [],
+  );
+
+  const loadIssue = useCallback(
+    async (
+      nextDay: number | undefined,
+      nextPractice: boolean | undefined,
+      options?: { silent?: boolean },
+    ) => {
+      const requestId = requestIdRef.current + 1;
+      requestIdRef.current = requestId;
+      const silent = Boolean(options?.silent);
+
+      setTarget({ day: nextDay, practice: nextPractice });
+      if (!silent) {
+        setLoading(true);
+        setLoadError(null);
+        setTapFeedback(undefined);
+        setLastTappedNid(undefined);
+        setShowGiveUpConfirm(false);
+        setCopied(false);
+      }
+
+      try {
+        const res = await fetchInit({ day: nextDay, practice: nextPractice });
+        if (requestIdRef.current !== requestId) return;
+        applyLoadedInit(res, silent);
+      } catch (err) {
+        if (requestIdRef.current !== requestId) return;
+        if (!silent) {
+          setLoadError(toMockErrorNotice(err, { hasCustomDay: nextDay !== undefined }));
+        }
+      } finally {
+        if (requestIdRef.current === requestId && !silent) {
+          setLoading(false);
+        }
+      }
+    },
+    [applyLoadedInit],
+  );
+
+  useEffect(() => {
+    const requestId = requestIdRef.current + 1;
+    requestIdRef.current = requestId;
+    const controller = new AbortController();
+
+    void (async () => {
+      try {
+        const res = await fetchInit({
+          day: initialTarget.day,
+          practice: initialTarget.practice,
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted || requestIdRef.current !== requestId) return;
+        applyLoadedInit(res, false);
+      } catch (err) {
+        if (controller.signal.aborted || requestIdRef.current !== requestId) return;
+        setLoadError(toMockErrorNotice(err, { hasCustomDay: initialTarget.day !== undefined }));
+      } finally {
+        if (!controller.signal.aborted && requestIdRef.current === requestId) {
+          setLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      controller.abort();
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, [initialTarget.day, initialTarget.practice, applyLoadedInit]);
+
+  const roundActive = Boolean(init && isRoundActiveStatus(init.round.status));
+  const roundCompleted = Boolean(init && isRoundCompletedStatus(init.round.status));
+  const resetKey = init
+    ? `${init.day}:${init.isPractice ? 'practice' : 'daily'}:${loadEpoch}`
+    : 'none';
+
+  const { elapsedMs, isVisible, getCurrentElapsedMs } = useVisibilityElapsedTimer({
+    initialElapsedMs: init?.round.elapsedMs ?? 0,
+    running: roundActive && !showGiveUpConfirm,
+    resetKey,
+  });
+
+  const countdownUtc = useUtcCountdown(init?.countdownUtc);
+
+  // Unlock the idle hint after `HINT_IDLE_MS` (45s) of continuous visible active play without taps.
+  useEffect(() => {
+    if (!init || !roundActive || init.round.hintUsed || hintUnlocked) return undefined;
+    if (!isVisible || showGiveUpConfirm) return undefined;
+
+    let lastTick = Date.now();
+    const timer = window.setInterval(() => {
+      const now = Date.now();
+      activeIdleMsRef.current += Math.max(0, now - lastTick);
+      lastTick = now;
+      if (activeIdleMsRef.current >= HINT_IDLE_MS) {
+        setHintUnlocked(true);
+      }
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [init, roundActive, hintUnlocked, isVisible, showGiveUpConfirm]);
+
+  const screenState = useMemo(() => {
+    if (!init) return null;
+    return initResponseToScreenState(init, {
+      surfaceMode: 'expanded',
+      treatReadyAsPlaying: true,
+      elapsedMs: roundCompleted ? init.round.elapsedMs : elapsedMs,
+      countdownUtc,
+      hintAvailable: hintUnlocked && !init.round.hintUsed && !activeHint,
+      hintText: activeHint,
+      showCoachMark,
+      showGiveUpConfirm,
+      tapFeedback,
+    });
+  }, [
+    init,
+    roundCompleted,
+    elapsedMs,
+    countdownUtc,
+    hintUnlocked,
+    activeHint,
+    showCoachMark,
+    showGiveUpConfirm,
+    tapFeedback,
+  ]);
+
+  const archiveItems = useMemo(
+    () => (init ? archiveSummaryToItems(init.archive) : []),
+    [init],
+  );
+
+  const handleTapElement = useCallback(
+    async (nid: string) => {
+      if (!init || isRoundCompletedStatus(init.round.status)) return;
+      if (tapInFlightRef.current) return;
+
+      const now = Date.now();
+      if (now - lastTapTimestampRef.current < TAP_DEBOUNCE_MS) {
+        return;
+      }
+      lastTapTimestampRef.current = now;
+      activeIdleMsRef.current = 0;
+
+      const nodeLabel = readNodeLabelFromScene(init.puzzle.scene, nid);
+      const currentElapsedMs = getCurrentElapsedMs();
+      tapInFlightRef.current = true;
+      setLastTappedNid(nid);
+
+      try {
+        const tapRes = await postTap({
+          day: init.day,
+          targetId: nid,
+          ...(nodeLabel ? { nodeLabel } : {}),
+          elapsedMs: currentElapsedMs,
+          practice: init.isPractice,
+        });
+
+        setInit((prev) => (prev ? mergeTapResponse(prev, tapRes) : prev));
+
+        if (tapRes.outcome === 'hit') {
+          playPenHit(soundEnabled);
+          if (showCoachMark) {
+            markCoachMarkSeen();
+            setShowCoachMark(false);
+          }
+          if (
+            tapRes.sin &&
+            init.round.hintedTargetId &&
+            tapRes.sin.targetId === init.round.hintedTargetId
+          ) {
+            setActiveHint(undefined);
+          }
+          setTapFeedback(buildTapFeedback(tapRes));
+          if (tapRes.completed) {
+            playStampThud(soundEnabled, 0.24);
+            setReplayKey((k) => k + 1);
+          }
+        } else if (tapRes.outcome === 'miss') {
+          playMissThud(soundEnabled);
+          setTapFeedback(buildTapFeedback(tapRes));
+          if (tapRes.completed) {
+            playStampThud(soundEnabled, 0.24);
+            setReplayKey((k) => k + 1);
+          }
+        } else {
+          setTapFeedback({
+            kind: 'hit',
+            headline: 'Already marked',
+            spec: 'NO STRIKE',
+            detail: 'That UX defect is already counted in your audit.',
+            targetElementId: tapRes.targetId,
+          });
+        }
+      } catch (err) {
+        if (err instanceof ApiClientError && err.code === 'ROUND_LOCKED') {
+          await loadIssue(init.day, init.isPractice, { silent: true });
+          return;
+        }
+        const message =
+          err instanceof Error ? err.message : 'Unable to verify tap with the server.';
+        setTapFeedback({
+          kind: 'miss',
+          headline: 'Tap didn’t reach the desk',
+          spec: 'RETRY TAP',
+          detail: message,
+        });
+      } finally {
+        tapInFlightRef.current = false;
+      }
+    },
+    [init, getCurrentElapsedMs, soundEnabled, showCoachMark, loadIssue],
+  );
+
+  const handleRequestHint = useCallback(async () => {
+    if (!init || isRoundCompletedStatus(init.round.status)) return;
+    if (init.round.hintUsed || hintInFlightRef.current) return;
+
+    hintInFlightRef.current = true;
+    try {
+      const hintRes = await postHint({
+        day: init.day,
+        practice: init.isPractice,
+      });
+      playPaperFlip(soundEnabled);
+      setInit((prev) => (prev ? mergeHintResponse(prev, hintRes) : prev));
+      setActiveHint(
+        hintRes.hintText ?? 'Inspect the dashed element closely for subtle contrast or sizing issues.',
+      );
+      setHintUnlocked(false);
+    } catch (err) {
+      if (err instanceof ApiClientError && err.code === 'ROUND_LOCKED') {
+        await loadIssue(init.day, init.isPractice, { silent: true });
+        return;
+      }
+      notifyToast(err instanceof Error ? err.message : 'Hint is unavailable right now.');
+    } finally {
+      hintInFlightRef.current = false;
+    }
+  }, [init, soundEnabled, loadIssue]);
+
+  const handleConfirmGiveUp = useCallback(async () => {
+    if (!init || isRoundCompletedStatus(init.round.status)) return;
+    if (finishInFlightRef.current) return;
+
+    finishInFlightRef.current = true;
+    try {
+      const finishRes = await postFinish({
+        day: init.day,
+        reason: 'give-up',
+        elapsedMs: getCurrentElapsedMs(),
+        practice: init.isPractice,
+      });
+      playPaperFlip(soundEnabled);
+      playStampThud(soundEnabled, 0.22);
+      setInit((prev) => (prev ? mergeFinishResponse(prev, finishRes) : prev));
+      setShowGiveUpConfirm(false);
+      setTapFeedback(undefined);
+      setActiveHint(undefined);
       setReplayKey((k) => k + 1);
-      setState((prev) => ({
-        ...prev,
-        sins: nextSins,
-        round: {
-          ...prev.round,
-          showCoachMark: false,
-          status: allFound ? 'clean-sweep' : 'playing',
-        },
-        tapFeedback: {
-          kind: 'hit',
-          headline: matchedSin.title,
-          spec: matchedSin.spec,
-          detail: matchedSin.reason,
-          targetElementId: matchedSin.elementId,
-        },
-      }));
+    } catch (err) {
+      if (err instanceof ApiClientError && err.code === 'ROUND_LOCKED') {
+        setShowGiveUpConfirm(false);
+        await loadIssue(init.day, init.isPractice, { silent: true });
+        return;
+      }
+      notifyToast(err instanceof Error ? err.message : 'Could not end round right now.');
+    } finally {
+      finishInFlightRef.current = false;
+    }
+  }, [init, getCurrentElapsedMs, soundEnabled, loadIssue]);
+
+  const handleCopyResult = useCallback(async () => {
+    if (!init) return;
+    const shareText = buildLiveShareText(
+      init.puzzle,
+      init.round,
+      init.revealedSins,
+      init.isPractice,
+    );
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setCopied(true);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      notifyToast('Copy unavailable in this preview browser.');
+    }
+  }, [init]);
+
+  const handleShare = useCallback(async () => {
+    if (!init) return;
+    const shareText = buildLiveShareText(
+      init.puzzle,
+      init.round,
+      init.revealedSins,
+      init.isPractice,
+    );
+    const shared = await openShareSheet({
+      title: `SINSPOT ${init.puzzle.issueCode}`,
+      text: shareText,
+    });
+    if (!shared) {
+      await handleCopyResult();
+    }
+  }, [init, handleCopyResult]);
+
+  const handleOpenComments = useCallback(() => {
+    const host = getHostContext();
+    if (host.subredditName && host.postId) {
+      const id36 = host.postId.replace(/^t3_/, '');
+      openRedditUrl(
+        `https://www.reddit.com/r/${encodeURIComponent(host.subredditName)}/comments/${encodeURIComponent(id36)}/`,
+      );
       return;
     }
-
-    const nextStrikes = Math.min(state.round.maxStrikes, state.round.strikes + 1);
-    const outOfStrikes = nextStrikes >= state.round.maxStrikes;
-    playMissThud(soundEnabled);
-    if (outOfStrikes) {
-      playStampThud(soundEnabled, 0.22);
+    if (host.subredditName) {
+      openRedditUrl(`https://www.reddit.com/r/${encodeURIComponent(host.subredditName)}/`);
+      return;
     }
-    setReplayKey((k) => k + 1);
-    setState((prev) => ({
-      ...prev,
-      round: {
-        ...prev.round,
-        strikes: nextStrikes,
-        showCoachMark: false,
-        status: outOfStrikes ? 'out-of-strikes' : 'playing',
-      },
-      tapFeedback: {
-        kind: 'miss',
-        headline: 'Not a sin',
-        spec: `STRIKE ${nextStrikes} OF ${state.round.maxStrikes}`,
-        detail: 'That element passes spacing, contrast, and target checks.',
-      },
-    }));
-  };
+    openRedditUrl('https://www.reddit.com/r/sinspot_daily/');
+  }, []);
 
-  const handleCopy = () => {
-    const shareText = buildShareText(state);
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(shareText).catch(() => {});
-    }
-    setCopied(true);
-    notifyToast('Copied score card!');
-    window.setTimeout(() => setCopied(false), 2200);
-  };
-
-  const handleShare = () => {
-    void openShareSheet({
-      title: `SINSPOT ${state.puzzle.issueCode}`,
-      text: buildShareText(state),
-    }).then((opened) => {
-      if (!opened) handleCopy();
-    });
-  };
-
-  if (state.error && state.error.code !== 'unsaved') {
+  if (loading && !init) {
     return (
-      <div className="h-dvh w-full overflow-hidden">
+      <div className="h-screen w-full overflow-hidden">
+        <StartCardLoading dateLabel="LOADING" />
+      </div>
+    );
+  }
+
+  if (loadError && !init) {
+    return (
+      <div className="h-screen w-full overflow-hidden">
         <ErrorState
-          error={state.error}
-          onPrimary={() => setState(MOCK_STATES['active-play'])}
-          onSecondary={() => setState(MOCK_STATES['result-sweep'])}
+          error={loadError}
+          onPrimary={() => {
+            if (loadError.code === 'missing-post') {
+              void loadIssue(undefined, false);
+            } else {
+              void loadIssue(target.day, target.practice);
+            }
+          }}
+          onSecondary={
+            loadError.code !== 'missing-post' && target.day !== undefined
+              ? () => {
+                  void loadIssue(undefined, false);
+                }
+              : () => openRedditUrl('https://www.reddit.com/r/sinspot_daily/')
+          }
         />
       </div>
     );
   }
 
-  const isFinished =
-    state.round.status === 'clean-sweep' ||
-    state.round.status === 'out-of-strikes' ||
-    state.round.status === 'gave-up';
-
-  const archiveIssues: ArchiveIssueItem[] | undefined =
-    t12Templates.length > 0
-      ? t12Templates.map((archetype, idx) => ({
-          day: idx,
-          issueCode: `NO. ${String(idx + 1).padStart(3, '0')}`,
-          dateLabel: archetype.palettes.join(' / ').toUpperCase(),
-          category: archetype.category,
-          productName: `${archetype.productName} (${archetype.archetypeId})`,
-          sinCount: 3,
-          isToday: idx === 0,
-        }))
-      : undefined;
-
-  if (isFinished) {
+  if (!init || !screenState) {
     return (
-      <div className="h-dvh w-full overflow-hidden">
+      <div className="h-screen w-full overflow-hidden">
+        <StartCardLoading dateLabel="LOADING" />
+      </div>
+    );
+  }
+
+  if (roundCompleted) {
+    return (
+      <div className="h-screen w-full overflow-hidden">
         <ResultCard
-          state={state}
+          state={screenState}
           replayKey={replayKey}
           copied={copied}
           subscribed={subscribed}
           symbolsMode={symbolsMode}
-          archiveIssues={archiveIssues}
+          archiveIssues={archiveItems}
           onToggleSymbols={() => setSymbolsMode((v) => !v)}
-          onCopyResult={handleCopy}
-          onOpenComments={() => openRedditUrl('https://www.reddit.com/r/sinspot_daily')}
-          onShare={handleShare}
+          onCopyResult={() => {
+            void handleCopyResult();
+          }}
+          onOpenComments={handleOpenComments}
+          onShare={() => {
+            void handleShare();
+          }}
           onSubscribe={() => {
-            setSubscribed(true);
-            notifyToast('Subscribed to r/sinspot_daily');
+            notifyToast('Daily digest alerts unlock in Phase E.');
           }}
           onSignIn={() => {
-            void promptLogin();
-          }}
-          onVoteSin={(sinId) =>
-            setState((prev) => ({
-              ...prev,
-              sins: prev.sins.map((s) =>
-                s.id === sinId && prev.community.userVoteId !== sinId
-                  ? { ...s, votes: s.votes + 1 }
-                  : s,
-              ),
-              community: {
-                ...prev.community,
-                userVoteId: sinId,
-              },
-            }))
-          }
-          onSelectArchiveIssue={(day) => {
-            playPaperFlip(soundEnabled);
-            const archetype = t12Templates[day];
-            if (!archetype) {
-              setPracticeTemplateIdx(null);
-              setState(MOCK_STATES['practice-result']);
-              return;
+            if (!promptLogin()) {
+              notifyToast('Open SINSPOT inside Reddit to sign in and save your streak.');
             }
-            setPracticeTemplateIdx(day);
-            setPracticePaletteSlot(0);
-            setActiveHint(undefined);
-            setState({
-              ...MOCK_STATES.practice,
-              surfaceMode: 'expanded',
-              isPractice: true,
-              puzzle: {
-                ...MOCK_STATES.practice.puzzle,
-                day,
-                issueCode: `NO. ${String(day + 1).padStart(3, '0')}`,
-                category: archetype.category,
-                productName: archetype.productName,
-                archetypeId: archetype.archetypeId,
-                polarity:
-                  archetype.palettes[0] === 'studio-obsidian' ||
-                  archetype.palettes[0] === 'transit-board' ||
-                  archetype.palettes[0] === 'midnight-cobalt'
-                    ? 'dark'
-                    : 'light',
-              },
-              round: {
-                ...MOCK_STATES.practice.round,
-                status: 'playing',
-                showCoachMark: false,
-                showGiveUpConfirm: false,
-                hintAvailable: true,
-              },
-            });
+          }}
+          onVoteSin={() => {
+            notifyToast('Community sin voting unlocks in Phase D/E.');
+          }}
+          onSelectArchiveIssue={(selectedDay) => {
+            playPaperFlip(soundEnabled);
+            void loadIssue(selectedDay, selectedDay !== init.todayDay);
           }}
           onPlayToday={() => {
             playPaperFlip(soundEnabled);
-            setPracticeTemplateIdx(null);
-            setState(MOCK_STATES['active-play']);
+            void loadIssue(init.todayDay, false);
           }}
         />
       </div>
     );
   }
 
-  const activeArchetype =
-    practiceTemplateIdx !== null ? t12Templates[practiceTemplateIdx] : undefined;
-  const activeTemplateScene = activeArchetype
-    ? buildPreviewScene(activeArchetype, practicePaletteSlot)
-    : undefined;
+  const foundSinIds = new Set(init.round.foundTargetIds);
+  const foundSinOrder = new Map<string, number>();
+  init.round.foundTargetIds.forEach((targetId, idx) => {
+    foundSinOrder.set(targetId, idx + 1);
+  });
+
+  const activeCoachSinId =
+    init.round.hintUsed &&
+    init.round.hintedTargetId &&
+    !foundSinIds.has(init.round.hintedTargetId)
+      ? init.round.hintedTargetId
+      : undefined;
+
+  const isShake = tapFeedback?.kind === 'miss';
+  const isTremble = tapFeedback?.kind === 'hit';
 
   return (
-    <div className="h-dvh w-full overflow-hidden">
+    <div className="h-screen w-full overflow-hidden">
       <PlayStage
-        state={state}
+        state={screenState}
         replayKey={replayKey}
         activeHint={activeHint}
+        coachMessage="Spot the UX sins hiding in this app screen — tap every broken element."
         soundEnabled={soundEnabled}
         timerHidden={timerHidden}
         symbolsMode={symbolsMode}
         screenSlot={
-          activeTemplateScene ? (
-            <SceneView
-              scene={activeTemplateScene}
-              replayKey={replayKey}
-              symbolsMode={symbolsMode}
-              onTapNode={(nid) => {
-                playPenHit(soundEnabled);
-                const slot = findNodeSlot(activeTemplateScene.root, nid);
-                setActiveHint(
-                  slot
-                    ? `Slot "${slot.role}" (${slot.location}) · Palette: ${activeTemplateScene.paletteId}`
-                    : `Node [${nid}] · Palette: ${activeTemplateScene.paletteId} (tap Hint to swap palette)`,
-                );
-              }}
-            />
-          ) : undefined
+          <SceneView
+            scene={init.puzzle.scene}
+            foundSinIds={foundSinIds}
+            foundSinOrder={foundSinOrder}
+            coachSinId={activeCoachSinId}
+            missedNid={isShake ? lastTappedNid : undefined}
+            symbolsMode={symbolsMode}
+            shake={isShake}
+            tremble={isTremble}
+            replayKey={replayKey}
+            onTapNode={(nid) => {
+              void handleTapElement(nid);
+            }}
+          />
         }
         onToggleSound={() => {
           const next = !soundEnabled;
           setSoundEnabled(next);
+          setSoundPreference(next);
           if (next) playPaperFlip(true);
         }}
         onToggleTimer={() => setTimerHidden((v) => !v)}
         onToggleSymbols={() => setSymbolsMode((v) => !v)}
-        onTapElement={handleTapElement}
-        onDismissCoachMark={() =>
-          setState((prev) => ({
-            ...prev,
-            round: { ...prev.round, showCoachMark: false },
-          }))
-        }
+        onTapElement={(nid) => {
+          void handleTapElement(nid);
+        }}
+        onDismissCoachMark={() => {
+          markCoachMarkSeen();
+          setShowCoachMark(false);
+        }}
         onDismissMarginNote={() => {
           setActiveHint(undefined);
-          setState((prev) => {
-            const { tapFeedback: _omit, ...rest } = prev;
-            return rest;
-          });
+          setTapFeedback(undefined);
         }}
         onRequestHint={() => {
-          if (activeArchetype) {
-            const nextSlot: 0 | 1 = practicePaletteSlot === 0 ? 1 : 0;
-            playPaperFlip(soundEnabled);
-            setPracticePaletteSlot(nextSlot);
-            setActiveHint(
-              `Switched ${activeArchetype.productName} to paired palette: ${activeArchetype.palettes[nextSlot]}`,
-            );
-            return;
-          }
-          setActiveHint(
-            state.round.hintText ?? 'Inspect small interactive icons and subtle fee contrast.',
-          );
+          void handleRequestHint();
         }}
         onOpenGiveUp={() => {
           playPaperFlip(soundEnabled);
-          setState((prev) => ({
-            ...prev,
-            round: { ...prev.round, showGiveUpConfirm: true },
-          }));
+          setShowGiveUpConfirm(true);
         }}
         onCancelGiveUp={() => {
           playPaperFlip(soundEnabled);
-          setState((prev) => ({
-            ...prev,
-            round: { ...prev.round, showGiveUpConfirm: false },
-          }));
+          setShowGiveUpConfirm(false);
         }}
         onConfirmGiveUp={() => {
-          playPaperFlip(soundEnabled);
-          playStampThud(soundEnabled, 0.22);
-          setPracticeTemplateIdx(null);
-          setState((prev) => ({
-            ...prev,
-            round: {
-              ...prev.round,
-              showGiveUpConfirm: false,
-              status: 'gave-up',
-            },
-          }));
+          void handleConfirmGiveUp();
         }}
       />
     </div>

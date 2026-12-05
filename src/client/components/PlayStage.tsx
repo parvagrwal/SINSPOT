@@ -10,6 +10,7 @@ export interface PlayStageProps {
   state: MockScreenState;
   replayKey?: number;
   activeHint?: string | undefined;
+  coachMessage?: string | undefined;
   soundEnabled?: boolean;
   timerHidden?: boolean;
   symbolsMode?: boolean;
@@ -204,6 +205,7 @@ export function PlayStage({
   state,
   replayKey = 0,
   activeHint,
+  coachMessage,
   soundEnabled = true,
   timerHidden = false,
   symbolsMode = false,
@@ -312,7 +314,10 @@ export function PlayStage({
           {state.round.showCoachMark || activeHint || state.tapFeedback ? (
             <div className="pointer-events-none">
               {state.round.showCoachMark ? (
-                <CoachMark onDismiss={onDismissCoachMark} />
+                <CoachMark
+                  {...(coachMessage ? { message: coachMessage } : {})}
+                  onDismiss={onDismissCoachMark}
+                />
               ) : activeHint ? (
                 <div className="pointer-events-auto">
                   <MarginNote
