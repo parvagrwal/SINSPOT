@@ -12,9 +12,10 @@ import {
   archiveSummaryToItems,
   fetchInit,
   initResponseToScreenState,
+  resolveTodayNavigationTarget,
   toMockErrorNotice,
 } from './lib/api';
-import { openExpandedGame, openRedditUrl } from './lib/host';
+import { isDevvitHost, openExpandedGame, openRedditUrl } from './lib/host';
 import { playPaperFlip } from './lib/sound';
 import {
   getSoundPreference,
@@ -233,7 +234,12 @@ export function Splash() {
         }}
         onPlayToday={() => {
           playPaperFlip(getSoundPreference());
-          void loadIssue(init.todayDay, false);
+          const action = resolveTodayNavigationTarget(init, isDevvitHost());
+          if (action.kind === 'permalink') {
+            openRedditUrl(action.url);
+            return;
+          }
+          void loadIssue(action.day, false);
         }}
         onFallbackAction={() => {
           void loadIssue(undefined, false);

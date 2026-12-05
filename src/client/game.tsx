@@ -26,10 +26,12 @@ import {
   postHint,
   postTap,
   readNodeLabelFromScene,
+  resolveTodayNavigationTarget,
   toMockErrorNotice,
 } from './lib/api';
 import {
   getHostContext,
+  isDevvitHost,
   notifyToast,
   openRedditUrl,
   openShareSheet,
@@ -532,7 +534,12 @@ export function App() {
           }}
           onPlayToday={() => {
             playPaperFlip(soundEnabled);
-            void loadIssue(init.todayDay, false);
+            const action = resolveTodayNavigationTarget(init, isDevvitHost());
+            if (action.kind === 'permalink') {
+              openRedditUrl(action.url);
+              return;
+            }
+            void loadIssue(action.day, false);
           }}
         />
       </div>

@@ -23,10 +23,12 @@ export function createTriggerRoutes(getDeps: () => ServerDeps = getDevvitDeps): 
   const router = new Hono();
 
   router.post('/on-app-install', async (c) => {
-    const { reddit } = getDeps();
+    const deps = getDeps();
+    const { kv, reddit } = deps;
     const ctx = reddit.getContext();
     try {
-      const post = await createPost(reddit);
+      const nowMs = deps.nowMs ? deps.nowMs() : Date.now();
+      const post = await createPost(reddit, { kv, nowMs });
       const input = await safeParseJson<OnAppInstallRequest>(c);
       return c.json<TriggerResponse>(
         {

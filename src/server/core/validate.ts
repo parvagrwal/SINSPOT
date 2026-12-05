@@ -11,6 +11,7 @@ import type {
   RevealSin,
   TapRequest,
   TapResponse,
+  TodayPostLink,
   UserSummary,
 } from '../../shared/api';
 import {
@@ -20,7 +21,6 @@ import {
 } from '../../shared/config';
 import {
   clampDayIndex,
-  dayIndex,
   formatCountdownUtc,
   issueCodeOf,
   msUntilNextReset,
@@ -34,6 +34,7 @@ import {
   type GeneratedPuzzle,
   type GeneratedSin,
 } from './generator';
+import { normalizeRedditPermalink, resolveEffectiveTodayDay } from './post';
 import type { RedditApi } from './reddit';
 import {
   applyFinish,
@@ -45,9 +46,12 @@ import {
 } from './session';
 import {
   loadDayStats,
+  loadPostIdForDay,
+  loadPostMetaById,
   loadSession,
   loadUserRecord,
   REDIS_KEYS,
+  savePostMeta,
   saveSession,
   type Kv,
   type StoredSession,
@@ -241,9 +245,7 @@ async function resolveActor(
 }
 
 async function resolveTodayDay(redditApi: RedditApi, nowMs: number): Promise<number> {
-  const baseDay = dayIndex(nowMs);
-  const dayOffset = await redditApi.getSettingNumber('dayOffset', 0);
-  return clampDayIndex(baseDay + dayOffset);
+  return resolveEffectiveTodayDay(redditApi, nowMs);
 }
 
 async function buildUserSummary(
@@ -343,9 +345,12 @@ async function buildArchiveList(
     const d = todayDay - offset;
     const arch = archetypeForDay(d);
     const curve = weekdayOf(d);
-    const existing = actor.persistActorId
-      ? await loadSession(kv, actor.persistActorId, d, false)
+    let existing = actor.persistActorId
+      ? await loadSession(kv, actor.persistActorId, d, d !== todayDay)
       : null;
+    if (!existing && actor.persistActorId && d !== todayDay) {
+      existing = await loadSession(kv, actor.persistActorId, d, false);
+    }
 
     items.push({
       day: d,
@@ -495,6 +500,60 @@ export function parseHintPayload(
   };
 }
 
+async function resolveTodayPostLink(
+  kv: Kv,
+  redditApi: RedditApi,
+  todayDay: number,
+  currentPostId: string | null,
+  currentPostDataDay: number | null,
+  subredditName: string,
+  nowMs: number,
+): Promise<TodayPostLink | null> {
+  const todayPostId = await loadPostIdForDay(kv, todayDay);
+
+  if (!todayPostId && currentPostId && currentPostDataDay === todayDay) {
+    const rawPermalink = await redditApi.getPostPermalink(currentPostId);
+    const normalized = normalizeRedditPermalink(rawPermalink, subredditName, currentPostId);
+    await savePostMeta(kv, {
+      day: todayDay,
+      postId: currentPostId,
+      permalink: normalized,
+      createdAtMs: nowMs,
+    });
+    return {
+      day: todayDay,
+      postId: currentPostId,
+      permalink: normalized,
+    };
+  }
+
+  if (!todayPostId) return null;
+
+  const cached = await loadPostMetaById(kv, todayPostId);
+  if (cached && cached.permalink) {
+    return {
+      day: todayDay,
+      postId: todayPostId,
+      permalink: cached.permalink,
+    };
+  }
+
+  const rawPermalink = await redditApi.getPostPermalink(todayPostId);
+  const normalized = normalizeRedditPermalink(rawPermalink, subredditName, todayPostId);
+  await savePostMeta(kv, {
+    day: todayDay,
+    postId: todayPostId,
+    permalink: normalized,
+    createdAtMs: nowMs,
+  });
+
+  return {
+    day: todayDay,
+    postId: todayPostId,
+    permalink: normalized,
+  };
+}
+
 export async function handleInit(
   deps: { readonly kv: Kv; readonly reddit: RedditApi },
   options?: {
@@ -507,7 +566,18 @@ export async function handleInit(
   const todayDay = await resolveTodayDay(deps.reddit, nowMs);
   const ctx = deps.reddit.getContext();
 
-  let targetDay = ctx.postDataDay !== null ? clampDayIndex(ctx.postDataDay) : todayDay;
+  const storedPostMeta =
+    ctx.postDataDay === null && ctx.postId
+      ? await loadPostMetaById(deps.kv, ctx.postId)
+      : null;
+
+  let targetDay =
+    ctx.postDataDay !== null
+      ? clampDayIndex(ctx.postDataDay)
+      : storedPostMeta
+        ? clampDayIndex(storedPostMeta.day)
+        : todayDay;
+
   if (targetDay > todayDay) {
     targetDay = todayDay;
   }
@@ -532,10 +602,19 @@ export async function handleInit(
     : null;
   const session = loadedSession ?? createInitialSession(targetDay);
 
-  const [user, community, archive] = await Promise.all([
+  const [user, community, archive, todayPost] = await Promise.all([
     buildUserSummary(deps.kv, actor),
     buildCommunitySummary(deps.kv, puzzle, actor),
     buildArchiveList(deps.kv, actor, todayDay),
+    resolveTodayPostLink(
+      deps.kv,
+      deps.reddit,
+      todayDay,
+      ctx.postId,
+      ctx.postDataDay,
+      ctx.subredditName,
+      nowMs,
+    ),
   ]);
 
   const tomorrowCurve = weekdayOf(todayDay + 1);
@@ -553,6 +632,7 @@ export async function handleInit(
       day: targetDay,
       todayDay,
       isPractice,
+      todayPost,
       countdownUtc: formatCountdownUtc(msLeft),
       msUntilReset: msLeft,
       puzzle: toPublicPuzzlePayload(puzzle),

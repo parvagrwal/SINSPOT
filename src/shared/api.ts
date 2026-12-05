@@ -130,12 +130,22 @@ export interface ArchiveIssueSummary {
   readonly foundCount?: number | undefined;
 }
 
+/**
+ * Navigation target pointing back to today's active scored Reddit post when viewing an older practice issue.
+ */
+export interface TodayPostLink {
+  readonly day: number;
+  readonly postId: string;
+  readonly permalink: string;
+}
+
 export interface InitResponse {
   readonly type: 'init';
   readonly postId: string;
   readonly day: number;
   readonly todayDay: number;
   readonly isPractice: boolean;
+  readonly todayPost: TodayPostLink | null;
   readonly countdownUtc: string;
   readonly msUntilReset: number;
   readonly puzzle: PublicPuzzlePayload;

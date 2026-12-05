@@ -357,6 +357,29 @@ export function buildLiveShareText(
   ].join('\n');
 }
 
+export type TodayNavigationAction =
+  | { readonly kind: 'permalink'; readonly url: string }
+  | { readonly kind: 'reload'; readonly day: number };
+
+/**
+ * Decide whether `"Play today’s issue"` should navigate to today's dedicated Reddit post
+ * permalink (when inside Devvit viewing an older post) or reload today's issue inline.
+ */
+export function resolveTodayNavigationTarget(
+  init: InitResponse,
+  inDevvitHost: boolean,
+): TodayNavigationAction {
+  if (
+    inDevvitHost &&
+    init.todayPost &&
+    init.todayPost.permalink &&
+    init.postId !== init.todayPost.postId
+  ) {
+    return { kind: 'permalink', url: init.todayPost.permalink };
+  }
+  return { kind: 'reload', day: init.todayDay };
+}
+
 /**
  * Convert a fetch/API exception into a paper-styled `MockErrorNotice`.
  */

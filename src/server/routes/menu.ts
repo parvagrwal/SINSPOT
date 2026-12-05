@@ -1,7 +1,7 @@
 import type { UiResponse } from '@devvit/web/shared';
 import { Hono } from 'hono';
 import { getDevvitDeps, type ServerDeps } from '../adapters/devvit';
-import { createPost } from '../core/post';
+import { createPost, normalizeRedditPermalink } from '../core/post';
 
 /**
  * Create the `/internal/menu` Hono sub-router with injectable `ServerDeps`.
@@ -10,13 +10,15 @@ export function createMenuRoutes(getDeps: () => ServerDeps = getDevvitDeps): Hon
   const router = new Hono();
 
   router.post('/post-create', async (c) => {
-    const { reddit } = getDeps();
+    const deps = getDeps();
+    const { kv, reddit } = deps;
     const ctx = reddit.getContext();
     try {
-      const post = await createPost(reddit);
+      const nowMs = deps.nowMs ? deps.nowMs() : Date.now();
+      const post = await createPost(reddit, { kv, nowMs });
       return c.json<UiResponse>(
         {
-          navigateTo: `https://reddit.com/r/${ctx.subredditName}/comments/${post.id}`,
+          navigateTo: normalizeRedditPermalink(post.permalink, ctx.subredditName, post.id),
         },
         200,
       );

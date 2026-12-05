@@ -42,6 +42,16 @@
   "triggers": {
     "onAppInstall": "/internal/triggers/on-app-install"
   },
+  "settings": {
+    "subreddit": {
+      "dayOffset": {
+        "type": "number",
+        "label": "UTC Day Offset (Testing Rollover)",
+        "helpText": "Shifts today's issue index by N days to test UTC rollover and practice mode. Keep 0 in production.",
+        "defaultValue": 0
+      }
+    }
+  },
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build"

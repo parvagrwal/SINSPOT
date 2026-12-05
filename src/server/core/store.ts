@@ -91,6 +91,13 @@ export interface StoredDayStats {
   readonly votesBySin: Readonly<Record<string, number>>;
 }
 
+export interface StoredPostMeta {
+  readonly day: number;
+  readonly postId: string;
+  readonly permalink: string;
+  readonly createdAtMs: number;
+}
+
 function parseIntSafe(raw: string | undefined, fallback = 0): number {
   if (!raw) return fallback;
   const n = Number.parseInt(raw, 10);
@@ -181,4 +188,46 @@ export async function loadDayStats(kv: Kv, day: number): Promise<StoredDayStats>
     missBySin,
     votesBySin,
   };
+}
+
+/**
+ * Record day -> postId mapping and canonical post metadata (`permalink`, `day`) in Redis.
+ */
+export async function savePostMeta(kv: Kv, meta: StoredPostMeta): Promise<void> {
+  await Promise.all([
+    kv.hSet(REDIS_KEYS.postMap, { [String(meta.day)]: meta.postId }),
+    kv.hSet(REDIS_KEYS.postMeta(meta.postId), {
+      day: String(meta.day),
+      postId: meta.postId,
+      permalink: meta.permalink,
+      createdAtMs: String(meta.createdAtMs),
+    }),
+  ]);
+}
+
+/**
+ * Look up cached post metadata (`day`, `permalink`) by Reddit post ID.
+ */
+export async function loadPostMetaById(
+  kv: Kv,
+  postId: string,
+): Promise<StoredPostMeta | null> {
+  const fields = await kv.hGetAll(REDIS_KEYS.postMeta(postId));
+  if (!fields.day || !fields.postId) return null;
+  const parsedDay = Number.parseInt(fields.day, 10);
+  if (!Number.isInteger(parsedDay) || parsedDay < 0) return null;
+  return {
+    day: parsedDay,
+    postId: fields.postId,
+    permalink: fields.permalink ?? '',
+    createdAtMs: Math.max(0, parseIntSafe(fields.createdAtMs, 0)),
+  };
+}
+
+/**
+ * Look up the published Reddit post ID mapped to a daily issue index.
+ */
+export async function loadPostIdForDay(kv: Kv, day: number): Promise<string | null> {
+  const id = await kv.hGet(REDIS_KEYS.postMap, String(day));
+  return id && id.trim().length > 0 ? id.trim() : null;
 }
