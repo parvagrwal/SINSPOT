@@ -4,6 +4,7 @@ import { getDevvitDeps, type ServerDeps } from '../adapters/devvit';
 import { ARCHETYPES } from '../content/archetypes/index';
 import { REDIS_KEYS } from '../core/store';
 import {
+  handleArchive,
   handleFinish,
   handleHint,
   handleInit,
@@ -59,6 +60,16 @@ export function createApiRoutes(getDeps: () => ServerDeps = getDevvitDeps): Hono
       },
       now,
     );
+    if (!result.ok) {
+      return c.json(errorPayload(result), result.status);
+    }
+    return c.json(result.data, 200);
+  });
+
+  router.get('/archive', async (c) => {
+    const deps = getDeps();
+    const now = deps.nowMs ? deps.nowMs() : Date.now();
+    const result = await handleArchive(deps, now, c.req.header('x-sinspot-guest'));
     if (!result.ok) {
       return c.json(errorPayload(result), result.status);
     }

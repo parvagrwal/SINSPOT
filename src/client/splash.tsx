@@ -10,6 +10,7 @@ import type { MockErrorNotice } from './fixtures/mockStates';
 import { SceneView } from './kit/SceneView';
 import {
   archiveSummaryToItems,
+  fetchArchive,
   fetchInit,
   initResponseToScreenState,
   resolveTodayNavigationTarget,
@@ -40,6 +41,7 @@ export function Splash() {
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<MockErrorNotice | null>(null);
   const [archiveOpen, setArchiveOpen] = useState<boolean>(false);
+  const [archiveLoading, setArchiveLoading] = useState<boolean>(false);
   const [replayKey, setReplayKey] = useState<number>(0);
 
   const requestIdRef = useRef<number>(0);
@@ -84,6 +86,27 @@ export function Splash() {
     },
     [],
   );
+
+  const handleOpenArchive = useCallback(async () => {
+    setArchiveOpen(true);
+    setArchiveLoading(true);
+    try {
+      const res = await fetchArchive();
+      setInit((prev) =>
+        prev
+          ? {
+              ...prev,
+              todayDay: res.todayDay,
+              archive: res.issues,
+            }
+          : prev,
+      );
+    } catch {
+      // Keep hydrated `init.archive` list if refresh fails offline.
+    } finally {
+      setArchiveLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     const requestId = requestIdRef.current + 1;
@@ -230,7 +253,7 @@ export function Splash() {
         }}
         onPractice={() => {
           playPaperFlip(getSoundPreference());
-          setArchiveOpen(true);
+          void handleOpenArchive();
         }}
         onPlayToday={() => {
           playPaperFlip(getSoundPreference());
@@ -249,6 +272,7 @@ export function Splash() {
       <ArchiveModal
         open={archiveOpen}
         currentDay={init.day}
+        loading={archiveLoading}
         issues={archiveItems}
         onSelectIssue={(selectedDay) => {
           playPaperFlip(getSoundPreference());

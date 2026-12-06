@@ -1,6 +1,7 @@
 import type {
   ApiErrorCode,
   ArchiveIssueSummary,
+  ArchiveResponse,
   CommunitySummary,
   FinishRequest,
   FinishResponse,
@@ -362,34 +363,33 @@ async function buildArchiveList(
   todayDay: number,
 ): Promise<ArchiveIssueSummary[]> {
   const count = Math.min(ARCHIVE_LIMIT, todayDay + 1);
-  const items: ArchiveIssueSummary[] = [];
+  const days = Array.from({ length: count }, (_, offset) => todayDay - offset);
 
-  for (let offset = 0; offset < count; offset += 1) {
-    const d = todayDay - offset;
-    const arch = archetypeForDay(d);
-    const curve = weekdayOf(d);
-    let existing = actor.persistActorId
-      ? await loadSession(kv, actor.persistActorId, d, d !== todayDay)
-      : null;
-    if (!existing && actor.persistActorId && d !== todayDay) {
-      existing = await loadSession(kv, actor.persistActorId, d, false);
-    }
+  return Promise.all(
+    days.map(async (d): Promise<ArchiveIssueSummary> => {
+      const arch = archetypeForDay(d);
+      const curve = weekdayOf(d);
+      let existing = actor.persistActorId
+        ? await loadSession(kv, actor.persistActorId, d, d !== todayDay)
+        : null;
+      if (!existing && actor.persistActorId && d !== todayDay) {
+        existing = await loadSession(kv, actor.persistActorId, d, false);
+      }
 
-    items.push({
-      day: d,
-      issueCode: issueCodeOf(d),
-      dateLabel: shortDateOf(d),
-      category: arch.category,
-      productName: arch.productName,
-      sinCount: curve.sinCount,
-      editionTag: curve.editionTag,
-      isToday: d === todayDay,
-      completed: existing ? isTerminalStatus(existing.status) : false,
-      foundCount: existing ? existing.foundSinIds.length : undefined,
-    });
-  }
-
-  return items;
+      return {
+        day: d,
+        issueCode: issueCodeOf(d),
+        dateLabel: shortDateOf(d),
+        category: arch.category,
+        productName: arch.productName,
+        sinCount: curve.sinCount,
+        editionTag: curve.editionTag,
+        isToday: d === todayDay,
+        completed: existing ? isTerminalStatus(existing.status) : false,
+        foundCount: existing ? existing.foundSinIds.length : undefined,
+      };
+    }),
+  );
 }
 
 export function validateDayNumber(
@@ -1050,6 +1050,28 @@ export async function handleVote(
       userVoteId: voteRes.userVoteId,
       votesBySin: voteRes.votesBySin,
       totalVotes: voteRes.totalVotes,
+    },
+  };
+}
+
+/**
+ * List up to `ARCHIVE_LIMIT` (14) published issues (#1..today) with player practice completion state.
+ */
+export async function handleArchive(
+  deps: { readonly kv: Kv; readonly reddit: RedditApi },
+  nowMs: number = Date.now(),
+  guestToken?: string,
+): Promise<ServiceResult<ArchiveResponse>> {
+  const todayDay = await resolveTodayDay(deps.reddit, nowMs);
+  const actor = await resolveActor(deps.reddit, guestToken);
+  const issues = await buildArchiveList(deps.kv, actor, todayDay);
+
+  return {
+    ok: true,
+    data: {
+      type: 'archive',
+      todayDay,
+      issues,
     },
   };
 }

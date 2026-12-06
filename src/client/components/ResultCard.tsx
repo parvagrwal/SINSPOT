@@ -17,6 +17,7 @@ export interface ResultCardProps {
   subscribing?: boolean;
   symbolsMode?: boolean;
   voteDisabled?: boolean | undefined;
+  archiveLoading?: boolean | undefined;
   archiveIssues?: ArchiveIssueItem[] | undefined;
   onToggleSymbols?: (() => void) | undefined;
   onCopyResult?: (() => void) | undefined;
@@ -25,6 +26,7 @@ export interface ResultCardProps {
   onSubscribe?: (() => void) | undefined;
   onSignIn?: (() => void) | undefined;
   onVoteSin?: ((sinId: string) => void) | undefined;
+  onOpenArchive?: (() => void) | undefined;
   onSelectArchiveIssue?: ((day: number) => void) | undefined;
   onPlayToday?: (() => void) | undefined;
 }
@@ -64,6 +66,7 @@ export function ResultCard({
   subscribing = false,
   symbolsMode: controlledSymbols,
   voteDisabled = false,
+  archiveLoading = false,
   archiveIssues,
   onToggleSymbols,
   onCopyResult,
@@ -72,6 +75,7 @@ export function ResultCard({
   onSubscribe,
   onSignIn,
   onVoteSin,
+  onOpenArchive,
   onSelectArchiveIssue,
   onPlayToday,
 }: ResultCardProps) {
@@ -367,7 +371,10 @@ export function ResultCard({
               <span>{state.tomorrowHook}</span>
               <button
                 type="button"
-                onClick={() => setArchiveOpen(true)}
+                onClick={() => {
+                  setArchiveOpen(true);
+                  onOpenArchive?.();
+                }}
                 className="btn-secondary-quiet min-h-11 px-3 rounded-lg text-xs font-medium cursor-pointer"
               >
                 Practice past issues
@@ -380,6 +387,7 @@ export function ResultCard({
       <ArchiveModal
         open={archiveOpen}
         currentDay={state.puzzle.day}
+        loading={archiveLoading}
         {...(archiveIssues ? { issues: archiveIssues } : {})}
         onSelectIssue={onSelectArchiveIssue}
         onClose={() => setArchiveOpen(false)}

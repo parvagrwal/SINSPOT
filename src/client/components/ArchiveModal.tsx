@@ -7,13 +7,17 @@ export interface ArchiveIssueItem {
   category: string;
   productName: string;
   sinCount: number;
-  isToday?: boolean;
+  editionTag?: string | null | undefined;
+  isToday?: boolean | undefined;
+  completed?: boolean | undefined;
+  foundCount?: number | undefined;
 }
 
 export interface ArchiveModalProps {
   open: boolean;
   currentDay: number;
   issues?: ArchiveIssueItem[];
+  loading?: boolean | undefined;
   onSelectIssue?: ((day: number) => void) | undefined;
   onClose: () => void;
 }
@@ -77,6 +81,7 @@ export function ArchiveModal({
   open,
   currentDay,
   issues,
+  loading = false,
   onSelectIssue,
   onClose,
 }: ArchiveModalProps) {
@@ -98,13 +103,16 @@ export function ArchiveModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="archive-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="absolute inset-0 z-40 flex items-end @[640px]:items-center justify-center p-0 @[640px]:p-4 bg-black/50 backdrop-blur-[1px] animate-backdrop-fade"
     >
-      <div className="surface-paper rounded-t-2xl @[640px]:rounded-xl max-w-lg w-full max-h-[82vh] flex flex-col overflow-hidden shadow-[var(--shadow-device)] animate-dialog-rise">
+      <div className="surface-paper rounded-t-2xl @[640px]:rounded-xl max-w-lg w-full max-h-[min(84vh,calc(100%-16px))] flex flex-col overflow-hidden shadow-[var(--shadow-device)] animate-dialog-rise">
         <header className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-3 shrink-0">
           <div>
             <div className="font-spec text-[10.5px] uppercase text-[var(--ink-secondary)]">
-              Archive Desk · Practice Mode
+              Archive Desk · Practice Mode{loading ? ' · Syncing…' : ` · ${list.length} Issues`}
             </div>
             <h2 id="archive-modal-title" className="font-display text-xl leading-tight m-0">
               Past Issues
@@ -129,53 +137,89 @@ export function ArchiveModal({
         </header>
 
         <div className="p-3 overflow-y-auto space-y-2">
-          {list.map((item) => {
-            const isActive = item.day === currentDay;
-            return (
-              <button
-                key={item.day}
-                type="button"
-                onClick={() => {
-                  onSelectIssue?.(item.day);
-                  onClose();
-                }}
-                className={`btn-press w-full min-h-11 rounded-xl border px-3.5 py-2.5 text-left flex items-center justify-between gap-3 cursor-pointer ${
-                  isActive
-                    ? 'border-[var(--proof-red)] bg-[var(--proof-red-soft)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] hover:border-[var(--border-strong)]'
-                }`}
-              >
-                <div className="min-w-0 space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-spec text-xs font-bold text-[var(--ink-primary)]">
-                      {item.issueCode}
-                    </span>
-                    <span className="font-spec text-[10.5px] text-[var(--ink-secondary)]">
-                      {item.dateLabel}
-                    </span>
-                    <span className="font-spec text-[9.5px] uppercase px-1.5 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-paper-sunk)] text-[var(--ink-secondary)]">
-                      {item.category}
-                    </span>
-                  </div>
-                  <div className="text-xs font-medium text-[var(--ink-primary)] truncate">
-                    {item.productName}
-                  </div>
-                </div>
+          {list.length === 0 ? (
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-4 py-6 text-center text-xs text-[var(--ink-secondary)]">
+              No archived issues available yet.
+            </div>
+          ) : (
+            list.map((item) => {
+              const isActive = item.day === currentDay;
+              const isFullSweep =
+                Boolean(item.completed) && (item.foundCount ?? item.sinCount) >= item.sinCount;
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <span
-                    className={`font-spec text-[10px] font-bold px-2 py-0.5 rounded border ${
-                      item.isToday
-                        ? 'border-[var(--approval-forest)] bg-[var(--approval-forest-soft)] text-[var(--approval-forest)]'
-                        : 'border-[var(--border-hairline)] text-[var(--ink-secondary)]'
-                    }`}
-                  >
-                    {item.isToday ? 'TODAY' : `${item.sinCount} SINS`}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+              return (
+                <button
+                  key={item.day}
+                  type="button"
+                  onClick={() => {
+                    onSelectIssue?.(item.day);
+                    onClose();
+                  }}
+                  className={`btn-press w-full min-h-11 rounded-xl border px-3.5 py-2.5 text-left flex items-center justify-between gap-3 cursor-pointer ${
+                    isActive
+                      ? 'border-[var(--proof-red)] bg-[var(--proof-red-soft)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-spec text-xs font-bold text-[var(--ink-primary)]">
+                        {item.issueCode}
+                      </span>
+                      <span className="font-spec text-[10.5px] text-[var(--ink-secondary)]">
+                        {item.dateLabel}
+                      </span>
+                      <span className="font-spec text-[9.5px] uppercase px-1.5 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-paper-sunk)] text-[var(--ink-secondary)]">
+                        {item.category}
+                      </span>
+                      {isActive ? (
+                        <span className="font-spec text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded border border-[var(--proof-red)] bg-[var(--bg-paper-elevated)] text-[var(--proof-red)]">
+                          OPEN
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="text-xs font-medium text-[var(--ink-primary)] truncate">
+                      {item.productName}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {item.editionTag ? (
+                      <span className="hidden @[440px]:inline font-spec text-[9.5px] uppercase px-1.5 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-paper-sunk)] text-[var(--ink-secondary)]">
+                        {item.editionTag}
+                      </span>
+                    ) : null}
+                    {item.completed ? (
+                      <span
+                        className={`font-spec text-[10px] font-bold px-2 py-0.5 rounded border ${
+                          isFullSweep
+                            ? 'border-[var(--approval-forest)] bg-[var(--approval-forest-soft)] text-[var(--approval-forest)]'
+                            : 'border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] text-[var(--warning-ochre)]'
+                        }`}
+                      >
+                        ✓ {item.foundCount ?? item.sinCount}/{item.sinCount}
+                        {item.isToday ? ' · TODAY' : ''}
+                      </span>
+                    ) : (
+                      <span
+                        className={`font-spec text-[10px] font-bold px-2 py-0.5 rounded border ${
+                          item.isToday
+                            ? 'border-[var(--approval-forest)] bg-[var(--approval-forest-soft)] text-[var(--approval-forest)]'
+                            : 'border-[var(--border-hairline)] text-[var(--ink-secondary)]'
+                        }`}
+                      >
+                        {item.foundCount && item.foundCount > 0
+                          ? `${item.foundCount}/${item.sinCount}${item.isToday ? ' · TODAY' : ''}`
+                          : item.isToday
+                            ? 'TODAY'
+                            : `${item.sinCount} SINS`}
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })
+          )}
         </div>
 
         <footer className="px-4 py-2.5 border-t border-[var(--border-hairline)] text-[11px] text-[var(--ink-muted)] shrink-0">

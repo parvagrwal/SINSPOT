@@ -370,7 +370,7 @@ export function StartCard({
 
           <p className="text-[13px] @[640px]:text-[15px] leading-snug text-[var(--ink-primary)] m-0">
             {isCompleted
-              ? `Today’s audit logged: ${foundCount}/${state.puzzle.sinCount} sins in ${formatDuration(state.round.elapsedMs)}.`
+              ? `${state.isPractice ? 'Practice' : 'Today’s'} audit logged: ${foundCount}/${state.puzzle.sinCount} sins in ${formatDuration(state.round.elapsedMs)}.`
               : state.puzzle.premise}
           </p>
 

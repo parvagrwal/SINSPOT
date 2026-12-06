@@ -2,6 +2,7 @@ import type {
   ApiErrorCode,
   ApiErrorResponse,
   ArchiveIssueSummary,
+  ArchiveResponse,
   FinishRequest,
   FinishResponse,
   HintRequest,
@@ -263,7 +264,29 @@ export function archiveSummaryToItems(
     productName: item.productName,
     sinCount: item.sinCount,
     isToday: item.isToday,
+    ...(item.editionTag ? { editionTag: item.editionTag } : {}),
+    completed: item.completed,
+    ...(item.foundCount !== undefined ? { foundCount: item.foundCount } : {}),
   }));
+}
+
+function updateArchiveProgress(
+  archive: readonly ArchiveIssueSummary[],
+  day: number,
+  round: RoundSnapshot,
+): readonly ArchiveIssueSummary[] {
+  const completed = isRoundCompletedStatus(round.status);
+  const foundCount = round.foundTargetIds.length;
+  return archive.map((item) =>
+    item.day === day
+      ? {
+          ...item,
+          completed: item.completed || completed,
+          foundCount:
+            item.foundCount !== undefined ? Math.max(item.foundCount, foundCount) : foundCount,
+        }
+      : item,
+  );
 }
 
 /**
@@ -276,6 +299,7 @@ export function mergeTapResponse(prev: InitResponse, tap: TapResponse): InitResp
     revealedSins: tap.revealedSins,
     user: tap.user,
     community: tap.community,
+    archive: updateArchiveProgress(prev.archive, prev.day, tap.round),
   };
 }
 
@@ -289,6 +313,7 @@ export function mergeFinishResponse(prev: InitResponse, finish: FinishResponse):
     revealedSins: finish.revealedSins,
     user: finish.user,
     community: finish.community,
+    archive: updateArchiveProgress(prev.archive, prev.day, finish.round),
   };
 }
 
@@ -604,4 +629,11 @@ export async function postVote(body: VoteRequest): Promise<VoteResponse> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
+}
+
+/**
+ * Load up to 14 published issues (`#1..today`) with per-issue completion state from `GET /api/archive`.
+ */
+export async function fetchArchive(signal?: AbortSignal): Promise<ArchiveResponse> {
+  return requestJson<ArchiveResponse>('/api/archive', signal ? { signal } : undefined);
 }

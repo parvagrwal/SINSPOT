@@ -144,6 +144,12 @@ export interface TodayPostLink {
   readonly permalink: string;
 }
 
+export interface ArchiveResponse {
+  readonly type: 'archive';
+  readonly todayDay: number;
+  readonly issues: readonly ArchiveIssueSummary[];
+}
+
 export interface InitResponse {
   readonly type: 'init';
   readonly postId: string;

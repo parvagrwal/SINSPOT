@@ -15,6 +15,7 @@ import {
   archiveSummaryToItems,
   buildLiveShareText,
   buildTapFeedback,
+  fetchArchive,
   fetchInit,
   initResponseToScreenState,
   isRoundActiveStatus,
@@ -96,6 +97,7 @@ export function App() {
   const [subscribed, setSubscribed] = useState<boolean>(false);
   const [subscribing, setSubscribing] = useState<boolean>(false);
   const [voting, setVoting] = useState<boolean>(false);
+  const [archiveLoading, setArchiveLoading] = useState<boolean>(false);
   const [roundSaved, setRoundSaved] = useState<boolean>(true);
 
   const requestIdRef = useRef<number>(0);
@@ -530,6 +532,26 @@ export function App() {
     [init],
   );
 
+  const handleOpenArchive = useCallback(async () => {
+    setArchiveLoading(true);
+    try {
+      const res = await fetchArchive();
+      setInit((prev) =>
+        prev
+          ? {
+              ...prev,
+              todayDay: res.todayDay,
+              archive: res.issues,
+            }
+          : prev,
+      );
+    } catch {
+      // Keep hydrated `init.archive` list if refresh fails offline.
+    } finally {
+      setArchiveLoading(false);
+    }
+  }, []);
+
   if (loading && !init) {
     return (
       <div className="h-screen w-full overflow-hidden">
@@ -581,6 +603,7 @@ export function App() {
           subscribing={subscribing}
           symbolsMode={symbolsMode}
           voteDisabled={voting || Boolean(init.community.userVoteId)}
+          archiveLoading={archiveLoading}
           archiveIssues={archiveItems}
           onToggleSymbols={() => setSymbolsMode((v) => !v)}
           onCopyResult={() => {
@@ -600,6 +623,9 @@ export function App() {
           }}
           onVoteSin={(sinId) => {
             void handleVoteSin(sinId);
+          }}
+          onOpenArchive={() => {
+            void handleOpenArchive();
           }}
           onSelectArchiveIssue={(selectedDay) => {
             playPaperFlip(soundEnabled);
