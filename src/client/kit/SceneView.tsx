@@ -1,4 +1,5 @@
-import type { MouseEvent } from 'react';
+import '../game-effects.css';
+import type { KeyboardEvent, MouseEvent } from 'react';
 import { getProductPalette, type ProductScene } from '../../shared/scene';
 import { DeviceStatusBar } from '../components/ProofMarks';
 import { SceneNodeView } from './primitives';
@@ -49,10 +50,24 @@ export function SceneView({
     }
   };
 
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!onTapNode) return;
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const hitEl = target.closest('[data-nid]');
+    const nid = hitEl?.getAttribute('data-nid');
+    if (nid) {
+      event.preventDefault();
+      onTapNode(nid);
+    }
+  };
+
   return (
     <div
       key={replayKey}
       onClick={handleClick}
+      onKeyDown={handleKeyDown}
       style={{
         backgroundColor: palette.bg,
         borderColor: palette.border,

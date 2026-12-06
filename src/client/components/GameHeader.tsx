@@ -1,4 +1,4 @@
-import { SinspotWordmark } from './ProofMarks';
+import { SinspotWordmark } from './ProofMarksCore';
 import { StrikeMeter } from './StrikeMeter';
 
 export interface GameHeaderProps {

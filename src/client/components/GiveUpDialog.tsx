@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+
 export interface GiveUpDialogProps {
   open: boolean;
   foundCount: number;
@@ -18,6 +20,15 @@ export function GiveUpDialog({
   onCancel,
   onConfirm,
 }: GiveUpDialogProps) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onCancel]);
+
   if (!open) return null;
 
   const detail = isPractice
@@ -31,6 +42,9 @@ export function GiveUpDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="give-up-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onCancel();
+      }}
       className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/45 backdrop-blur-[1px] animate-backdrop-fade"
     >
       <div className="surface-paper rounded-xl p-5 max-w-sm w-full space-y-4 shadow-[var(--shadow-device)] animate-dialog-rise">

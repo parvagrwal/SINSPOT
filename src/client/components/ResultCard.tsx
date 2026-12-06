@@ -1,12 +1,17 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import type { MockScreenState } from '../fixtures/mockStates';
-import { ArchiveModal, type ArchiveIssueItem } from './ArchiveModal';
+import type { ArchiveIssueItem } from './ArchiveModal';
+
+const ArchiveModal = lazy(() =>
+  import('./ArchiveModal').then((m) => ({ default: m.ArchiveModal })),
+);
 import { Avatar } from './Avatar';
 import { CommunityRow } from './CommunityRow';
 import { UnsavedStreakBanner } from './ErrorState';
 import { LeadersRow } from './LeadersRow';
-import { ProofPen, ProofTile, RubberStamp } from './ProofMarks';
-import { PracticeBanner } from './StartCard';
+import { PracticeBanner } from './PracticeBanner';
+import { ProofTile, RubberStamp } from './ProofMarks';
+import { ProofPen } from './ProofMarksCore';
 import { WorstSinVote } from './WorstSinVote';
 
 export interface ResultCardProps {
@@ -277,7 +282,7 @@ export function ResultCard({
                       type="button"
                       aria-expanded={isExpanded}
                       onClick={() => setExpandedSinId((prev) => (prev === sin.id ? null : sin.id))}
-                      className="btn-press w-full min-h-11 px-3 py-2 text-left transition-colors hover:bg-[var(--bg-paper)] cursor-pointer"
+                      className="btn-press w-full min-h-11 px-3 py-2 text-left transition-colors hover:bg-[var(--bg-paper)] focus-visible:outline-offset-[-2px] cursor-pointer"
                     >
                       <div className="flex items-center justify-between gap-2.5">
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -395,14 +400,18 @@ export function ResultCard({
         </div>
       </div>
 
-      <ArchiveModal
-        open={archiveOpen}
-        currentDay={state.puzzle.day}
-        loading={archiveLoading}
-        {...(archiveIssues ? { issues: archiveIssues } : {})}
-        onSelectIssue={onSelectArchiveIssue}
-        onClose={() => setArchiveOpen(false)}
-      />
+      {archiveOpen ? (
+        <Suspense fallback={null}>
+          <ArchiveModal
+            open={archiveOpen}
+            currentDay={state.puzzle.day}
+            loading={archiveLoading}
+            {...(archiveIssues ? { issues: archiveIssues } : {})}
+            onSelectIssue={onSelectArchiveIssue}
+            onClose={() => setArchiveOpen(false)}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

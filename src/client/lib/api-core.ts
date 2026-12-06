@@ -1,0 +1,349 @@
+import type {
+  ApiErrorCode,
+  ApiErrorResponse,
+  ArchiveIssueSummary,
+  ArchiveResponse,
+  InitResponse,
+  PublicPuzzlePayload,
+  RoundStatus,
+} from '../../shared/api';
+import type { ArchiveIssueItem } from '../components/ArchiveModal';
+import type {
+  MockErrorNotice,
+  MockScreenState,
+  MockTapFeedback,
+  SinAnswerItem,
+} from '../fixtures/mockStates';
+import { getOrCreateGuestToken } from './time-core';
+
+export type ClientErrorCode = ApiErrorCode | 'NETWORK_ERROR';
+
+/**
+ * Structured error returned when `/api/*` fails or rejects a request.
+ */
+export class ApiClientError extends Error {
+  readonly code: ClientErrorCode;
+  readonly status: number;
+
+  constructor(code: ClientErrorCode, status: number, message: string) {
+    super(message);
+    this.name = 'ApiClientError';
+    this.code = code;
+    this.status = status;
+  }
+}
+
+export function isRoundCompletedStatus(status: RoundStatus): boolean {
+  return status === 'clean-sweep' || status === 'struck-out' || status === 'gave-up';
+}
+
+export function isRoundActiveStatus(status: RoundStatus): boolean {
+  return status === 'ready' || status === 'in-progress';
+}
+
+/**
+ * Convert server `RoundStatus` to Phase B component `round.status`.
+ */
+export function mapRoundStatus(
+  status: RoundStatus,
+  treatReadyAsPlaying: boolean = false,
+): MockScreenState['round']['status'] {
+  switch (status) {
+    case 'ready':
+      return treatReadyAsPlaying ? 'playing' : 'idle';
+    case 'in-progress':
+      return 'playing';
+    case 'clean-sweep':
+      return 'clean-sweep';
+    case 'struck-out':
+      return 'out-of-strikes';
+    case 'gave-up':
+      return 'gave-up';
+  }
+}
+
+function palettePolarity(paletteId: PublicPuzzlePayload['paletteId']): 'light' | 'dark' {
+  return paletteId === 'studio-obsidian' ||
+    paletteId === 'transit-board' ||
+    paletteId === 'midnight-cobalt'
+    ? 'dark'
+    : 'light';
+}
+
+function buildPremiseCopy(puzzle: PublicPuzzlePayload): string {
+  const countWord = `${puzzle.sinCount} deliberate UX sin${puzzle.sinCount === 1 ? '' : 's'}`;
+  if (puzzle.editionTag) {
+    return `${puzzle.editionTag}: spot ${countWord} hiding in this ${puzzle.productName.toLowerCase()} screen.`;
+  }
+  return `Inspect this ${puzzle.productName.toLowerCase()} screen and tap all ${countWord}.`;
+}
+
+function formatFlairLabel(streak: number): string | null {
+  if (streak >= 30) return '🔍 Month';
+  if (streak >= 14) return '🔍 Fortnight';
+  if (streak >= 7) return '🔍 Week streak';
+  if (streak >= 3) return '🔍 Sharp eye';
+  if (streak >= 1) return '🔍 Sinspoter';
+  return null;
+}
+
+export interface ScreenStateMappingOptions {
+  readonly surfaceMode: 'inline' | 'expanded';
+  readonly treatReadyAsPlaying?: boolean | undefined;
+  readonly elapsedMs?: number | undefined;
+  readonly countdownUtc?: string | undefined;
+  readonly hintAvailable?: boolean | undefined;
+  readonly hintText?: string | undefined;
+  readonly showCoachMark?: boolean | undefined;
+  readonly showGiveUpConfirm?: boolean | undefined;
+  readonly tapFeedback?: MockTapFeedback | undefined;
+  readonly userVoteId?: string | null | undefined;
+  readonly saved?: boolean | undefined;
+}
+
+/**
+ * Map a server `InitResponse` snapshot into the Phase B `MockScreenState` prop shape.
+ */
+export function initResponseToScreenState(
+  init: InitResponse,
+  options: ScreenStateMappingOptions,
+): MockScreenState {
+  const polarity = palettePolarity(init.puzzle.paletteId);
+  const completed = isRoundCompletedStatus(init.round.status);
+
+  const sins: SinAnswerItem[] = init.revealedSins.map((sin) => ({
+    id: sin.id,
+    level: sin.level,
+    title: sin.title,
+    spec: sin.spec,
+    location: sin.location,
+    reason: sin.reason,
+    elementId: sin.targetId,
+    found: sin.found,
+    votes: init.community.votesBySin[sin.id] ?? 0,
+  }));
+
+  const resolvedSaved =
+    options.saved ?? (init.isPractice ? true : init.user.authenticated && !init.user.unsavedGuestNotice);
+
+  const resolvedHintText = options.hintText;
+
+  return {
+    id: options.surfaceMode === 'inline' ? 'start-fresh' : 'active-play',
+    sectionRef: 'LIVE',
+    label: init.puzzle.productName,
+    description: buildPremiseCopy(init.puzzle),
+    surfaceMode: options.surfaceMode,
+    loading: false,
+    isPractice: init.isPractice,
+    puzzle: {
+      day: init.puzzle.day,
+      issueNumber: init.puzzle.issueNumber,
+      issueCode: init.puzzle.issueCode,
+      dateLabel: init.puzzle.shortDate,
+      category: init.puzzle.category,
+      archetypeId: init.puzzle.archetypeId,
+      productName: init.puzzle.productName,
+      premise: buildPremiseCopy(init.puzzle),
+      sinCount: init.puzzle.sinCount,
+      polarity,
+      ...(init.puzzle.editionTag ? { editionTag: init.puzzle.editionTag } : {}),
+      builderName: 'sinspot',
+    },
+    user: {
+      username: init.user.authenticated ? init.user.username : null,
+      avatarUrl: init.user.authenticated ? (init.user.avatarUrl ?? null) : null,
+      loggedIn: init.user.authenticated,
+      streak: init.user.streak,
+      bestStreak: init.user.bestStreak,
+      plays: init.user.totalPlayed,
+      flairLabel: init.user.authenticated
+        ? (init.user.flairLabel ?? formatFlairLabel(init.user.streak))
+        : null,
+    },
+    round: {
+      status: mapRoundStatus(init.round.status, options.treatReadyAsPlaying),
+      elapsedMs: options.elapsedMs ?? init.round.elapsedMs,
+      strikes: init.round.strikes,
+      maxStrikes: 3,
+      hintAvailable: !init.round.hintUsed && Boolean(options.hintAvailable),
+      ...(resolvedHintText ? { hintText: resolvedHintText } : {}),
+      showCoachMark: !completed && Boolean(options.showCoachMark),
+      showGiveUpConfirm: !completed && Boolean(options.showGiveUpConfirm),
+      countdownUtc: options.countdownUtc ?? init.countdownUtc,
+      saved: resolvedSaved,
+    },
+    sins,
+    ...(options.tapFeedback && !completed ? { tapFeedback: options.tapFeedback } : {}),
+    community: {
+      plays: init.community.plays,
+      avgFound: init.community.avgFound,
+      ...(init.community.winRate !== undefined ? { winRate: init.community.winRate } : {}),
+      totalSins: init.puzzle.sinCount,
+      mostMissedTitle: init.community.mostMissedTitle,
+      mostMissedPct: init.community.mostMissedPct,
+      leaders: init.community.leaders.map((entry) => ({
+        rank: entry.rank,
+        username: entry.username,
+        timeMs: entry.elapsedMs,
+        ...(entry.isCurrentUser ? { isCurrentUser: true } : {}),
+      })),
+      userVoteId:
+        options.userVoteId !== undefined ? options.userVoteId : init.community.userVoteId,
+    },
+    tomorrowHook: init.tomorrowHook,
+  };
+}
+
+/**
+ * Convert server archive summaries into `ArchiveModal` list items.
+ */
+export function archiveSummaryToItems(
+  archive: readonly ArchiveIssueSummary[],
+): ArchiveIssueItem[] {
+  return archive.map((item) => ({
+    day: item.day,
+    issueCode: item.issueCode,
+    dateLabel: item.dateLabel,
+    category: item.category,
+    productName: item.productName,
+    sinCount: item.sinCount,
+    isToday: item.isToday,
+    ...(item.editionTag ? { editionTag: item.editionTag } : {}),
+    completed: item.completed,
+    ...(item.foundCount !== undefined ? { foundCount: item.foundCount } : {}),
+  }));
+}
+
+export type TodayNavigationAction =
+  | { readonly kind: 'permalink'; readonly url: string }
+  | { readonly kind: 'reload'; readonly day: number };
+
+/**
+ * Decide whether `"Play today’s issue"` should navigate to today's dedicated Reddit post
+ * permalink (when inside Devvit viewing an older post) or reload today's issue inline.
+ */
+export function resolveTodayNavigationTarget(
+  init: InitResponse,
+  inDevvitHost: boolean,
+): TodayNavigationAction {
+  if (
+    inDevvitHost &&
+    init.todayPost &&
+    init.todayPost.permalink &&
+    init.postId !== init.todayPost.postId
+  ) {
+    return { kind: 'permalink', url: init.todayPost.permalink };
+  }
+  return { kind: 'reload', day: init.todayDay };
+}
+
+/**
+ * Convert a fetch/API exception into a paper-styled `MockErrorNotice`.
+ */
+export function toMockErrorNotice(
+  err: unknown,
+  options?: { hasCustomDay?: boolean; subredditName?: string | null | undefined },
+): MockErrorNotice {
+  const subLabel = `Open r/${options?.subredditName || 'sinspot_daily'}`;
+  if (err instanceof ApiClientError) {
+    if (err.code === 'INVALID_DAY') {
+      return {
+        code: 'missing-post',
+        title: 'Issue sheet missing from archive',
+        message: err.message,
+        actionLabel: 'Load today’s issue',
+        secondaryLabel: subLabel,
+      };
+    }
+    return {
+      code: 'network',
+      title: 'Press desk unavailable',
+      message: err.message,
+      actionLabel: 'Retry',
+      secondaryLabel: options?.hasCustomDay ? 'Load today’s issue' : subLabel,
+    };
+  }
+  return {
+    code: 'network',
+    title: 'Couldn’t reach the server',
+    message: 'Check your connection and retry loading today’s issue.',
+    actionLabel: 'Retry',
+    secondaryLabel: options?.hasCustomDay ? 'Load today’s issue' : subLabel,
+  };
+}
+
+export async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+  if (!headers.has('Accept')) {
+    headers.set('Accept', 'application/json');
+  }
+  if (!headers.has('X-Sinspot-Guest')) {
+    headers.set('X-Sinspot-Guest', getOrCreateGuestToken());
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(url, { ...init, headers });
+  } catch (cause) {
+    const message =
+      cause instanceof Error && cause.message
+        ? cause.message
+        : 'Network request failed while contacting the game server.';
+    throw new ApiClientError('NETWORK_ERROR', 0, message);
+  }
+
+  let payload: unknown = null;
+  try {
+    payload = await response.json();
+  } catch {
+    // Non-JSON upstream error response
+  }
+
+  if (!response.ok) {
+    const errBody =
+      payload && typeof payload === 'object' ? (payload as Partial<ApiErrorResponse>) : null;
+    const code: ClientErrorCode =
+      errBody && typeof errBody.code === 'string'
+        ? (errBody.code as ApiErrorCode)
+        : 'INTERNAL';
+    const message =
+      errBody && typeof errBody.message === 'string' && errBody.message
+        ? errBody.message
+        : `Server returned status ${response.status}.`;
+    throw new ApiClientError(code, response.status, message);
+  }
+
+  if (!payload || typeof payload !== 'object') {
+    throw new ApiClientError('INTERNAL', response.status, 'Malformed response from server.');
+  }
+
+  return payload as T;
+}
+
+/**
+ * Load initial puzzle, round progress, player summary, and archive list from `GET /api/init`.
+ */
+export async function fetchInit(params?: {
+  day?: number | undefined;
+  practice?: boolean | undefined;
+  signal?: AbortSignal | undefined;
+}): Promise<InitResponse> {
+  const query = new URLSearchParams();
+  if (typeof params?.day === 'number' && Number.isInteger(params.day) && params.day >= 0) {
+    query.set('day', String(params.day));
+  }
+  if (params?.practice !== undefined) {
+    query.set('practice', params.practice ? 'true' : 'false');
+  }
+  const suffix = query.toString();
+  const url = suffix ? `/api/init?${suffix}` : '/api/init';
+  return requestJson<InitResponse>(url, params?.signal ? { signal: params.signal } : undefined);
+}
+
+/**
+ * Load up to 14 published issues (`#1..today`) with per-issue completion state from `GET /api/archive`.
+ */
+export async function fetchArchive(signal?: AbortSignal): Promise<ArchiveResponse> {
+  return requestJson<ArchiveResponse>('/api/archive', signal ? { signal } : undefined);
+}

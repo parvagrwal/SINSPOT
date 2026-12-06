@@ -1,4 +1,5 @@
 import './index.css';
+import './game-effects.css';
 
 import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';

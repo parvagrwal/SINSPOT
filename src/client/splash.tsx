@@ -1,13 +1,19 @@
 import './index.css';
 
-import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  StrictMode,
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { createRoot } from 'react-dom/client';
 import type { InitResponse } from '../shared/api';
-import { ArchiveModal } from './components/ArchiveModal';
-import { ErrorState } from './components/ErrorState';
 import { StartCard, StartCardLoading } from './components/StartCard';
 import type { MockErrorNotice } from './fixtures/mockStates';
-import { SceneView } from './kit/SceneView';
 import {
   archiveSummaryToItems,
   fetchArchive,
@@ -15,7 +21,7 @@ import {
   initResponseToScreenState,
   resolveTodayNavigationTarget,
   toMockErrorNotice,
-} from './lib/api';
+} from './lib/api-core';
 import {
   getHostContext,
   isDevvitHost,
@@ -24,13 +30,42 @@ import {
   reportTelemetryAppReady,
   reportTelemetryInteraction,
 } from './lib/host';
-import { playPaperFlip } from './lib/sound';
 import {
   getSoundPreference,
   parseLaunchQuery,
   setPendingLaunchTarget,
   useUtcCountdown,
-} from './lib/time';
+} from './lib/time-core';
+
+const LazySceneView = lazy(() =>
+  import('./kit/SceneView').then((m) => ({ default: m.SceneView })),
+);
+const LazyArchiveModal = lazy(() =>
+  import('./components/ArchiveModal').then((m) => ({ default: m.ArchiveModal })),
+);
+const LazyErrorState = lazy(() =>
+  import('./components/ErrorState').then((m) => ({ default: m.ErrorState })),
+);
+
+function playFlipIfEnabled(): void {
+  if (!getSoundPreference()) return;
+  void import('./lib/sound').then((m) => m.playPaperFlip(true));
+}
+
+function ScenePreviewFallback() {
+  return (
+    <div className="surface-paper proof-blueprint rounded-2xl p-3 space-y-2.5 h-[196px]">
+      <div className="flex items-center justify-between">
+        <span className="font-spec text-[9.5px] font-bold text-[var(--ink-secondary)]">
+          PROOF CROP
+        </span>
+        <span className="font-spec text-[9.5px] text-[var(--proof-red)]">9:41</span>
+      </div>
+      <div className="h-14 w-full rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-paper-sunk)]/45" />
+      <div className="h-9 w-full rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-paper-sunk)]/60" />
+    </div>
+  );
+}
 
 interface LaunchTarget {
   readonly day?: number | undefined;
@@ -202,7 +237,7 @@ export function Splash() {
 
   if (loading && !init) {
     return (
-      <div className="h-full min-h-[512px] w-full">
+      <div style={{ touchAction: 'pan-y' }} className="h-full w-full overflow-hidden">
         <StartCardLoading dateLabel="LOADING" />
       </div>
     );
@@ -210,34 +245,36 @@ export function Splash() {
 
   if (loadError && !init) {
     return (
-      <div className="h-full min-h-[512px] w-full">
-        <ErrorState
-          error={loadError}
-          onPrimary={() => {
-            if (loadError.code === 'missing-post') {
-              void loadIssue(undefined, false);
-            } else {
-              void loadIssue(target.day, target.practice);
+      <div style={{ touchAction: 'pan-y' }} className="h-full w-full overflow-hidden">
+        <Suspense fallback={null}>
+          <LazyErrorState
+            error={loadError}
+            onPrimary={() => {
+              if (loadError.code === 'missing-post') {
+                void loadIssue(undefined, false);
+              } else {
+                void loadIssue(target.day, target.practice);
+              }
+            }}
+            onSecondary={
+              loadError.code !== 'missing-post' && target.day !== undefined
+                ? () => {
+                    void loadIssue(undefined, false);
+                  }
+                : () => {
+                    const sub = getHostContext().subredditName || 'sinspot_daily';
+                    openRedditUrl(`https://www.reddit.com/r/${encodeURIComponent(sub)}/`);
+                  }
             }
-          }}
-          onSecondary={
-            loadError.code !== 'missing-post' && target.day !== undefined
-              ? () => {
-                  void loadIssue(undefined, false);
-                }
-              : () => {
-                  const sub = getHostContext().subredditName || 'sinspot_daily';
-                  openRedditUrl(`https://www.reddit.com/r/${encodeURIComponent(sub)}/`);
-                }
-          }
-        />
+          />
+        </Suspense>
       </div>
     );
   }
 
   if (!init || !screenState) {
     return (
-      <div className="h-full min-h-[512px] w-full">
+      <div style={{ touchAction: 'pan-y' }} className="h-full w-full overflow-hidden">
         <StartCardLoading dateLabel="LOADING" />
       </div>
     );
@@ -248,24 +285,26 @@ export function Splash() {
       className="max-h-[208px] @[640px]:max-h-[262px] overflow-hidden rounded-2xl pointer-events-none select-none"
       aria-hidden="true"
     >
-      <SceneView
-        scene={init.puzzle.scene}
-        compact
-        foundSinIds={foundSinIds}
-        foundSinOrder={foundSinOrder}
-        replayKey={replayKey}
-      />
+      <Suspense fallback={<ScenePreviewFallback />}>
+        <LazySceneView
+          scene={init.puzzle.scene}
+          compact
+          foundSinIds={foundSinIds}
+          foundSinOrder={foundSinOrder}
+          replayKey={replayKey}
+        />
+      </Suspense>
     </div>
   );
 
   return (
-    <div className="h-full min-h-[512px] w-full relative">
+    <div style={{ touchAction: 'pan-y' }} className="h-full w-full relative overflow-hidden">
       <StartCard
         state={screenState}
         replayKey={replayKey}
         previewSlot={previewNode}
         onStart={(event) => {
-          playPaperFlip(getSoundPreference());
+          playFlipIfEnabled();
           const action =
             init.round.status === 'in-progress'
               ? 'resume_audit'
@@ -281,11 +320,11 @@ export function Splash() {
           openExpandedGame(event.nativeEvent, 'game', 'SINSPOT');
         }}
         onPractice={() => {
-          playPaperFlip(getSoundPreference());
+          playFlipIfEnabled();
           void handleOpenArchive();
         }}
         onPlayToday={() => {
-          playPaperFlip(getSoundPreference());
+          playFlipIfEnabled();
           const action = resolveTodayNavigationTarget(init, isDevvitHost());
           if (action.kind === 'permalink') {
             openRedditUrl(action.url);
@@ -298,18 +337,22 @@ export function Splash() {
         }}
       />
 
-      <ArchiveModal
-        open={archiveOpen}
-        currentDay={init.day}
-        loading={archiveLoading}
-        issues={archiveItems}
-        onSelectIssue={(selectedDay) => {
-          playPaperFlip(getSoundPreference());
-          setArchiveOpen(false);
-          void loadIssue(selectedDay, selectedDay !== init.todayDay);
-        }}
-        onClose={() => setArchiveOpen(false)}
-      />
+      {archiveOpen ? (
+        <Suspense fallback={null}>
+          <LazyArchiveModal
+            open={archiveOpen}
+            currentDay={init.day}
+            loading={archiveLoading}
+            issues={archiveItems}
+            onSelectIssue={(selectedDay) => {
+              playFlipIfEnabled();
+              setArchiveOpen(false);
+              void loadIssue(selectedDay, selectedDay !== init.todayDay);
+            }}
+            onClose={() => setArchiveOpen(false)}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

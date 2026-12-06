@@ -23,6 +23,7 @@ export function StrikeMeter({
     <div
       role="status"
       aria-live="polite"
+      aria-atomic="true"
       aria-label={`${clamped} of ${maxStrikes} strikes used`}
       className={`inline-flex items-center gap-1 ${className}`}
     >

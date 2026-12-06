@@ -1,15 +1,20 @@
-import type { MouseEvent, ReactNode } from 'react';
-import type { MockScreenState, SinAnswerItem } from '../fixtures/mockStates';
+import { Suspense, lazy, type MouseEvent, type ReactNode } from 'react';
+import type { MockScreenState } from '../fixtures/mockStates';
 import { Avatar } from './Avatar';
-import {
-  CornerCropMarks,
-  DeviceStatusBar,
-  ProofPen,
-  ProofTile,
-  RedPenOval,
-  RubberStamp,
-  SinspotWordmark,
-} from './ProofMarks';
+import { CornerCropMarks, ProofPen, SinspotWordmark } from './ProofMarksCore';
+
+const LazyDefaultProofCrop = lazy(() =>
+  import('./DefaultProofCrop').then((m) => ({ default: m.DefaultProofCrop })),
+);
+const LazyAlreadyPlayedStrip = lazy(() =>
+  import('./StartCardCompleted').then((m) => ({ default: m.AlreadyPlayedStrip })),
+);
+const LazyCompletedPreviewStamp = lazy(() =>
+  import('./StartCardCompleted').then((m) => ({ default: m.CompletedPreviewStamp })),
+);
+const LazyPracticeBanner = lazy(() =>
+  import('./PracticeBanner').then((m) => ({ default: m.PracticeBanner })),
+);
 
 export interface StartCardProps {
   state: MockScreenState;
@@ -26,85 +31,6 @@ function formatDuration(ms: number): string {
   const mins = Math.floor(totalSec / 60);
   const secs = totalSec % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
-
-export interface PracticeBannerProps {
-  onPlayToday?: ((event: MouseEvent<HTMLButtonElement>) => void) | undefined;
-}
-
-/**
- * Editorial banner shown on older archived issues played in unscored practice mode.
- */
-export function PracticeBanner({ onPlayToday }: PracticeBannerProps) {
-  return (
-    <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] px-2.5 text-xs">
-      <span className="font-spec text-[10.5px] font-bold tracking-wide text-[var(--warning-ochre)] py-1.5">
-        PRACTICE · NOT SCORED
-      </span>
-      <span aria-hidden="true" className="text-[var(--ink-muted)]">
-        ·
-      </span>
-      <button
-        type="button"
-        onClick={onPlayToday}
-        className="min-h-11 inline-flex items-center font-sans-ui text-xs font-medium underline underline-offset-2 text-[var(--ink-primary)] hover:text-[var(--proof-red)] cursor-pointer bg-transparent border-0 p-0"
-      >
-        Play today’s issue
-      </button>
-    </div>
-  );
-}
-
-export interface AlreadyPlayedStripProps {
-  sins: SinAnswerItem[];
-  elapsedMs: number;
-  strikes: number;
-  countdownUtc: string;
-  isSweep: boolean;
-}
-
-/**
- * Collapsed post-play summary strip shown on the inline card once today's round is finished.
- */
-export function AlreadyPlayedStrip({
-  sins,
-  elapsedMs,
-  strikes,
-  countdownUtc,
-  isSweep,
-}: AlreadyPlayedStripProps) {
-  const foundCount = sins.filter((s) => s.found).length;
-
-  return (
-    <div className="surface-paper rounded-xl p-3 space-y-2">
-      <div className="flex items-center justify-between gap-1.5">
-        <span className="font-spec text-[10px] @[640px]:text-[11px] font-bold text-[var(--ink-primary)] whitespace-nowrap">
-          {foundCount}/{sins.length} SINS · {formatDuration(elapsedMs)} · {strikes} STRIKE
-          {strikes === 1 ? '' : 'S'}
-        </span>
-        <span
-          className={`font-spec text-[9.5px] @[640px]:text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border shrink-0 ${
-            isSweep
-              ? 'border-[var(--approval-forest)] bg-[var(--approval-forest-soft)] text-[var(--approval-forest)]'
-              : 'border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] text-[var(--warning-ochre)]'
-          }`}
-        >
-          {isSweep ? 'SINSPOTTED' : 'CLOSED'}
-        </span>
-      </div>
-
-      <div className="flex items-center justify-between gap-2 pt-0.5">
-        <div className="flex items-center gap-1.5">
-          {sins.map((sin) => (
-            <ProofTile key={sin.id} status={sin.found ? 'found' : 'missed'} size="sm" />
-          ))}
-        </div>
-        <span className="font-spec text-[11px] text-[var(--ink-secondary)] whitespace-nowrap">
-          NEXT {countdownUtc}
-        </span>
-      </div>
-    </div>
-  );
 }
 
 export interface StartCardLoadingProps {
@@ -184,87 +110,6 @@ export function StartCardLoading({
       <div className="proof-rule flex items-center justify-between gap-2 text-[10.5px] font-spec text-[var(--ink-muted)] pt-2">
         <span>DRAFTING DESK READY</span>
         <span>00:00 UTC SYNC</span>
-      </div>
-    </div>
-  );
-}
-
-function DefaultProofCrop({
-  state,
-  showFoundMarks,
-  replayKey,
-}: {
-  state: MockScreenState;
-  showFoundMarks: boolean;
-  replayKey: number;
-}) {
-  const isBank = state.puzzle.archetypeId === 'bank-transfer';
-  const foundIds = new Set(state.sins.filter((s) => s.found).map((s) => s.elementId));
-
-  return (
-    <div
-      key={replayKey}
-      className="mock-screen-isolated rounded-xl overflow-hidden border border-[#d6d3cd] bg-[#ffffff] text-[#18181b] shadow-[var(--shadow-device)]"
-    >
-      <DeviceStatusBar polarity={state.puzzle.polarity} />
-      <div className="px-3 pb-3 pt-1 space-y-2">
-        <div className="flex items-center justify-between border-b border-[#eceae4] pb-1.5">
-          <div>
-            <div className="text-[11px] font-bold tracking-tight text-[#18181b]">
-              {isBank ? 'Northstar Bank' : 'Bento & Bowl'}
-            </div>
-            <div className="text-[9.5px] text-[#71717a]">
-              {isBank ? 'Instant transfer · Checking' : 'Delivery in 20–30 min'}
-            </div>
-          </div>
-          <div className="relative inline-flex items-center justify-center">
-            <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-[#f4f4f5] text-[10px] font-bold text-[#3f3f46]">
-              ✎
-            </span>
-            {showFoundMarks && foundIds.has('edit-note-btn') && (
-              <RedPenOval
-                variant={1}
-                animated={false}
-                className="absolute -inset-1.5 w-[calc(100%+12px)] h-[calc(100%+12px)]"
-              />
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-lg bg-[#fafaf9] border border-[#eceae4] p-1.5 space-y-1 text-[10px]">
-          <div className="flex justify-between">
-            <span className="text-[#52525b]">
-              {isBank ? 'Recipient · Maya Lin' : 'Spicy Katsu Bowl'}
-            </span>
-            <span className="font-medium">{isBank ? '$240.00' : '$16.50'}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-[#a1a1aa]">{isBank ? 'Routing fee' : 'Service fee'}</span>
-            <span className="relative text-[#a1a1aa] px-0.5">
-              {isBank ? '$0.00' : '$3.25'}
-              {showFoundMarks && foundIds.has('service-fee-value') && (
-                <RedPenOval
-                  variant={2}
-                  animated={false}
-                  className="absolute -inset-1 w-[calc(100%+8px)] h-[calc(100%+8px)]"
-                />
-              )}
-            </span>
-          </div>
-        </div>
-
-        <div className="relative overflow-visible">
-          <div className="relative rounded-lg bg-[#18181b] text-white text-center font-semibold text-[11px] py-1.5 translate-x-2.5">
-            {isBank ? 'Send $240.00 Now' : 'Place Order · $19.75'}
-            {showFoundMarks && foundIds.has('checkout-cta') && (
-              <RedPenOval
-                variant={0}
-                animated={false}
-                className="absolute -inset-1 w-[calc(100%+8px)] h-[calc(100%+8px)]"
-              />
-            )}
-          </div>
-        </div>
       </div>
     </div>
   );
@@ -366,7 +211,11 @@ export function StartCard({
       {/* Main content area: stacked on <640px, balanced 2-column at >=640px */}
       <div className="my-auto grid grid-cols-1 @[640px]:grid-cols-[1.06fr_0.94fr] gap-4 @[640px]:gap-7 items-center animate-card-settle">
         <div className="space-y-2.5 @[640px]:space-y-3 min-w-0">
-          {state.isPractice && <PracticeBanner onPlayToday={onPlayToday} />}
+          {state.isPractice ? (
+            <Suspense fallback={<div className="h-11" />}>
+              <LazyPracticeBanner onPlayToday={onPlayToday} />
+            </Suspense>
+          ) : null}
 
           <p className="text-[13px] @[640px]:text-[15px] leading-snug text-[var(--ink-primary)] m-0">
             {isCompleted
@@ -375,13 +224,15 @@ export function StartCard({
           </p>
 
           {isCompleted ? (
-            <AlreadyPlayedStrip
-              sins={state.sins}
-              elapsedMs={state.round.elapsedMs}
-              strikes={state.round.strikes}
-              countdownUtc={state.round.countdownUtc}
-              isSweep={isSweep}
-            />
+            <Suspense fallback={<div className="surface-paper rounded-xl p-3 h-[74px]" />}>
+              <LazyAlreadyPlayedStrip
+                sins={state.sins}
+                elapsedMs={state.round.elapsedMs}
+                strikes={state.round.strikes}
+                countdownUtc={state.round.countdownUtc}
+                isSweep={isSweep}
+              />
+            </Suspense>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-2 rounded-full surface-paper pl-1.5 pr-3 py-1 max-w-full">
@@ -441,11 +292,13 @@ export function StartCard({
         <div className="relative px-4 @[640px]:px-3 mt-1 @[640px]:mt-0 max-w-[234px] @[640px]:max-w-[300px] mx-auto w-full">
           <div className="relative -rotate-[1.5deg]">
             {previewSlot ?? (
-              <DefaultProofCrop
-                state={state}
-                showFoundMarks={isCompleted}
-                replayKey={replayKey}
-              />
+              <Suspense fallback={null}>
+                <LazyDefaultProofCrop
+                  state={state}
+                  showFoundMarks={isCompleted}
+                  replayKey={replayKey}
+                />
+              </Suspense>
             )}
             <CornerCropMarks className="z-10" />
             {isCompleted ? (
@@ -454,15 +307,9 @@ export function StartCard({
                   state="idle"
                   className="z-20 absolute -top-3 -left-3 w-7 h-7 pointer-events-none"
                 />
-                <div className="z-20 absolute -bottom-3 -right-2 pointer-events-none">
-                  <RubberStamp
-                    text={isSweep ? 'SINSPOTTED' : 'CLOSED'}
-                    tone={isSweep ? 'red' : 'ochre'}
-                    animated={false}
-                    rotationDeg={-5}
-                    className="scale-[0.62] origin-bottom-right"
-                  />
-                </div>
+                <Suspense fallback={null}>
+                  <LazyCompletedPreviewStamp isSweep={isSweep} />
+                </Suspense>
               </>
             ) : (
               <>

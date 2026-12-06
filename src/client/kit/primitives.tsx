@@ -211,6 +211,16 @@ function ovalVariantForId(id: string): 0 | 1 | 2 {
   return (sum % 3) as 0 | 1 | 2;
 }
 
+function interactiveProps(
+  ctx: RenderContext,
+  node: SceneNode,
+  alwaysInteractive: boolean = false,
+): { readonly tabIndex: 0; readonly role: 'button' } | Record<string, never> {
+  if (!ctx.interactive) return {};
+  if (!alwaysInteractive && !node.role) return {};
+  return { tabIndex: 0, role: 'button' };
+}
+
 function SinOvalMark({ node, ctx }: { node: SceneNode; ctx: RenderContext }) {
   const isFound = Boolean(ctx.foundSinIds?.has(node.id));
   const isCoach = ctx.coachSinId === node.id;
@@ -364,6 +374,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
       return (
         <div
           data-nid={node.id}
+          {...interactiveProps(ctx, node)}
           style={resolveSurfaceStyle(palette, node.surface)}
           className={`min-w-0 flex flex-col ${align} ${GAP_CLASSES[node.gap ?? 'sm']} ${PAD_CLASSES[node.padding ?? 'none']} ${RADIUS_CLASSES[node.radius ?? 'md']} ${relClass} ${sClass}`}
         >
@@ -396,6 +407,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
       return (
         <div
           data-nid={node.id}
+          {...interactiveProps(ctx, node)}
           style={resolveSurfaceStyle(palette, node.surface)}
           className={`min-w-0 flex ${node.wrap ? 'flex-wrap' : 'flex-nowrap'} ${align} ${justify} ${GAP_CLASSES[node.gap ?? 'sm']} ${PAD_CLASSES[node.padding ?? 'none']} ${RADIUS_CLASSES[node.radius ?? 'md']} ${relClass} ${rowInteractive} ${missClass} ${sClass}`}
         >
@@ -508,6 +520,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
       return (
         <span
           data-nid={node.id}
+          {...interactiveProps(ctx, node)}
           style={{ color: resolveToneColor(palette, node.tone, lowContrast) }}
           className={`block min-w-0 ${variantClass} ${weightClass} ${alignClass} ${node.truncate ? 'truncate' : ''} ${relClass} ${missClass} ${sClass}`}
         >
@@ -581,7 +594,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
         <div
           data-nid={node.id}
           role="button"
-          tabIndex={0}
+          tabIndex={ctx.interactive ? 0 : undefined}
           style={{
             backgroundColor: bg,
             color: fg,
@@ -621,7 +634,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
       return (
         <span
           data-nid={node.id}
-          role={node.interactive ? 'button' : undefined}
+          {...interactiveProps(ctx, node, Boolean(node.interactive))}
           aria-label={node.label}
           style={{ backgroundColor: bg, color: fg }}
           className={`relative inline-flex items-center justify-center rounded-lg shrink-0 ${boxClass} ${
@@ -661,6 +674,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
       return (
         <div
           data-nid={node.id}
+          {...interactiveProps(ctx, node)}
           style={{
             border: `1px solid ${palette.border}`,
             backgroundColor: node.art === 'barcode' ? palette.surface : palette.surfaceSubtle,
@@ -692,7 +706,11 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
     case 'input': {
       const pulseCheck = alive && (node.id === 'sc-promo-input' || node.id === 'sf-email-input');
       return (
-        <div data-nid={node.id} className={`relative space-y-1 ${tapClass} ${missClass} ${sClass}`}>
+        <div
+          data-nid={node.id}
+          {...interactiveProps(ctx, node, true)}
+          className={`relative space-y-1 ${tapClass} ${missClass} ${sClass}`}
+        >
           {node.label ? (
             <div
               style={{ color: resolveToneColor(palette, 'secondary', lowContrast) }}
@@ -763,6 +781,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
       return (
         <span
           data-nid={node.id}
+          {...interactiveProps(ctx, node, true)}
           style={{
             backgroundColor: bg,
             color: fg,
@@ -803,6 +822,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
       return (
         <div
           data-nid={node.id}
+          {...interactiveProps(ctx, node)}
           style={{
             backgroundColor: palette.accentSoft,
             color: palette.accent,
@@ -868,6 +888,8 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
       return (
         <div
           data-nid={node.id}
+          {...interactiveProps(ctx, node, true)}
+          aria-checked={node.checked}
           className={`relative flex items-center justify-between gap-3 py-0.5 ${tapClass} ${missClass} ${sClass}`}
         >
           <div className="min-w-0">
@@ -955,6 +977,7 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
       return (
         <div
           data-nid={node.id}
+          {...interactiveProps(ctx, node, true)}
           style={{
             backgroundColor: palette.surfaceSubtle,
             border: `1px solid ${palette.border}`,
