@@ -75,6 +75,8 @@ export interface UserSummary {
   readonly username: string;
   readonly displayName: string;
   readonly avatarSeed: string;
+  readonly avatarUrl?: string | null | undefined;
+  readonly flairLabel?: string | null | undefined;
   readonly streak: number;
   readonly bestStreak: number;
   readonly lastDay?: number | null | undefined;

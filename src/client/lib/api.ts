@@ -131,9 +131,11 @@ function buildPremiseCopy(puzzle: PublicPuzzlePayload): string {
 }
 
 function formatFlairLabel(streak: number): string | null {
-  if (streak >= 30) return `30d+ Archivist`;
-  if (streak >= 7) return `${streak}d Auditor`;
-  if (streak >= 3) return `${streak}d Streak`;
+  if (streak >= 30) return '🔍 Month';
+  if (streak >= 14) return '🔍 Fortnight';
+  if (streak >= 7) return '🔍 Week streak';
+  if (streak >= 3) return '🔍 Sharp eye';
+  if (streak >= 1) return '🔍 Sinspoter';
   return null;
 }
 
@@ -202,12 +204,14 @@ export function initResponseToScreenState(
     },
     user: {
       username: init.user.authenticated ? init.user.username : null,
-      avatarUrl: null,
+      avatarUrl: init.user.authenticated ? (init.user.avatarUrl ?? null) : null,
       loggedIn: init.user.authenticated,
       streak: init.user.streak,
       bestStreak: init.user.bestStreak,
       plays: init.user.totalPlayed,
-      flairLabel: init.user.authenticated ? formatFlairLabel(init.user.streak) : null,
+      flairLabel: init.user.authenticated
+        ? (init.user.flairLabel ?? formatFlairLabel(init.user.streak))
+        : null,
     },
     round: {
       status: mapRoundStatus(init.round.status, options.treatReadyAsPlaying),

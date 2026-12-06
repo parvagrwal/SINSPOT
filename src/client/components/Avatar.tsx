@@ -43,6 +43,12 @@ function getToneClass(username: string | null): string {
   return TONE_SWATCHES[idx] ?? TONE_SWATCHES[0];
 }
 
+function isSafeAvatarUrl(url: string | null | undefined): url is string {
+  if (!url) return false;
+  const trimmed = url.trim();
+  return /^https?:\/\//i.test(trimmed);
+}
+
 /**
  * User avatar with resilient initials fallback on missing URL or CSP/network error.
  */
@@ -54,15 +60,22 @@ export function Avatar({
 }: AvatarProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
-  const showImage = Boolean(avatarUrl) && failedUrl !== avatarUrl;
+  const safeUrl = isSafeAvatarUrl(avatarUrl) ? avatarUrl.trim() : null;
+  const showImage = Boolean(safeUrl) && failedUrl !== safeUrl;
   const label = username ? `u/${username}` : 'Guest reviewer';
 
-  if (showImage && avatarUrl) {
+  if (showImage && safeUrl) {
     return (
       <img
-        src={avatarUrl}
+        src={safeUrl}
         alt={label}
-        onError={() => setFailedUrl(avatarUrl)}
+        referrerPolicy="no-referrer"
+        onError={() => setFailedUrl(safeUrl)}
+        onLoad={(e) => {
+          if (e.currentTarget.naturalWidth === 0) {
+            setFailedUrl(safeUrl);
+          }
+        }}
         className={`rounded-full object-cover border border-[var(--border-strong)] shrink-0 ${SIZE_CLASSES[size]} ${className}`}
       />
     );

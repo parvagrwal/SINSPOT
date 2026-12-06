@@ -35,6 +35,7 @@ import {
   type GeneratedSin,
 } from './generator';
 import { normalizeRedditPermalink, resolveEffectiveTodayDay } from './post';
+import { flairForStreak, syncStreakFlairSilent } from './flair';
 import type { RedditApi } from './reddit';
 import {
   applyFinish,
@@ -79,6 +80,7 @@ interface ResolvedActor {
   readonly username: string;
   readonly displayName: string;
   readonly avatarSeed: string;
+  readonly avatarUrl: string | null;
   readonly unsavedGuestNotice: boolean;
 }
 
@@ -211,11 +213,20 @@ function sanitizeGuestToken(raw: string | undefined): string | null {
 async function resolveActor(
   redditApi: RedditApi,
   guestToken?: string,
+  options?: { readonly includeAvatar?: boolean },
 ): Promise<ResolvedActor> {
   const ctx = redditApi.getContext();
   if (ctx.userId) {
     const resolvedUsername =
       (await redditApi.getCurrentUsername()) ?? ctx.username ?? 'auditor';
+    let avatarUrl: string | null = ctx.snoovatar ?? null;
+    if (!avatarUrl && options?.includeAvatar) {
+      try {
+        avatarUrl = await redditApi.getSnoovatarUrl(resolvedUsername);
+      } catch {
+        avatarUrl = null;
+      }
+    }
     return {
       authenticated: true,
       persistActorId: ctx.userId,
@@ -223,6 +234,7 @@ async function resolveActor(
       username: resolvedUsername,
       displayName: `u/${resolvedUsername}`,
       avatarSeed: resolvedUsername,
+      avatarUrl,
       unsavedGuestNotice: false,
     };
   }
@@ -241,6 +253,7 @@ async function resolveActor(
     username: 'guest',
     displayName: 'Guest Auditor',
     avatarSeed: ctx.loid ?? cleanGuest ?? 'guest',
+    avatarUrl: null,
     unsavedGuestNotice: true,
   };
 }
@@ -259,6 +272,8 @@ function userRecordToSummary(
       username: actor.username,
       displayName: actor.displayName,
       avatarSeed: actor.avatarSeed,
+      avatarUrl: null,
+      flairLabel: null,
       streak: 0,
       bestStreak: 0,
       lastDay: null,
@@ -274,6 +289,8 @@ function userRecordToSummary(
     username: actor.username,
     displayName: actor.displayName,
     avatarSeed: actor.avatarSeed,
+    avatarUrl: actor.avatarUrl,
+    flairLabel: flairForStreak(rec.streak),
     streak: rec.streak,
     bestStreak: rec.bestStreak,
     lastDay: rec.lastDay,
@@ -306,6 +323,8 @@ async function buildUserSummary(
       username: actor.username,
       displayName: actor.displayName,
       avatarSeed: actor.avatarSeed,
+      avatarUrl: actor.avatarUrl,
+      flairLabel: null,
       streak: 0,
       bestStreak: 0,
       lastDay: null,
@@ -588,7 +607,7 @@ export async function handleInit(
     options?.queryPractice === '1' ||
     targetDay !== todayDay;
 
-  const actor = await resolveActor(deps.reddit, options?.guestToken);
+  const actor = await resolveActor(deps.reddit, options?.guestToken, { includeAvatar: true });
   const puzzle = puzzleForDay(targetDay);
 
   const loadedSession = actor.persistActorId
@@ -691,6 +710,7 @@ export async function handleTap(
 
   let saved = true;
   let updatedRecord: StoredUserRecord | null = null;
+  let responseActor = actor;
   if (completedNow) {
     const persistence = await persistRoundCompletion(deps.kv, {
       persistActorId: actor.persistActorId,
@@ -702,6 +722,30 @@ export async function handleTap(
     });
     saved = persistence.saved;
     updatedRecord = persistence.userRecord;
+    if (!actor.avatarUrl && actor.authenticated) {
+      try {
+        const fetchedAvatar = await deps.reddit.getSnoovatarUrl(actor.username);
+        if (fetchedAvatar) {
+          responseActor = { ...actor, avatarUrl: fetchedAvatar };
+        }
+      } catch {
+        // Safe fallback to initials avatar
+      }
+    }
+    if (
+      !isPractice &&
+      actor.authenticated &&
+      updatedRecord &&
+      updatedRecord.lastDay === req.day &&
+      updatedRecord.streak >= 1
+    ) {
+      await syncStreakFlairSilent({
+        redditApi: deps.reddit,
+        subredditName: deps.reddit.getContext().subredditName,
+        username: actor.username,
+        streak: updatedRecord.streak,
+      });
+    }
   } else if (actor.persistActorId) {
     try {
       await saveSession(deps.kv, actor.persistActorId, transition.session, isPractice);
@@ -714,8 +758,8 @@ export async function handleTap(
   }
 
   const [user, community] = await Promise.all([
-    buildUserSummary(deps.kv, actor, updatedRecord),
-    buildCommunitySummary(deps.kv, puzzle, actor),
+    buildUserSummary(deps.kv, responseActor, updatedRecord),
+    buildCommunitySummary(deps.kv, puzzle, responseActor),
   ]);
 
   const completed = isTerminalStatus(transition.session.status);
@@ -755,7 +799,7 @@ export async function handleFinish(
 
   const req = parsed.data;
   const isPractice = Boolean(req.practice) || req.day !== todayDay;
-  const actor = await resolveActor(deps.reddit, guestToken);
+  const actor = await resolveActor(deps.reddit, guestToken, { includeAvatar: true });
   const puzzle = puzzleForDay(req.day);
 
   const existing = actor.persistActorId
@@ -782,6 +826,20 @@ export async function handleFinish(
     });
     saved = persistence.saved;
     updatedRecord = persistence.userRecord;
+    if (
+      !isPractice &&
+      actor.authenticated &&
+      updatedRecord &&
+      updatedRecord.lastDay === req.day &&
+      updatedRecord.streak >= 1
+    ) {
+      await syncStreakFlairSilent({
+        redditApi: deps.reddit,
+        subredditName: deps.reddit.getContext().subredditName,
+        username: actor.username,
+        streak: updatedRecord.streak,
+      });
+    }
   }
 
   const [user, community] = await Promise.all([
