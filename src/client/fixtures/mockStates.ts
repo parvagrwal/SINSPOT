@@ -115,7 +115,12 @@ export interface MockCommunityStats {
   totalSins: number;
   mostMissedTitle: string | null;
   mostMissedPct: number | null;
-  leaders: Array<{ rank: number; username: string; timeMs: number }>;
+  leaders: Array<{
+    rank: number;
+    username: string;
+    timeMs: number;
+    isCurrentUser?: boolean | undefined;
+  }>;
   userVoteId: string | null;
 }
 

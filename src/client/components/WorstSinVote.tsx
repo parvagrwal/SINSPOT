@@ -3,7 +3,7 @@ import type { SinAnswerItem } from '../fixtures/mockStates';
 export interface WorstSinVoteProps {
   sins: SinAnswerItem[];
   userVoteId: string | null;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   onVote?: ((sinId: string) => void) | undefined;
   className?: string;
 }
@@ -26,9 +26,10 @@ export function WorstSinVote({
         <span className="font-spec text-[10.5px] uppercase tracking-wide text-[var(--ink-secondary)]">
           Which sin annoyed you most?
         </span>
-        {totalVotes > 0 ? (
+        {totalVotes > 0 || userVoteId ? (
           <span className="font-spec text-[10.5px] text-[var(--ink-muted)]">
-            {totalVotes} {totalVotes === 1 ? 'VOTE' : 'VOTES'}
+            {totalVotes > 0 ? `${totalVotes} ${totalVotes === 1 ? 'VOTE' : 'VOTES'}` : ''}
+            {userVoteId && disabled ? (totalVotes > 0 ? ' · VOTED' : 'VOTED') : ''}
           </span>
         ) : null}
       </div>
@@ -48,7 +49,9 @@ export function WorstSinVote({
               className={`btn-press relative w-full min-h-11 rounded-lg border text-left px-3 py-2 overflow-hidden cursor-pointer disabled:cursor-default ${
                 isSelected
                   ? 'border-[var(--proof-red)] bg-[var(--bg-paper-elevated)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] hover:border-[var(--border-strong)]'
+                  : disabled
+                    ? 'border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] hover:border-[var(--border-strong)]'
               }`}
             >
               <span

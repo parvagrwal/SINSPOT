@@ -14,6 +14,8 @@ import type {
   SubscribeResponse,
   TapRequest,
   TapResponse,
+  VoteRequest,
+  VoteResponse,
 } from '../../shared/api';
 import { getProductPalette, type ProductScene, type SceneNode } from '../../shared/scene';
 import type { ArchiveIssueItem } from '../components/ArchiveModal';
@@ -238,6 +240,7 @@ export function initResponseToScreenState(
         rank: entry.rank,
         username: entry.username,
         timeMs: entry.elapsedMs,
+        ...(entry.isCurrentUser ? { isCurrentUser: true } : {}),
       })),
       userVoteId:
         options.userVoteId !== undefined ? options.userVoteId : init.community.userVoteId,
@@ -296,6 +299,22 @@ export function mergeHintResponse(prev: InitResponse, hint: HintResponse): InitR
   return {
     ...prev,
     round: hint.round,
+  };
+}
+
+/**
+ * Merge a `VoteResponse` payload into the current client `InitResponse` snapshot.
+ */
+export function mergeVoteResponse(prev: InitResponse, vote: VoteResponse): InitResponse {
+  if (prev.puzzle.day !== vote.day) return prev;
+  return {
+    ...prev,
+    community: {
+      ...prev.community,
+      userVoteId: vote.userVoteId,
+      votesBySin: vote.votesBySin,
+      totalVotes: vote.totalVotes,
+    },
   };
 }
 
@@ -573,5 +592,16 @@ export async function postSubscribe(): Promise<SubscribeResponse> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({}),
+  });
+}
+
+/**
+ * Cast the player's once-per-day worst-sin vote via `POST /api/vote`.
+ */
+export async function postVote(body: VoteRequest): Promise<VoteResponse> {
+  return requestJson<VoteResponse>('/api/vote', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
   });
 }

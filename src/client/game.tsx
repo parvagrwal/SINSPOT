@@ -22,10 +22,12 @@ import {
   mergeFinishResponse,
   mergeHintResponse,
   mergeTapResponse,
+  mergeVoteResponse,
   postFinish,
   postHint,
   postSubscribe,
   postTap,
+  postVote,
   readNodeLabelFromScene,
   resolveCommentsPermalink,
   resolveTodayNavigationTarget,
@@ -93,12 +95,14 @@ export function App() {
   const [copied, setCopied] = useState<boolean>(false);
   const [subscribed, setSubscribed] = useState<boolean>(false);
   const [subscribing, setSubscribing] = useState<boolean>(false);
+  const [voting, setVoting] = useState<boolean>(false);
   const [roundSaved, setRoundSaved] = useState<boolean>(true);
 
   const requestIdRef = useRef<number>(0);
   const tapInFlightRef = useRef<boolean>(false);
   const hintInFlightRef = useRef<boolean>(false);
   const finishInFlightRef = useRef<boolean>(false);
+  const voteInFlightRef = useRef<boolean>(false);
   const lastTapTimestampRef = useRef<number>(0);
   const activeIdleMsRef = useRef<number>(0);
   const copyTimerRef = useRef<number | null>(null);
@@ -108,6 +112,8 @@ export function App() {
       setInit(res);
       setLoadError(null);
       setSubscribed(res.user.subscribed);
+      setVoting(false);
+      voteInFlightRef.current = false;
       setRoundSaved(true);
       setShowCoachMark(
         shouldShowFirstRunCoachMark(
@@ -498,6 +504,32 @@ export function App() {
     }
   }, [subscribing, subscribed]);
 
+  const handleVoteSin = useCallback(
+    async (sinId: string) => {
+      if (!init || voteInFlightRef.current || init.community.userVoteId) return;
+      const targetDay = init.puzzle.day;
+      voteInFlightRef.current = true;
+      setVoting(true);
+      try {
+        const res = await postVote({ day: targetDay, sinId });
+        setInit((prev) => (prev ? mergeVoteResponse(prev, res) : prev));
+        if (res.userVoteId !== sinId) {
+          notifyToast('Your vote for this issue was already locked in.');
+        }
+      } catch (err) {
+        if (err instanceof ApiClientError && err.status === 401) {
+          notifyToast('Sign in to Reddit or enable cookies to vote.');
+        } else {
+          notifyToast('Could not submit your vote right now.');
+        }
+      } finally {
+        voteInFlightRef.current = false;
+        setVoting(false);
+      }
+    },
+    [init],
+  );
+
   if (loading && !init) {
     return (
       <div className="h-screen w-full overflow-hidden">
@@ -548,6 +580,7 @@ export function App() {
           subscribed={subscribed}
           subscribing={subscribing}
           symbolsMode={symbolsMode}
+          voteDisabled={voting || Boolean(init.community.userVoteId)}
           archiveIssues={archiveItems}
           onToggleSymbols={() => setSymbolsMode((v) => !v)}
           onCopyResult={() => {
@@ -565,8 +598,8 @@ export function App() {
               notifyToast('Open SINSPOT inside Reddit to sign in and save your streak.');
             }
           }}
-          onVoteSin={() => {
-            notifyToast('Community sin voting unlocks in Phase D/E.');
+          onVoteSin={(sinId) => {
+            void handleVoteSin(sinId);
           }}
           onSelectArchiveIssue={(selectedDay) => {
             playPaperFlip(soundEnabled);

@@ -14,6 +14,8 @@ import type {
   TapResponse,
   TodayPostLink,
   UserSummary,
+  VoteRequest,
+  VoteResponse,
 } from '../../shared/api';
 import {
   ARCHIVE_LIMIT,
@@ -45,7 +47,11 @@ import {
   isTerminalStatus,
   toRoundSnapshot,
 } from './session';
-import { computeCommunitySummary, persistRoundCompletion } from './stats';
+import {
+  castWorstSinVote,
+  computeCommunitySummary,
+  persistRoundCompletion,
+} from './stats';
 import {
   loadPostIdForDay,
   loadPostMetaById,
@@ -61,7 +67,7 @@ import {
 
 export interface RouteErrorResult {
   readonly ok: false;
-  readonly status: 400 | 409;
+  readonly status: 400 | 401 | 409;
   readonly code: ApiErrorCode;
   readonly message: string;
 }
@@ -339,10 +345,15 @@ async function buildUserSummary(
 
 async function buildCommunitySummary(
   kv: Kv,
+  redditApi: RedditApi,
   puzzle: GeneratedPuzzle,
   actor: ResolvedActor,
 ): Promise<CommunitySummary> {
-  return computeCommunitySummary(kv, puzzle, actor.userId);
+  return computeCommunitySummary(kv, puzzle, actor.persistActorId, {
+    redditApi,
+    currentUserId: actor.userId,
+    currentUsername: actor.authenticated ? actor.username : null,
+  });
 }
 
 async function buildArchiveList(
@@ -512,6 +523,40 @@ export function parseHintPayload(
   };
 }
 
+export function parseVotePayload(
+  body: unknown,
+  todayDay: number,
+): ServiceResult<VoteRequest> {
+  if (!body || typeof body !== 'object') {
+    return {
+      ok: false,
+      status: 400,
+      code: 'BAD_REQUEST',
+      message: 'Request body must be a JSON object.',
+    };
+  }
+  const obj = body as Record<string, unknown>;
+  const dayRes = validateDayNumber(obj.day, todayDay);
+  if (!dayRes.ok) return dayRes;
+
+  if (typeof obj.sinId !== 'string' || !obj.sinId.trim()) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'BAD_REQUEST',
+      message: 'sinId must be a non-empty string.',
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      day: dayRes.data,
+      sinId: obj.sinId.trim(),
+    },
+  };
+}
+
 async function resolveTodayPostLink(
   kv: Kv,
   redditApi: RedditApi,
@@ -617,7 +662,7 @@ export async function handleInit(
 
   const [user, community, archive, todayPost] = await Promise.all([
     buildUserSummary(deps.kv, actor),
-    buildCommunitySummary(deps.kv, puzzle, actor),
+    buildCommunitySummary(deps.kv, deps.reddit, puzzle, actor),
     buildArchiveList(deps.kv, actor, todayDay),
     resolveTodayPostLink(
       deps.kv,
@@ -759,7 +804,7 @@ export async function handleTap(
 
   const [user, community] = await Promise.all([
     buildUserSummary(deps.kv, responseActor, updatedRecord),
-    buildCommunitySummary(deps.kv, puzzle, responseActor),
+    buildCommunitySummary(deps.kv, deps.reddit, puzzle, responseActor),
   ]);
 
   const completed = isTerminalStatus(transition.session.status);
@@ -844,7 +889,7 @@ export async function handleFinish(
 
   const [user, community] = await Promise.all([
     buildUserSummary(deps.kv, actor, updatedRecord),
-    buildCommunitySummary(deps.kv, puzzle, actor),
+    buildCommunitySummary(deps.kv, deps.reddit, puzzle, actor),
   ]);
 
   return {
@@ -953,6 +998,58 @@ export async function handleSubscribe(
       type: 'subscribe',
       subscribed: false,
       fallbackUrl: subRes.fallbackUrl ?? fallbackSubUrl,
+    },
+  };
+}
+
+/**
+ * Record the player's once-per-day worst-sin poll vote and return updated community tallies.
+ */
+export async function handleVote(
+  deps: { readonly kv: Kv; readonly reddit: RedditApi },
+  rawBody: unknown,
+  nowMs: number = Date.now(),
+  guestToken?: string,
+): Promise<ServiceResult<VoteResponse>> {
+  const todayDay = await resolveTodayDay(deps.reddit, nowMs);
+  const parsed = parseVotePayload(rawBody, todayDay);
+  if (!parsed.ok) return parsed;
+
+  const req = parsed.data;
+  const puzzle = puzzleForDay(req.day);
+  if (!puzzle.sins.some((sin) => sin.id === req.sinId)) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'BAD_REQUEST',
+      message: 'Unknown sinId for the requested issue.',
+    };
+  }
+
+  const actor = await resolveActor(deps.reddit, guestToken);
+  if (!actor.persistActorId) {
+    return {
+      ok: false,
+      status: 401,
+      code: 'UNAUTHORIZED',
+      message: 'Sign in or use an active browser session to cast a vote.',
+    };
+  }
+
+  const voteRes = await castWorstSinVote(deps.kv, {
+    day: req.day,
+    sinId: req.sinId,
+    voterKey: actor.persistActorId,
+  });
+
+  return {
+    ok: true,
+    data: {
+      type: 'vote',
+      day: req.day,
+      userVoteId: voteRes.userVoteId,
+      votesBySin: voteRes.votesBySin,
+      totalVotes: voteRes.totalVotes,
     },
   };
 }

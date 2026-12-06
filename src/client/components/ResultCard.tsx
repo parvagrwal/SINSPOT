@@ -16,6 +16,7 @@ export interface ResultCardProps {
   subscribed?: boolean;
   subscribing?: boolean;
   symbolsMode?: boolean;
+  voteDisabled?: boolean | undefined;
   archiveIssues?: ArchiveIssueItem[] | undefined;
   onToggleSymbols?: (() => void) | undefined;
   onCopyResult?: (() => void) | undefined;
@@ -62,6 +63,7 @@ export function ResultCard({
   subscribed = false,
   subscribing = false,
   symbolsMode: controlledSymbols,
+  voteDisabled = false,
   archiveIssues,
   onToggleSymbols,
   onCopyResult,
@@ -315,6 +317,7 @@ export function ResultCard({
             <WorstSinVote
               sins={state.sins}
               userVoteId={state.community.userVoteId}
+              disabled={voteDisabled}
               onVote={onVoteSin}
             />
 

@@ -32,6 +32,11 @@ export function LeadersRow({ leaders, className = '' }: LeadersRowProps) {
             <span className="font-medium truncate text-[var(--ink-primary)]">
               u/{entry.username}
             </span>
+            {entry.isCurrentUser ? (
+              <span className="font-spec text-[9.5px] uppercase tracking-wide text-[var(--proof-red)] shrink-0">
+                you
+              </span>
+            ) : null}
             <span className="font-spec text-[11px] font-bold text-[var(--approval-forest)]">
               {formatDuration(entry.timeMs)}
             </span>

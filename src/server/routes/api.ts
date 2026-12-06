@@ -9,16 +9,9 @@ import {
   handleInit,
   handleSubscribe,
   handleTap,
+  handleVote,
   type RouteErrorResult,
 } from '../core/validate';
-
-function notImplemented(endpoint: string): ApiErrorResponse {
-  return {
-    type: 'error',
-    code: 'NOT_IMPLEMENTED',
-    message: `${endpoint} will be wired in Phase D/E.`,
-  };
-}
 
 function errorPayload(err: RouteErrorResult): ApiErrorResponse {
   return {
@@ -138,7 +131,27 @@ export function createApiRoutes(getDeps: () => ServerDeps = getDevvitDeps): Hono
     return c.json(result.data, 200);
   });
 
-  router.post('/vote', (c) => c.json(notImplemented('POST /api/vote'), 501));
+  router.post('/vote', async (c) => {
+    const parsedBody = await parseJsonBody(c);
+    if (!parsedBody.ok) {
+      return c.json<ApiErrorResponse>(
+        { type: 'error', code: 'BAD_REQUEST', message: 'Invalid JSON request body.' },
+        400,
+      );
+    }
+    const deps = getDeps();
+    const now = deps.nowMs ? deps.nowMs() : Date.now();
+    const result = await handleVote(
+      deps,
+      parsedBody.body,
+      now,
+      c.req.header('x-sinspot-guest'),
+    );
+    if (!result.ok) {
+      return c.json(errorPayload(result), result.status);
+    }
+    return c.json(result.data, 200);
+  });
   router.post('/subscribe', async (c) => {
     const deps = getDeps();
     const result = await handleSubscribe(deps, c.req.header('x-sinspot-guest'));
