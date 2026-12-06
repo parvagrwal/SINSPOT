@@ -68,7 +68,7 @@ import {
 
 export interface RouteErrorResult {
   readonly ok: false;
-  readonly status: 400 | 401 | 409;
+  readonly status: 400 | 401 | 409 | 503;
   readonly code: ApiErrorCode;
   readonly message: string;
 }
@@ -571,12 +571,16 @@ async function resolveTodayPostLink(
   if (!todayPostId && currentPostId && currentPostDataDay === todayDay) {
     const rawPermalink = await redditApi.getPostPermalink(currentPostId);
     const normalized = normalizeRedditPermalink(rawPermalink, subredditName, currentPostId);
-    await savePostMeta(kv, {
-      day: todayDay,
-      postId: currentPostId,
-      permalink: normalized,
-      createdAtMs: nowMs,
-    });
+    try {
+      await savePostMeta(kv, {
+        day: todayDay,
+        postId: currentPostId,
+        permalink: normalized,
+        createdAtMs: nowMs,
+      });
+    } catch (error) {
+      console.error('[validate] Failed to cache today post meta:', error);
+    }
     return {
       day: todayDay,
       postId: currentPostId,
@@ -597,12 +601,16 @@ async function resolveTodayPostLink(
 
   const rawPermalink = await redditApi.getPostPermalink(todayPostId);
   const normalized = normalizeRedditPermalink(rawPermalink, subredditName, todayPostId);
-  await savePostMeta(kv, {
-    day: todayDay,
-    postId: todayPostId,
-    permalink: normalized,
-    createdAtMs: nowMs,
-  });
+  try {
+    await savePostMeta(kv, {
+      day: todayDay,
+      postId: todayPostId,
+      permalink: normalized,
+      createdAtMs: nowMs,
+    });
+  } catch (error) {
+    console.error('[validate] Failed to backfill today post meta:', error);
+  }
 
   return {
     day: todayDay,
@@ -938,7 +946,11 @@ export async function handleHint(
 
   const transition = applyHint(current, puzzle);
   if (actor.persistActorId && transition.session !== current) {
-    await saveSession(deps.kv, actor.persistActorId, transition.session, isPractice);
+    try {
+      await saveSession(deps.kv, actor.persistActorId, transition.session, isPractice);
+    } catch (error) {
+      console.error('[validate] Failed to save hint session state:', error);
+    }
   }
 
   return {
@@ -1038,22 +1050,32 @@ export async function handleVote(
     };
   }
 
-  const voteRes = await castWorstSinVote(deps.kv, {
-    day: req.day,
-    sinId: req.sinId,
-    voterKey: actor.persistActorId,
-  });
-
-  return {
-    ok: true,
-    data: {
-      type: 'vote',
+  try {
+    const voteRes = await castWorstSinVote(deps.kv, {
       day: req.day,
-      userVoteId: voteRes.userVoteId,
-      votesBySin: voteRes.votesBySin,
-      totalVotes: voteRes.totalVotes,
-    },
-  };
+      sinId: req.sinId,
+      voterKey: actor.persistActorId,
+    });
+
+    return {
+      ok: true,
+      data: {
+        type: 'vote',
+        day: req.day,
+        userVoteId: voteRes.userVoteId,
+        votesBySin: voteRes.votesBySin,
+        totalVotes: voteRes.totalVotes,
+      },
+    };
+  } catch (error) {
+    console.error('[validate] Failed to record worst-sin vote:', error);
+    return {
+      ok: false,
+      status: 503,
+      code: 'RATE_LIMITED',
+      message: 'Voting storage is temporarily busy. Please try again shortly.',
+    };
+  }
 }
 
 /**

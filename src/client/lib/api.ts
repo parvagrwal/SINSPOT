@@ -16,7 +16,7 @@ import type {
 } from '../../shared/api';
 import type { ProductScene, SceneNode } from '../../shared/scene';
 import type { MockTapFeedback } from '../fixtures/mockStates';
-import { isRoundCompletedStatus, requestJson } from './api-core';
+import { ApiClientError, isRoundCompletedStatus, requestJson } from './api-core';
 import type { HostContextSnapshot } from './host';
 
 export {
@@ -181,6 +181,33 @@ export function buildTapFeedback(tap: TapResponse): MockTapFeedback | undefined 
     };
   }
   return undefined;
+}
+
+/**
+ * Determine whether a failed tap request represents a transient network or 5xx error worth retrying.
+ */
+export function shouldRetryTapError(err: unknown): boolean {
+  if (err instanceof ApiClientError) {
+    return err.code === 'NETWORK_ERROR' || err.status >= 500;
+  }
+  return true;
+}
+
+/**
+ * Build a non-penalizing retry prompt when a tap request could not reach the server.
+ */
+export function buildRetryTapFeedback(nid: string, err: unknown): MockTapFeedback {
+  const detail =
+    err instanceof Error && err.message && !shouldRetryTapError(err)
+      ? err.message
+      : 'Connection hiccup — retry that tap with no strike penalty.';
+  return {
+    kind: 'retry',
+    headline: 'Tap didn’t reach the desk',
+    spec: 'RETRY TAP',
+    detail,
+    targetElementId: nid,
+  };
 }
 
 function formatElapsedMmSs(ms: number): string {

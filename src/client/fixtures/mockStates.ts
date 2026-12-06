@@ -125,7 +125,7 @@ export interface MockCommunityStats {
 }
 
 export interface MockTapFeedback {
-  kind: 'hit' | 'miss';
+  kind: 'hit' | 'miss' | 'retry';
   headline: string;
   spec?: string;
   detail: string;

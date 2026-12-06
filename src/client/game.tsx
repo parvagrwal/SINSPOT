@@ -4,7 +4,7 @@ import './game-effects.css';
 import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HINT_IDLE_MS, TAP_DEBOUNCE_MS } from '../shared/config';
-import type { InitResponse } from '../shared/api';
+import type { InitResponse, TapResponse } from '../shared/api';
 import { ErrorState } from './components/ErrorState';
 import { PlayStage } from './components/PlayStage';
 import { ResultCard } from './components/ResultCard';
@@ -15,6 +15,7 @@ import {
   ApiClientError,
   archiveSummaryToItems,
   buildLiveShareText,
+  buildRetryTapFeedback,
   buildTapFeedback,
   fetchArchive,
   fetchInit,
@@ -33,6 +34,7 @@ import {
   readNodeLabelFromScene,
   resolveCommentsPermalink,
   resolveTodayNavigationTarget,
+  shouldRetryTapError,
   toMockErrorNotice,
 } from './lib/api';
 import { copyTextWithFallback } from './lib/clipboard';
@@ -111,6 +113,7 @@ export function App() {
   const hintInFlightRef = useRef<boolean>(false);
   const finishInFlightRef = useRef<boolean>(false);
   const voteInFlightRef = useRef<boolean>(false);
+  const pendingRetryNidRef = useRef<string | null>(null);
   const lastTapTimestampRef = useRef<number>(0);
   const activeIdleMsRef = useRef<number>(0);
   const copyTimerRef = useRef<number | null>(null);
@@ -125,6 +128,7 @@ export function App() {
       setSubscribed(res.user.subscribed);
       setVoting(false);
       voteInFlightRef.current = false;
+      pendingRetryNidRef.current = null;
       setRoundSaved(true);
       if (!appReadyReportedRef.current) {
         appReadyReportedRef.current = true;
@@ -312,12 +316,12 @@ export function App() {
   );
 
   const handleTapElement = useCallback(
-    async (nid: string) => {
+    async (nid: string, options?: { bypassDebounce?: boolean }) => {
       if (!init || isRoundCompletedStatus(init.round.status)) return;
       if (tapInFlightRef.current) return;
 
       const now = Date.now();
-      if (now - lastTapTimestampRef.current < TAP_DEBOUNCE_MS) {
+      if (!options?.bypassDebounce && now - lastTapTimestampRef.current < TAP_DEBOUNCE_MS) {
         return;
       }
       lastTapTimestampRef.current = now;
@@ -326,21 +330,19 @@ export function App() {
       const nodeLabel = readNodeLabelFromScene(init.puzzle.scene, nid);
       const currentElapsedMs = getCurrentElapsedMs();
       tapInFlightRef.current = true;
-      setLastTappedNid(nid);
 
-      try {
-        const tapRes = await postTap({
-          day: init.day,
-          targetId: nid,
-          ...(nodeLabel ? { nodeLabel } : {}),
-          elapsedMs: currentElapsedMs,
-          practice: init.isPractice,
-        });
+      const tapPayload = {
+        day: init.day,
+        targetId: nid,
+        ...(nodeLabel ? { nodeLabel } : {}),
+        elapsedMs: currentElapsedMs,
+        practice: init.isPractice,
+      };
 
+      const applyTapSuccess = (tapRes: TapResponse) => {
+        pendingRetryNidRef.current = null;
         setInit((prev) => (prev ? mergeTapResponse(prev, tapRes) : prev));
-        if (tapRes.saved === false) {
-          setRoundSaved(false);
-        }
+        setRoundSaved(tapRes.saved !== false);
 
         const runKey = `${init.day}:${init.isPractice ? 'practice' : 'daily'}`;
         const foundCount = tapRes.round.foundTargetIds.length;
@@ -379,6 +381,7 @@ export function App() {
             reportTelemetryProgress(progress, 'sin_found', tapRes.sin?.level);
           }
         } else if (tapRes.outcome === 'miss') {
+          setLastTappedNid(nid);
           playMissThud(soundEnabled);
           setTapFeedback(buildTapFeedback(tapRes));
           if (tapRes.completed) {
@@ -404,25 +407,45 @@ export function App() {
             targetElementId: tapRes.targetId,
           });
         }
+      };
+
+      try {
+        const tapRes = await postTap(tapPayload);
+        applyTapSuccess(tapRes);
       } catch (err) {
         if (err instanceof ApiClientError && err.code === 'ROUND_LOCKED') {
           await loadIssue(init.day, init.isPractice, { silent: true });
           return;
         }
-        const message =
-          err instanceof Error ? err.message : 'Unable to verify tap with the server.';
-        setTapFeedback({
-          kind: 'miss',
-          headline: 'Tap didn’t reach the desk',
-          spec: 'RETRY TAP',
-          detail: message,
-        });
+        let finalErr: unknown = err;
+        if (shouldRetryTapError(err)) {
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 350));
+          try {
+            const retryRes = await postTap(tapPayload);
+            applyTapSuccess(retryRes);
+            return;
+          } catch (retryErr) {
+            if (retryErr instanceof ApiClientError && retryErr.code === 'ROUND_LOCKED') {
+              await loadIssue(init.day, init.isPractice, { silent: true });
+              return;
+            }
+            finalErr = retryErr;
+          }
+        }
+        pendingRetryNidRef.current = nid;
+        setTapFeedback(buildRetryTapFeedback(nid, finalErr));
       } finally {
         tapInFlightRef.current = false;
       }
     },
     [init, getCurrentElapsedMs, soundEnabled, showCoachMark, loadIssue],
   );
+
+  const handleRetryTap = useCallback(() => {
+    const nid = pendingRetryNidRef.current;
+    if (!nid) return;
+    void handleTapElement(nid, { bypassDebounce: true });
+  }, [handleTapElement]);
 
   const handleRequestHint = useCallback(async () => {
     if (!init || isRoundCompletedStatus(init.round.status)) return;
@@ -467,9 +490,7 @@ export function App() {
       playPaperFlip(soundEnabled);
       playStampThud(soundEnabled, 0.22);
       setInit((prev) => (prev ? mergeFinishResponse(prev, finishRes) : prev));
-      if (finishRes.saved === false) {
-        setRoundSaved(false);
-      }
+      setRoundSaved(finishRes.saved !== false);
       const runKey = `${init.day}:${init.isPractice ? 'practice' : 'daily'}`;
       if (completedJourneyKeyRef.current !== runKey) {
         completedJourneyKeyRef.current = runKey;
@@ -785,9 +806,11 @@ export function App() {
           setShowCoachMark(false);
         }}
         onDismissMarginNote={() => {
+          pendingRetryNidRef.current = null;
           setActiveHint(undefined);
           setTapFeedback(undefined);
         }}
+        onRetryTap={handleRetryTap}
         onRequestHint={() => {
           void handleRequestHint();
         }}

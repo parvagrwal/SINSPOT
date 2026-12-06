@@ -19,6 +19,7 @@ export interface PlayStageProps {
   onToggleTimer?: (() => void) | undefined;
   onToggleSymbols?: (() => void) | undefined;
   onTapElement?: ((elementId: string) => void) | undefined;
+  onRetryTap?: (() => void) | undefined;
   onDismissCoachMark?: (() => void) | undefined;
   onDismissMarginNote?: (() => void) | undefined;
   onRequestHint?: (() => void) | undefined;
@@ -214,6 +215,7 @@ export function PlayStage({
   onToggleTimer,
   onToggleSymbols,
   onTapElement,
+  onRetryTap,
   onDismissCoachMark,
   onDismissMarginNote,
   onRequestHint,
@@ -338,9 +340,12 @@ export function PlayStage({
                     deltaBadge={
                       state.tapFeedback.kind === 'hit'
                         ? `✓ +1 · ${remaining} LEFT`
-                        : `✕ −1 LIFE`
+                        : state.tapFeedback.kind === 'retry'
+                          ? '! OFFLINE'
+                          : `✕ −1 LIFE`
                     }
                     detail={state.tapFeedback.detail}
+                    onRetry={state.tapFeedback.kind === 'retry' ? onRetryTap : undefined}
                     onDismiss={onDismissMarginNote}
                   />
                 </div>

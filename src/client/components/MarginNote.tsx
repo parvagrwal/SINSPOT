@@ -1,11 +1,13 @@
 import { MarginBracket } from './ProofMarks';
 
 export interface MarginNoteProps {
-  kind: 'hit' | 'miss' | 'hint';
+  kind: 'hit' | 'miss' | 'hint' | 'retry';
   headline: string;
   spec?: string | undefined;
   deltaBadge?: string | undefined;
   detail: string;
+  onRetry?: (() => void) | undefined;
+  retryLabel?: string | undefined;
   onDismiss?: (() => void) | undefined;
   className?: string;
 }
@@ -14,7 +16,7 @@ export interface MarginNoteProps {
  * Editorial proofreader margin callout with consistent color semantics:
  * - hit: Approval Forest confirmation delta + red-pen editorial mark
  * - miss: Proof Red border & delta (-1 life)
- * - hint: Warning Ochre aid
+ * - hint / retry: Warning Ochre aid or network retry prompt
  */
 export function MarginNote({
   kind,
@@ -22,11 +24,13 @@ export function MarginNote({
   spec,
   deltaBadge,
   detail,
+  onRetry,
+  retryLabel = 'Retry tap',
   onDismiss,
   className = '',
 }: MarginNoteProps) {
-  const accentColor =
-    kind === 'hint' ? 'var(--warning-ochre)' : 'var(--proof-red)';
+  const isOchre = kind === 'hint' || kind === 'retry';
+  const accentColor = isOchre ? 'var(--warning-ochre)' : 'var(--proof-red)';
   const borderClass =
     kind === 'hit'
       ? 'border-[var(--approval-forest)]'
@@ -35,7 +39,13 @@ export function MarginNote({
         : 'border-[var(--warning-ochre)]';
 
   const defaultDelta =
-    kind === 'hit' ? '✓ +1 FOUND' : kind === 'miss' ? '✕ −1 LIFE' : '! HINT';
+    kind === 'hit'
+      ? '✓ +1 FOUND'
+      : kind === 'miss'
+        ? '✕ −1 LIFE'
+        : kind === 'retry'
+          ? '! OFFLINE'
+          : '! HINT';
   const badgeText = deltaBadge ?? defaultDelta;
 
   return (
@@ -80,6 +90,16 @@ export function MarginNote({
           {detail}
         </p>
       </div>
+
+      {onRetry ? (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="btn-press min-h-11 px-3 rounded-lg border border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] text-xs font-bold text-[var(--warning-ochre)] cursor-pointer shrink-0"
+        >
+          {retryLabel}
+        </button>
+      ) : null}
 
       {onDismiss ? (
         <button

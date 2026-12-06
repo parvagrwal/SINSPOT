@@ -358,10 +358,22 @@ export async function clearPostForDay(kv: Kv, day: number): Promise<string | nul
 export async function clearPostByPostId(kv: Kv, postId: string): Promise<number | null> {
   const meta = await loadPostMetaById(kv, postId);
   await kv.del(REDIS_KEYS.postMeta(postId));
-  if (!meta) return null;
-  const currentId = await kv.hGet(REDIS_KEYS.postMap, String(meta.day));
-  if (currentId === postId) {
-    await kv.hDel(REDIS_KEYS.postMap, String(meta.day));
+  if (meta) {
+    const currentId = await kv.hGet(REDIS_KEYS.postMap, String(meta.day));
+    if (currentId === postId) {
+      await kv.hDel(REDIS_KEYS.postMap, String(meta.day));
+    }
+    return meta.day;
   }
-  return meta.day;
+
+  // Fallback: if postMeta was missing or expired, scan postMap so deleted posts always clear.
+  const mapped = await kv.hGetAll(REDIS_KEYS.postMap);
+  for (const [dayField, id] of Object.entries(mapped)) {
+    if (id.trim() === postId) {
+      await kv.hDel(REDIS_KEYS.postMap, dayField);
+      const parsedDay = Number.parseInt(dayField, 10);
+      return Number.isInteger(parsedDay) ? parsedDay : null;
+    }
+  }
+  return null;
 }

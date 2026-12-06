@@ -295,11 +295,29 @@ export async function computeCommunitySummary(
     readonly currentUsername?: string | null | undefined;
   },
 ): Promise<CommunitySummary> {
-  const [stats, userVoteId, leaders] = await Promise.all([
-    loadDayStats(kv, puzzle.day),
-    voterKey ? kv.hGet(REDIS_KEYS.dayUserVote(puzzle.day), voterKey) : Promise.resolve(null),
-    resolveTopCleanSweepLeaders(kv, puzzle, leaderOptions),
-  ]);
+  let stats = {
+    plays: 0,
+    sumFound: 0,
+    sumElapsedMs: 0,
+    sweeps: 0,
+    missBySin: {} as Record<string, number>,
+    votesBySin: {} as Record<string, number>,
+  };
+  let userVoteId: string | null = null;
+  let leaders: LeaderEntry[] = [];
+
+  try {
+    const [loadedStats, loadedVote, loadedLeaders] = await Promise.all([
+      loadDayStats(kv, puzzle.day),
+      voterKey ? kv.hGet(REDIS_KEYS.dayUserVote(puzzle.day), voterKey) : Promise.resolve(null),
+      resolveTopCleanSweepLeaders(kv, puzzle, leaderOptions),
+    ]);
+    stats = loadedStats;
+    userVoteId = loadedVote;
+    leaders = loadedLeaders;
+  } catch (error) {
+    console.error('[stats] Failed to compute community summary:', error);
+  }
 
   let totalVotes = 0;
   for (const v of Object.values(stats.votesBySin)) {

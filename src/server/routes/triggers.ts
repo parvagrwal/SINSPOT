@@ -93,8 +93,16 @@ export function createTriggerRoutes(getDeps: () => ServerDeps = getDevvitDeps): 
     const nowMs = deps.nowMs ? deps.nowMs() : Date.now();
     const iso = new Date(nowMs).toISOString();
     const input = await safeParseJson<OnPostDeleteRequest>(c);
-    const postId = typeof input?.postId === 'string' ? input.postId.trim() : '';
-    const clearedDay = postId ? await clearPostByPostId(deps.kv, postId) : null;
+    const rawId = typeof input?.postId === 'string' ? input.postId.trim() : '';
+    const postId = rawId && !rawId.startsWith('t3_') ? `t3_${rawId}` : rawId;
+    let clearedDay: number | null = null;
+    if (postId) {
+      try {
+        clearedDay = await clearPostByPostId(deps.kv, postId);
+      } catch (error) {
+        console.error(`[triggers] on-post-delete cleanup failed at ${iso}:`, error);
+      }
+    }
     console.log(
       `[triggers] on-post-delete at ${iso} (postId=${postId || 'unknown'}, clearedDay=${clearedDay ?? 'none'})`,
     );
