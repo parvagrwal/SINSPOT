@@ -315,12 +315,7 @@ export function PlayStage({
 
           {state.round.showCoachMark || activeHint || state.tapFeedback ? (
             <div className="pointer-events-none">
-              {state.round.showCoachMark ? (
-                <CoachMark
-                  {...(coachMessage ? { message: coachMessage } : {})}
-                  onDismiss={onDismissCoachMark}
-                />
-              ) : activeHint ? (
+              {activeHint ? (
                 <div className="pointer-events-auto">
                   <MarginNote
                     kind="hint"
@@ -349,6 +344,11 @@ export function PlayStage({
                     onDismiss={onDismissMarginNote}
                   />
                 </div>
+              ) : state.round.showCoachMark ? (
+                <CoachMark
+                  {...(coachMessage ? { message: coachMessage } : {})}
+                  onDismiss={onDismissCoachMark}
+                />
               ) : null}
             </div>
           ) : null}

@@ -166,6 +166,7 @@ export interface InitResponse {
   readonly user: UserSummary;
   readonly community: CommunitySummary;
   readonly archive: readonly ArchiveIssueSummary[];
+  readonly coachTargetId?: string | null | undefined;
   readonly tomorrowHook: string;
 }
 

@@ -117,6 +117,7 @@ export function App() {
   const lastTapTimestampRef = useRef<number>(0);
   const activeIdleMsRef = useRef<number>(0);
   const copyTimerRef = useRef<number | null>(null);
+  const subscribeNavTimerRef = useRef<number | null>(null);
   const appReadyReportedRef = useRef<boolean>(false);
   const activeJourneyKeyRef = useRef<string | null>(null);
   const completedJourneyKeyRef = useRef<string | null>(null);
@@ -247,6 +248,9 @@ export function App() {
       controller.abort();
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
+      }
+      if (subscribeNavTimerRef.current !== null) {
+        window.clearTimeout(subscribeNavTimerRef.current);
       }
     };
   }, [initialTarget.day, initialTarget.practice, applyLoadedInit]);
@@ -532,6 +536,9 @@ export function App() {
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
+      if (subscribeNavTimerRef.current !== null) {
+        window.clearTimeout(subscribeNavTimerRef.current);
+      }
       copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
     } else {
       notifyToast('Copy unavailable in this preview browser.');
@@ -560,6 +567,9 @@ export function App() {
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
+      if (subscribeNavTimerRef.current !== null) {
+        window.clearTimeout(subscribeNavTimerRef.current);
+      }
       copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
     } else if (outcome.method === 'failed') {
       notifyToast('Share unavailable in this preview browser.');
@@ -579,25 +589,35 @@ export function App() {
   const handleSubscribe = useCallback(async () => {
     if (subscribing || subscribed) return;
     setSubscribing(true);
+    const sub = getHostContext().subredditName ?? 'sinspot_daily';
+    const openSubFallback = (url?: string) => {
+      reportTelemetryInteraction('subscribe_fallback');
+      notifyToast(`Opening r/${sub} — tap Join to follow SINSPOT.`);
+      const targetUrl = url || `https://www.reddit.com/r/${encodeURIComponent(sub)}/`;
+      if (subscribeNavTimerRef.current !== null) {
+        window.clearTimeout(subscribeNavTimerRef.current);
+        subscribeNavTimerRef.current = null;
+      }
+      if (isDevvitHost()) {
+        subscribeNavTimerRef.current = window.setTimeout(() => {
+          subscribeNavTimerRef.current = null;
+          openRedditUrl(targetUrl);
+        }, 450);
+      } else {
+        openRedditUrl(targetUrl);
+      }
+    };
     try {
       const res = await postSubscribe();
       if (res.subscribed) {
         setSubscribed(true);
         reportTelemetryInteraction('subscribe_success');
         notifyToast('Subscribed to daily SINSPOT updates ✓');
-      } else if (res.fallbackUrl) {
-        reportTelemetryInteraction('subscribe_fallback');
-        openRedditUrl(res.fallbackUrl);
       } else {
-        reportTelemetryInteraction('subscribe_fallback');
-        openRedditUrl(
-          `https://www.reddit.com/r/${encodeURIComponent(getHostContext().subredditName ?? 'sinspot_daily')}/`,
-        );
+        openSubFallback(res.fallbackUrl);
       }
     } catch {
-      openRedditUrl(
-        `https://www.reddit.com/r/${encodeURIComponent(getHostContext().subredditName ?? 'sinspot_daily')}/`,
-      );
+      openSubFallback();
     } finally {
       setSubscribing(false);
     }
@@ -653,7 +673,7 @@ export function App() {
 
   if (loading && !init) {
     return (
-      <div className="h-screen w-full overflow-hidden">
+      <div className="h-dvh w-full overflow-hidden">
         <StartCardLoading dateLabel="LOADING" />
       </div>
     );
@@ -661,7 +681,7 @@ export function App() {
 
   if (loadError && !init) {
     return (
-      <div className="h-screen w-full overflow-hidden">
+      <div className="h-dvh w-full overflow-hidden">
         <ErrorState
           error={loadError}
           onPrimary={() => {
@@ -688,7 +708,7 @@ export function App() {
 
   if (!init || !screenState) {
     return (
-      <div className="h-screen w-full overflow-hidden">
+      <div className="h-dvh w-full overflow-hidden">
         <StartCardLoading dateLabel="LOADING" />
       </div>
     );
@@ -696,7 +716,7 @@ export function App() {
 
   if (roundCompleted) {
     return (
-      <div className="h-screen w-full overflow-hidden">
+      <div className="h-dvh w-full overflow-hidden">
         <ResultCard
           state={screenState}
           replayKey={replayKey}
@@ -754,23 +774,36 @@ export function App() {
     foundSinOrder.set(targetId, idx + 1);
   });
 
+  const firstRunCoachTarget =
+    showCoachMark &&
+    !activeHint &&
+    !tapFeedback &&
+    init.coachTargetId &&
+    !foundSinIds.has(init.coachTargetId)
+      ? init.coachTargetId
+      : undefined;
+
   const activeCoachSinId =
     init.round.hintUsed &&
     init.round.hintedTargetId &&
     !foundSinIds.has(init.round.hintedTargetId)
       ? init.round.hintedTargetId
-      : undefined;
+      : firstRunCoachTarget;
 
   const isShake = tapFeedback?.kind === 'miss';
   const isTremble = tapFeedback?.kind === 'hit';
 
   return (
-    <div className="h-screen w-full overflow-hidden">
+    <div className="h-dvh w-full overflow-hidden">
       <PlayStage
         state={screenState}
         replayKey={replayKey}
         activeHint={activeHint}
-        coachMessage="Spot the UX sins hiding in this app screen — tap every broken element."
+        coachMessage={
+          firstRunCoachTarget
+            ? 'This obvious UX flaw is ringed in red — tap it to mark your first sin.'
+            : 'Spot the UX sins hiding in this app screen — tap every broken element.'
+        }
         soundEnabled={soundEnabled}
         timerHidden={timerHidden}
         symbolsMode={symbolsMode}

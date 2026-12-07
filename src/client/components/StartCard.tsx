@@ -243,7 +243,7 @@ export function StartCard({
                 />
                 <span className="font-spec text-[10px] @[640px]:text-[10.5px] text-[var(--ink-primary)] truncate">
                   {state.isPractice
-                    ? 'UNSCORED ARCHIVE · STREAK SAFE'
+                    ? 'PRACTICE · STREAK SAFE'
                     : state.user.loggedIn
                       ? state.user.streak > 0
                         ? `🔥 ${state.user.streak}-DAY STREAK · BEST ${state.user.bestStreak}`
@@ -252,12 +252,14 @@ export function StartCard({
                 </span>
               </div>
 
-              <span className="hidden @[640px]:inline-flex items-center gap-1 font-spec text-[10px] text-[var(--ink-secondary)]">
-                <span>AVG {state.community.avgFound.toFixed(1)}/{state.community.totalSins}</span>
-                <span className="text-[var(--approval-forest)] font-bold">[✓]</span>
-                <span className="text-[var(--approval-forest)] font-bold">[✓]</span>
-                <span className="text-[var(--proof-red)] font-bold">[✗]</span>
-              </span>
+              {!state.isPractice && state.community.plays >= 3 ? (
+                <span className="hidden @[640px]:inline-flex items-center gap-1 font-spec text-[10px] text-[var(--ink-secondary)]">
+                  <span>AVG {state.community.avgFound.toFixed(1)}/{state.community.totalSins}</span>
+                  <span className="text-[var(--approval-forest)] font-bold">[✓]</span>
+                  <span className="text-[var(--approval-forest)] font-bold">[✓]</span>
+                  <span className="text-[var(--proof-red)] font-bold">[✗]</span>
+                </span>
+              ) : null}
             </div>
           )}
 

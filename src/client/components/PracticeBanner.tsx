@@ -13,7 +13,7 @@ export function PracticeBanner({ onPlayToday }: PracticeBannerProps) {
       <span className="font-spec text-[10.5px] font-bold tracking-wide text-[var(--warning-ochre)] py-1.5">
         PRACTICE · NOT SCORED
       </span>
-      <span aria-hidden="true" className="text-[var(--ink-muted)]">
+      <span aria-hidden="true" className="text-[var(--ink-secondary)]">
         ·
       </span>
       <button

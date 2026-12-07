@@ -701,6 +701,10 @@ export async function handleInit(
     : `Tomorrow · ${tomorrowCode}: ${tomorrowArch.productName}, ${tomorrowCurve.sinCount} sins · 00:00 UTC.`;
 
   const msLeft = msUntilNextReset(nowMs);
+  const coachTargetId =
+    !isPractice && user.totalPlayed === 0 && session.status === 'ready'
+      ? (puzzle.sins.find((s) => s.level === 'L1')?.targetId ?? null)
+      : null;
 
   return {
     ok: true,
@@ -720,6 +724,7 @@ export async function handleInit(
       user,
       community,
       archive,
+      ...(coachTargetId ? { coachTargetId } : {}),
       tomorrowHook,
     },
   };
@@ -1089,6 +1094,7 @@ export async function handleArchive(
   const todayDay = await resolveTodayDay(deps.reddit, nowMs);
   const actor = await resolveActor(deps.reddit, guestToken);
   const issues = await buildArchiveList(deps.kv, actor, todayDay);
+  console.info(`[archive] list today=${todayDay} count=${issues.length}`);
 
   return {
     ok: true,

@@ -163,7 +163,7 @@ export function ResultCard({
                   <span
                     className={`inline-flex items-center gap-1 font-spec text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
                       isSweep
-                        ? 'border-[var(--approval-forest)] bg-[var(--approval-forest)] text-white shadow-sm'
+                        ? 'border-[var(--approval-forest)] bg-[var(--approval-forest-fill)] text-white shadow-sm'
                         : 'border-[var(--proof-red)] bg-[var(--proof-red-soft)] text-[var(--proof-red)]'
                     }`}
                   >
@@ -284,36 +284,46 @@ export function ResultCard({
                       onClick={() => setExpandedSinId((prev) => (prev === sin.id ? null : sin.id))}
                       className="btn-press w-full min-h-11 px-3 py-2 text-left transition-colors hover:bg-[var(--bg-paper)] focus-visible:outline-offset-[-2px] cursor-pointer"
                     >
-                      <div className="flex items-center justify-between gap-2.5">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <ProofTile
-                            status={sin.found ? 'found' : 'missed'}
-                            size="sm"
-                            showCode={symbolsMode}
-                          />
-                          {symbolsMode ? (
-                            <span className="font-spec text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-[var(--ink-primary)] text-[var(--bg-paper)] shrink-0">
-                              S{idx + 1} · {sin.found ? 'OK' : 'MISS'}
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                          <span className="mt-0.5 shrink-0">
+                            <ProofTile
+                              status={sin.found ? 'found' : 'missed'}
+                              size="sm"
+                              showCode={symbolsMode}
+                            />
+                          </span>
+                          <div className="min-w-0 flex-1 flex flex-col @[520px]:flex-row @[520px]:items-baseline @[520px]:justify-between @[520px]:gap-3">
+                            <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                              {symbolsMode ? (
+                                <span className="font-spec text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-[var(--ink-primary)] text-[var(--bg-paper)] shrink-0">
+                                  S{idx + 1} · {sin.found ? 'OK' : 'MISS'}
+                                </span>
+                              ) : null}
+                              <span
+                                data-testid="answer-key-title"
+                                className="font-margin text-[15px] leading-tight text-[var(--proof-red)]"
+                              >
+                                {sin.title}
+                              </span>
+                              <span className="text-xs text-[var(--ink-secondary)] truncate hidden @[520px]:inline">
+                                · {sin.location}
+                              </span>
+                            </div>
+                            <span
+                              data-testid="answer-key-spec"
+                              className="font-spec text-[10px] leading-snug text-[var(--ink-muted)] mt-0.5 @[520px]:mt-0 @[520px]:text-right @[520px]:shrink-0"
+                            >
+                              {sin.spec}
                             </span>
-                          ) : null}
-                          <span className="font-margin text-[15px] leading-tight text-[var(--proof-red)] shrink-0">
-                            {sin.title}
-                          </span>
-                          <span className="text-xs text-[var(--ink-secondary)] truncate hidden @[480px]:inline">
-                            · {sin.location}
-                          </span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="font-spec text-[10px] text-[var(--ink-muted)] hidden @[380px]:inline">
-                            {sin.spec}
-                          </span>
-                          <span
-                            aria-hidden="true"
-                            className="font-spec text-xs text-[var(--ink-muted)] w-3 text-center"
-                          >
-                            {isExpanded ? '−' : '+'}
-                          </span>
-                        </div>
+                        <span
+                          aria-hidden="true"
+                          className="font-spec text-xs text-[var(--ink-muted)] w-3 text-center shrink-0 pt-0.5"
+                        >
+                          {isExpanded ? '−' : '+'}
+                        </span>
                       </div>
                       {isExpanded ? (
                         <p className="mt-1.5 pl-8 text-xs text-[var(--ink-secondary)] leading-snug m-0">

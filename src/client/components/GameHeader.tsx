@@ -92,7 +92,7 @@ export function GameHeader({
           <span className="@[440px]:hidden font-bold text-[var(--ink-primary)]">{issueCode} · </span>
           {communityPlays >= 3 ? `${communityPlays} AUDITED TODAY` : `${totalSins} SINS TO SPOT`}
         </span>
-        <span>{isPractice ? 'UNSCORED ARCHIVE' : '3 STRIKES MAX'}</span>
+        <span>{isPractice ? 'PRACTICE · UNSCORED' : '3 STRIKES MAX'}</span>
       </div>
     </header>
   );
