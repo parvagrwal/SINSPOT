@@ -19,6 +19,7 @@ export interface ResultCardProps {
   voteDisabled?: boolean | undefined;
   archiveLoading?: boolean | undefined;
   archiveIssues?: ArchiveIssueItem[] | undefined;
+  subredditName?: string | null | undefined;
   onToggleSymbols?: (() => void) | undefined;
   onCopyResult?: (() => void) | undefined;
   onOpenComments?: (() => void) | undefined;
@@ -68,6 +69,7 @@ export function ResultCard({
   voteDisabled = false,
   archiveLoading = false,
   archiveIssues,
+  subredditName,
   onToggleSymbols,
   onCopyResult,
   onOpenComments,
@@ -252,7 +254,11 @@ export function ResultCard({
 
           {/* Review & Actions Sheet */}
           <div className="p-4 @[640px]:px-5 @[640px]:py-3.5 space-y-3">
-            <CommunityRow community={state.community} isPractice={state.isPractice} />
+            <CommunityRow
+              community={state.community}
+              isPractice={state.isPractice}
+              subredditName={subredditName}
+            />
 
             {/* Compact Expandable Answer Key */}
             <section className="space-y-1.5" aria-label="Marked-up answer key">
@@ -368,7 +374,12 @@ export function ResultCard({
             </div>
 
             <footer className="proof-rule-dashed flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)] pt-2">
-              <span>{state.tomorrowHook}</span>
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="font-spec text-[10px] font-bold px-1.5 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-paper-sunk)] text-[var(--ink-secondary)] shrink-0">
+                  NEXT {state.round.countdownUtc}
+                </span>
+                <span>{state.tomorrowHook}</span>
+              </div>
               <button
                 type="button"
                 onClick={() => {

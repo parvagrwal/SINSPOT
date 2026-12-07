@@ -686,9 +686,11 @@ export async function handleInit(
   }
 
   const tomorrowCurve = weekdayOf(todayDay + 1);
+  const tomorrowArch = archetypeForDay(todayDay + 1);
+  const tomorrowCode = issueCodeOf(todayDay + 1);
   const tomorrowHook = tomorrowCurve.editionTag
-    ? `Tomorrow: ${tomorrowCurve.editionTag}, ${tomorrowCurve.sinCount} sins. Drops at 00:00 UTC.`
-    : `Tomorrow: a new screen, ${tomorrowCurve.sinCount} sins. Drops at 00:00 UTC.`;
+    ? `Tomorrow · ${tomorrowCode} (${tomorrowCurve.editionTag}): ${tomorrowArch.productName}, ${tomorrowCurve.sinCount} sins · 00:00 UTC.`
+    : `Tomorrow · ${tomorrowCode}: ${tomorrowArch.productName}, ${tomorrowCurve.sinCount} sins · 00:00 UTC.`;
 
   const msLeft = msUntilNextReset(nowMs);
 

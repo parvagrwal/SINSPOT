@@ -3,17 +3,24 @@ import type { MockCommunityStats } from '../fixtures/mockStates';
 export interface CommunityRowProps {
   community: MockCommunityStats;
   isPractice?: boolean;
+  subredditName?: string | null | undefined;
   className?: string;
 }
 
 /**
- * Community benchmark bar on the Result Card. Shows an encouraging note below 3 plays.
+ * Community benchmark bar on the Result Card.
+ * Hides cleanly on read failure / 0 plays, shows play tally below 3 plays, and full benchmark at 3+.
  */
 export function CommunityRow({
   community,
   isPractice = false,
+  subredditName,
   className = '',
 }: CommunityRowProps) {
+  if (community.plays <= 0) {
+    return null;
+  }
+
   if (community.plays < 3) {
     return (
       <div
@@ -25,12 +32,14 @@ export function CommunityRow({
     );
   }
 
+  const sub = subredditName || 'sinspot_daily';
+
   return (
     <div
       className={`proof-rule-dashed pb-2.5 text-xs text-[var(--ink-secondary)] flex flex-wrap items-center justify-between gap-2 ${className}`}
     >
       <span>
-        r/sinspot_daily {isPractice ? 'archive' : 'today'}: avg{' '}
+        r/{sub} {isPractice ? 'archive' : 'today'}: avg{' '}
         <strong className="font-spec text-[var(--ink-primary)]">
           {community.avgFound.toFixed(1)}/{community.totalSins}
         </strong>

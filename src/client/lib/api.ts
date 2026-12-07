@@ -479,8 +479,9 @@ export function resolveTodayNavigationTarget(
  */
 export function toMockErrorNotice(
   err: unknown,
-  options?: { hasCustomDay?: boolean },
+  options?: { hasCustomDay?: boolean; subredditName?: string | null | undefined },
 ): MockErrorNotice {
+  const subLabel = `Open r/${options?.subredditName || 'sinspot_daily'}`;
   if (err instanceof ApiClientError) {
     if (err.code === 'INVALID_DAY') {
       return {
@@ -488,7 +489,7 @@ export function toMockErrorNotice(
         title: 'Issue sheet missing from archive',
         message: err.message,
         actionLabel: 'Load today’s issue',
-        secondaryLabel: 'Open r/sinspot_daily',
+        secondaryLabel: subLabel,
       };
     }
     return {
@@ -496,7 +497,7 @@ export function toMockErrorNotice(
       title: 'Press desk unavailable',
       message: err.message,
       actionLabel: 'Retry',
-      secondaryLabel: options?.hasCustomDay ? 'Load today’s issue' : 'Open r/sinspot_daily',
+      secondaryLabel: options?.hasCustomDay ? 'Load today’s issue' : subLabel,
     };
   }
   return {
@@ -504,7 +505,7 @@ export function toMockErrorNotice(
     title: 'Couldn’t reach the server',
     message: 'Check your connection and retry loading today’s issue.',
     actionLabel: 'Retry',
-    secondaryLabel: options?.hasCustomDay ? 'Load today’s issue' : 'Open r/sinspot_daily',
+    secondaryLabel: options?.hasCustomDay ? 'Load today’s issue' : subLabel,
   };
 }
 

@@ -1,3 +1,4 @@
+import { telemetry } from '@devvit/analytics/client/reddit';
 import {
   context,
   exitExpandedMode,
@@ -119,5 +120,91 @@ export function promptLogin(): boolean {
     return true;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Signal Devvit Journeys app ready telemetry when running inside Reddit.
+ */
+export function reportTelemetryAppReady(): void {
+  if (!isDevvitHost()) return;
+  try {
+    void telemetry.appReady().catch(() => {});
+  } catch {
+    // Telemetry degrades silently
+  }
+}
+
+/**
+ * Start or resume the active Devvit Journeys session when a round begins.
+ */
+export async function startTelemetryJourney(): Promise<void> {
+  if (!isDevvitHost()) return;
+  try {
+    await telemetry.startJourney();
+  } catch {
+    // Telemetry degrades silently
+  }
+}
+
+/**
+ * Report normalized round progression (`0..1`) to Devvit Journeys.
+ */
+export function reportTelemetryProgress(
+  progress: number,
+  action: string,
+  actionDetails?: string,
+): void {
+  if (!isDevvitHost()) return;
+  const clamped = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
+  try {
+    void telemetry
+      .progress({
+        progress: clamped,
+        action,
+        ...(actionDetails ? { actionDetails } : {}),
+      })
+      .catch(() => {});
+  } catch {
+    // Telemetry degrades silently
+  }
+}
+
+/**
+ * Report a granular community or utility interaction to Devvit Journeys (no PII).
+ */
+export function reportTelemetryInteraction(action: string, actionDetails?: string): void {
+  if (!isDevvitHost()) return;
+  try {
+    void telemetry
+      .interaction({
+        action,
+        ...(actionDetails ? { actionDetails } : {}),
+      })
+      .catch(() => {});
+  } catch {
+    // Telemetry degrades silently
+  }
+}
+
+/**
+ * End the active Devvit Journeys run on round completion or give-up.
+ */
+export async function endTelemetryJourney(opts: {
+  readonly complete: boolean;
+  readonly win: boolean;
+  readonly score: number;
+}): Promise<void> {
+  if (!isDevvitHost()) return;
+  try {
+    await telemetry.endJourney({
+      complete: opts.complete,
+      game: {
+        win: opts.win,
+        score: Math.max(0, Math.round(opts.score)),
+      },
+    });
+  } catch {
+    // Telemetry degrades silently
   }
 }

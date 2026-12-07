@@ -3,6 +3,7 @@ import type { ApiErrorResponse } from '../../shared/api';
 import { getDevvitDeps, type ServerDeps } from '../adapters/devvit';
 import { ARCHETYPES } from '../content/archetypes/index';
 import { REDIS_KEYS } from '../core/store';
+import { NOOP_TELEMETRY_PORT } from '../core/telemetry';
 import {
   handleArchive,
   handleFinish,
@@ -170,6 +171,101 @@ export function createApiRoutes(getDeps: () => ServerDeps = getDevvitDeps): Hono
       return c.json(errorPayload(result), result.status);
     }
     return c.json(result.data, 200);
+  });
+
+  const telemetryPort = () => getDeps().telemetry ?? NOOP_TELEMETRY_PORT;
+  const invalidTelemetryBody = (error: string) => ({
+    error,
+    receipt: {
+      status: 'JOURNEY_RECEIPT_INVALID' as const,
+      message: 'Invalid: Event payload was not recorded.',
+    },
+  });
+
+  router.post('/telemetry/journey/app-ready', async (c) => {
+    const res = await telemetryPort().appReady();
+    return c.json(res, 200);
+  });
+
+  router.post('/telemetry/journey/start', async (c) => {
+    const res = await telemetryPort().startJourney();
+    return c.json(res, 200);
+  });
+
+  router.post('/telemetry/journey/progress', async (c) => {
+    const parsedBody = await parseJsonBody(c);
+    if (!parsedBody.ok || typeof parsedBody.body !== 'object' || parsedBody.body === null) {
+      return c.json(invalidTelemetryBody('Expected a JSON object body.'), 400);
+    }
+    const body = parsedBody.body as Record<string, unknown>;
+    if (typeof body.journeyId !== 'string' || body.journeyId.trim().length === 0) {
+      return c.json(invalidTelemetryBody('journeyId is required.'), 400);
+    }
+    if (typeof body.progress !== 'number' || !Number.isFinite(body.progress) || body.progress < 0 || body.progress > 1) {
+      return c.json(invalidTelemetryBody('progress must be a number between 0 and 1.'), 400);
+    }
+    const action = typeof body.action === 'string' && body.action.trim().length > 0 ? body.action : undefined;
+    const actionDetails =
+      typeof body.actionDetails === 'string' && body.actionDetails.trim().length > 0
+        ? body.actionDetails
+        : undefined;
+    const res = await telemetryPort().journeyProgress({
+      journeyId: body.journeyId,
+      progress: body.progress,
+      ...(action !== undefined ? { action } : {}),
+      ...(actionDetails !== undefined ? { actionDetails } : {}),
+    });
+    return c.json(res, 200);
+  });
+
+  router.post('/telemetry/journey/interaction', async (c) => {
+    const parsedBody = await parseJsonBody(c);
+    if (!parsedBody.ok || typeof parsedBody.body !== 'object' || parsedBody.body === null) {
+      return c.json(invalidTelemetryBody('Expected a JSON object body.'), 400);
+    }
+    const body = parsedBody.body as Record<string, unknown>;
+    if (typeof body.action !== 'string' || body.action.trim().length === 0) {
+      return c.json(invalidTelemetryBody('action is required.'), 400);
+    }
+    const journeyId =
+      typeof body.journeyId === 'string' && body.journeyId.trim().length > 0 ? body.journeyId : undefined;
+    const actionDetails =
+      typeof body.actionDetails === 'string' && body.actionDetails.trim().length > 0
+        ? body.actionDetails
+        : undefined;
+    const res = await telemetryPort().journeyInteraction({
+      action: body.action,
+      ...(journeyId !== undefined ? { journeyId } : {}),
+      ...(actionDetails !== undefined ? { actionDetails } : {}),
+    });
+    return c.json(res, 200);
+  });
+
+  router.post('/telemetry/journey/end', async (c) => {
+    const parsedBody = await parseJsonBody(c);
+    if (!parsedBody.ok || typeof parsedBody.body !== 'object' || parsedBody.body === null) {
+      return c.json(invalidTelemetryBody('Expected a JSON object body.'), 400);
+    }
+    const body = parsedBody.body as Record<string, unknown>;
+    if (typeof body.journeyId !== 'string' || body.journeyId.trim().length === 0) {
+      return c.json(invalidTelemetryBody('journeyId is required.'), 400);
+    }
+    const rawGame =
+      typeof body.game === 'object' && body.game !== null
+        ? (body.game as Record<string, unknown>)
+        : undefined;
+    const game = rawGame
+      ? {
+          win: typeof rawGame.win === 'boolean' ? rawGame.win : false,
+          score: typeof rawGame.score === 'number' && Number.isFinite(rawGame.score) ? rawGame.score : 0,
+        }
+      : undefined;
+    const res = await telemetryPort().endJourney({
+      journeyId: body.journeyId,
+      complete: typeof body.complete === 'boolean' ? body.complete : false,
+      ...(game !== undefined ? { game } : {}),
+    });
+    return c.json(res, 200);
   });
 
   return router;

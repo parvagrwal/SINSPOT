@@ -14,6 +14,15 @@ import type {
   SubscribeResult,
   UserFlairInfo,
 } from '../core/reddit';
+import type {
+  JourneyReceiptStatus,
+  TelemetryEndInput,
+  TelemetryEventResult,
+  TelemetryInteractionInput,
+  TelemetryPort,
+  TelemetryProgressInput,
+  TelemetryStartResult,
+} from '../core/telemetry';
 
 interface MemoryEntry {
   kind: 'string' | 'hash' | 'zset';
@@ -378,5 +387,105 @@ export class MemoryRedditApi implements RedditApi {
       cssClass: opts.cssClass ?? null,
     });
     return true;
+  }
+}
+
+export type RecordedTelemetryEvent =
+  | { readonly kind: 'appReady' }
+  | { readonly kind: 'startJourney'; readonly journeyId: string }
+  | {
+      readonly kind: 'progress';
+      readonly journeyId: string;
+      readonly progress: number;
+      readonly action?: string | undefined;
+      readonly actionDetails?: string | undefined;
+    }
+  | {
+      readonly kind: 'interaction';
+      readonly journeyId?: string | undefined;
+      readonly action: string;
+      readonly actionDetails?: string | undefined;
+    }
+  | {
+      readonly kind: 'endJourney';
+      readonly journeyId: string;
+      readonly complete: boolean;
+      readonly win?: boolean | undefined;
+      readonly score?: number | undefined;
+    };
+
+/**
+ * Deterministic in-memory `TelemetryPort` for testing Devvit Journeys funnels.
+ */
+export class MemoryTelemetryPort implements TelemetryPort {
+  public readonly events: RecordedTelemetryEvent[] = [];
+  private seq = 1;
+  private status: JourneyReceiptStatus;
+  private shouldNotifyClient: boolean;
+
+  constructor(options?: {
+    readonly receiptStatus?: JourneyReceiptStatus | undefined;
+    readonly shouldNotifyClient?: boolean | undefined;
+  }) {
+    this.status = options?.receiptStatus ?? 'JOURNEY_RECEIPT_VALID';
+    this.shouldNotifyClient = options?.shouldNotifyClient ?? true;
+  }
+
+  setReceiptStatus(status: JourneyReceiptStatus, shouldNotifyClient: boolean = status === 'JOURNEY_RECEIPT_VALID'): void {
+    this.status = status;
+    this.shouldNotifyClient = shouldNotifyClient;
+  }
+
+  private receipt() {
+    return {
+      status: this.status,
+      message:
+        this.status === 'JOURNEY_RECEIPT_VALID'
+          ? 'Valid telemetry event.'
+          : `Simulated receipt status: ${this.status}`,
+    };
+  }
+
+  async appReady(): Promise<TelemetryEventResult> {
+    this.events.push({ kind: 'appReady' });
+    return { receipt: this.receipt() };
+  }
+
+  async startJourney(): Promise<TelemetryStartResult> {
+    const journeyId = `journey_mem_${this.seq++}`;
+    this.events.push({ kind: 'startJourney', journeyId });
+    return { journeyId, receipt: this.receipt() };
+  }
+
+  async journeyProgress(input: TelemetryProgressInput): Promise<TelemetryEventResult> {
+    this.events.push({
+      kind: 'progress',
+      journeyId: input.journeyId,
+      progress: input.progress,
+      action: input.action,
+      actionDetails: input.actionDetails,
+    });
+    return { receipt: this.receipt(), shouldNotifyClient: this.shouldNotifyClient };
+  }
+
+  async journeyInteraction(input: TelemetryInteractionInput): Promise<TelemetryEventResult> {
+    this.events.push({
+      kind: 'interaction',
+      journeyId: input.journeyId,
+      action: input.action,
+      actionDetails: input.actionDetails,
+    });
+    return { receipt: this.receipt() };
+  }
+
+  async endJourney(input: TelemetryEndInput): Promise<TelemetryEventResult> {
+    this.events.push({
+      kind: 'endJourney',
+      journeyId: input.journeyId,
+      complete: input.complete,
+      win: input.game?.win,
+      score: input.game?.score,
+    });
+    return { receipt: this.receipt(), shouldNotifyClient: this.shouldNotifyClient };
   }
 }

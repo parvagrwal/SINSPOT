@@ -91,11 +91,15 @@ export async function ensureDailyDiscussionComment(
       await kv.hSet(REDIS_KEYS.postMeta(postId), { commentId: submitted.id });
     }
 
+    let stickied = false;
     try {
-      await redditApi.distinguishComment(submitted.id, true);
+      stickied = await redditApi.distinguishComment(submitted.id, true);
     } catch {
-      // Distinguish/sticky requires mod privileges; ignore cleanly if unpermitted.
+      stickied = false;
     }
+    console.info(
+      `[post] discussion comment created on ${postId}: id=${submitted.id} sticky=${stickied}`,
+    );
 
     return submitted.id;
   } catch (error) {

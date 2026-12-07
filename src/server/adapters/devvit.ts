@@ -1,4 +1,12 @@
-import { context, reddit, redis, settings } from '@devvit/web/server';
+import { JourneyReceiptStatus as ProtoJourneyReceiptStatus } from '@devvit/protos/json/devvit/plugin/telemetry/telemetry.js';
+import { WebViewUserProgressEffect_State } from '@devvit/protos/json/devvit/ui/effects/web_view/v1alpha/user_progress.js';
+import {
+  TelemetryPluginDefinition,
+  type TelemetryPlugin,
+} from '@devvit/protos/types/devvit/plugin/telemetry/telemetry.js';
+import { getDevvitConfig } from '@devvit/shared-types/server/get-devvit-config.js';
+import { userProgressStateHeader } from '@devvit/shared-types/user-progress.js';
+import { context, getContextCache, reddit, redis, settings } from '@devvit/web/server';
 import { isT1, isT2, isT3 } from '@devvit/web/shared';
 import type {
   CreatedPost,
@@ -16,10 +24,21 @@ import type {
   KvZMember,
   KvZRangeOptions,
 } from '../core/store';
+import type {
+  JourneyReceipt,
+  JourneyReceiptStatus,
+  TelemetryEndInput,
+  TelemetryEventResult,
+  TelemetryInteractionInput,
+  TelemetryPort,
+  TelemetryProgressInput,
+  TelemetryStartResult,
+} from '../core/telemetry';
 
 export interface ServerDeps {
   readonly kv: Kv;
   readonly reddit: RedditApi;
+  readonly telemetry?: TelemetryPort | undefined;
   readonly nowMs?: (() => number) | undefined;
 }
 
@@ -244,7 +263,8 @@ export class DevvitRedditApi implements RedditApi {
       const comment = await reddit.getCommentById(commentId);
       await comment.distinguish(sticky);
       return true;
-    } catch {
+    } catch (error) {
+      console.warn(`[reddit] distinguishComment(${commentId}, sticky=${sticky}) failed:`, error);
       return false;
     }
   }
@@ -253,8 +273,10 @@ export class DevvitRedditApi implements RedditApi {
     const sub = context.subredditName;
     try {
       await reddit.subscribeToCurrentSubreddit();
+      console.info(`[reddit] subscribeCurrentSubreddit(${sub}) -> ok`);
       return { subscribed: true };
-    } catch {
+    } catch (error) {
+      console.warn(`[reddit] subscribeCurrentSubreddit(${sub}) fallback:`, error);
       return {
         subscribed: false,
         fallbackUrl: `https://www.reddit.com/r/${encodeURIComponent(sub)}/`,
@@ -290,9 +312,168 @@ export class DevvitRedditApi implements RedditApi {
         text: opts.text,
         ...(opts.cssClass ? { cssClass: opts.cssClass } : {}),
       });
+      console.info(`[reddit] setUserFlair("${opts.text}") -> ok`);
       return true;
-    } catch {
+    } catch (error) {
+      console.warn(`[reddit] setUserFlair("${opts.text}") failed:`, error);
       return false;
+    }
+  }
+}
+
+function mapReceiptStatus(status: ProtoJourneyReceiptStatus | undefined): JourneyReceiptStatus {
+  switch (status) {
+    case ProtoJourneyReceiptStatus.JOURNEY_RECEIPT_VALID:
+      return 'JOURNEY_RECEIPT_VALID';
+    case ProtoJourneyReceiptStatus.JOURNEY_RECEIPT_DENIED_NOT_ALLOWLISTED:
+      return 'JOURNEY_RECEIPT_DENIED_NOT_ALLOWLISTED';
+    case ProtoJourneyReceiptStatus.JOURNEY_RECEIPT_DENIED_RATE_LIMITED:
+      return 'JOURNEY_RECEIPT_DENIED_RATE_LIMITED';
+    case ProtoJourneyReceiptStatus.JOURNEY_RECEIPT_DENIED_DUPLICATE:
+      return 'JOURNEY_RECEIPT_DENIED_DUPLICATE';
+    case ProtoJourneyReceiptStatus.JOURNEY_RECEIPT_INVALID:
+      return 'JOURNEY_RECEIPT_INVALID';
+    case ProtoJourneyReceiptStatus.JOURNEY_RECEIPT_DENIED_DISABLED:
+      return 'JOURNEY_RECEIPT_DENIED_DISABLED';
+    case ProtoJourneyReceiptStatus.JOURNEY_RECEIPT_DENIED_PLAYTEST:
+      return 'JOURNEY_RECEIPT_DENIED_PLAYTEST';
+    default:
+      return 'JOURNEY_RECEIPT_UNSPECIFIED';
+  }
+}
+
+function toReceipt(raw?: { status?: ProtoJourneyReceiptStatus; message?: string }): JourneyReceipt {
+  return {
+    status: mapReceiptStatus(raw?.status),
+    message: raw?.message ?? 'No telemetry receipt message.',
+  };
+}
+
+/**
+ * Production Devvit Journeys telemetry adapter backed by `TelemetryPluginDefinition`
+ * and `@devvit/server` `x-devvit-user-progress` response headers.
+ */
+export class DevvitTelemetryPort implements TelemetryPort {
+  private plugin(): TelemetryPlugin {
+    return getDevvitConfig().use<TelemetryPlugin>(TelemetryPluginDefinition);
+  }
+
+  private emitHeaderProgress(receipt: JourneyReceipt, shouldNotifyClient: boolean, complete: boolean): void {
+    if (receipt.status !== 'JOURNEY_RECEIPT_VALID' || !shouldNotifyClient) return;
+    const state = complete
+      ? WebViewUserProgressEffect_State.COMPLETED
+      : WebViewUserProgressEffect_State.STARTED;
+    getContextCache(userProgressStateHeader)?.(state);
+  }
+
+  async appReady(): Promise<TelemetryEventResult> {
+    try {
+      const startupTimeMs = Math.max(0, Math.round(performance.now()));
+      const res = await this.plugin().AppReady({ startupTimeMs }, context.metadata);
+      const receipt = toReceipt(res.receipt);
+      if (receipt.status !== 'JOURNEY_RECEIPT_VALID') {
+        console.info(`[telemetry] appReady -> ${receipt.status}: ${receipt.message}`);
+      }
+      return { receipt };
+    } catch (error) {
+      console.warn('[telemetry] appReady unavailable:', error);
+      return {
+        receipt: { status: 'JOURNEY_RECEIPT_UNSPECIFIED', message: 'Telemetry unavailable' },
+      };
+    }
+  }
+
+  async startJourney(): Promise<TelemetryStartResult> {
+    try {
+      const res = await this.plugin().StartJourney({}, context.metadata);
+      const receipt = toReceipt(res.receipt);
+      console.info(
+        `[telemetry] startJourney id=${res.journeyId || 'none'} -> ${receipt.status}: ${receipt.message}`,
+      );
+      return {
+        journeyId: res.journeyId ?? '',
+        receipt,
+      };
+    } catch (error) {
+      console.warn('[telemetry] startJourney unavailable:', error);
+      return {
+        journeyId: '',
+        receipt: { status: 'JOURNEY_RECEIPT_UNSPECIFIED', message: 'Telemetry unavailable' },
+      };
+    }
+  }
+
+  async journeyProgress(input: TelemetryProgressInput): Promise<TelemetryEventResult> {
+    try {
+      const res = await this.plugin().JourneyProgress(
+        {
+          journeyId: input.journeyId,
+          progress: input.progress,
+          ...(input.action !== undefined ? { action: input.action } : {}),
+          ...(input.actionDetails !== undefined ? { actionDetails: input.actionDetails } : {}),
+        },
+        context.metadata,
+      );
+      const receipt = toReceipt(res.receipt);
+      const shouldNotifyClient = res.shouldNotifyClient === true;
+      this.emitHeaderProgress(receipt, shouldNotifyClient, false);
+      if (receipt.status !== 'JOURNEY_RECEIPT_VALID') {
+        console.info(`[telemetry] progress -> ${receipt.status}: ${receipt.message}`);
+      }
+      return { receipt, shouldNotifyClient };
+    } catch (error) {
+      console.warn('[telemetry] journeyProgress unavailable:', error);
+      return {
+        receipt: { status: 'JOURNEY_RECEIPT_UNSPECIFIED', message: 'Telemetry unavailable' },
+        shouldNotifyClient: false,
+      };
+    }
+  }
+
+  async journeyInteraction(input: TelemetryInteractionInput): Promise<TelemetryEventResult> {
+    try {
+      const res = await this.plugin().JourneyInteraction(
+        {
+          journeyId: input.journeyId ?? '',
+          action: input.action,
+          actionDetails: input.actionDetails ?? '',
+        },
+        context.metadata,
+      );
+      return { receipt: toReceipt(res.receipt) };
+    } catch (error) {
+      console.warn('[telemetry] journeyInteraction unavailable:', error);
+      return {
+        receipt: { status: 'JOURNEY_RECEIPT_UNSPECIFIED', message: 'Telemetry unavailable' },
+      };
+    }
+  }
+
+  async endJourney(input: TelemetryEndInput): Promise<TelemetryEventResult> {
+    try {
+      const res = await this.plugin().EndJourney(
+        {
+          journeyId: input.journeyId,
+          complete: input.complete,
+          ...(input.game !== undefined ? { game: input.game } : {}),
+        },
+        context.metadata,
+      );
+      const receipt = toReceipt(res.receipt);
+      const shouldNotifyClient = res.shouldNotifyClient === true;
+      if (input.complete) {
+        this.emitHeaderProgress(receipt, shouldNotifyClient, true);
+      }
+      console.info(
+        `[telemetry] endJourney complete=${input.complete} win=${input.game?.win ?? false} score=${input.game?.score ?? 0} -> ${receipt.status}: ${receipt.message}`,
+      );
+      return { receipt, shouldNotifyClient };
+    } catch (error) {
+      console.warn('[telemetry] endJourney unavailable:', error);
+      return {
+        receipt: { status: 'JOURNEY_RECEIPT_UNSPECIFIED', message: 'Telemetry unavailable' },
+        shouldNotifyClient: false,
+      };
     }
   }
 }
@@ -300,6 +481,7 @@ export class DevvitRedditApi implements RedditApi {
 const defaultDeps: ServerDeps = {
   kv: new DevvitKv(),
   reddit: new DevvitRedditApi(),
+  telemetry: new DevvitTelemetryPort(),
 };
 
 /**

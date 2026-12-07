@@ -36,11 +36,16 @@ import {
 } from './lib/api';
 import { copyTextWithFallback } from './lib/clipboard';
 import {
+  endTelemetryJourney,
   getHostContext,
   isDevvitHost,
   notifyToast,
   openRedditUrl,
   promptLogin,
+  reportTelemetryAppReady,
+  reportTelemetryInteraction,
+  reportTelemetryProgress,
+  startTelemetryJourney,
 } from './lib/host';
 import { shareScoreResult } from './lib/share';
 import { playMissThud, playPaperFlip, playPenHit, playStampThud } from './lib/sound';
@@ -108,6 +113,9 @@ export function App() {
   const lastTapTimestampRef = useRef<number>(0);
   const activeIdleMsRef = useRef<number>(0);
   const copyTimerRef = useRef<number | null>(null);
+  const appReadyReportedRef = useRef<boolean>(false);
+  const activeJourneyKeyRef = useRef<string | null>(null);
+  const completedJourneyKeyRef = useRef<string | null>(null);
 
   const applyLoadedInit = useCallback(
     (res: InitResponse, silent: boolean) => {
@@ -117,6 +125,16 @@ export function App() {
       setVoting(false);
       voteInFlightRef.current = false;
       setRoundSaved(true);
+      if (!appReadyReportedRef.current) {
+        appReadyReportedRef.current = true;
+        reportTelemetryAppReady();
+      }
+      const runKey = `${res.day}:${res.isPractice ? 'practice' : 'daily'}`;
+      if (!isRoundCompletedStatus(res.round.status) && activeJourneyKeyRef.current !== runKey) {
+        activeJourneyKeyRef.current = runKey;
+        completedJourneyKeyRef.current = null;
+        void startTelemetryJourney();
+      }
       setShowCoachMark(
         shouldShowFirstRunCoachMark(
           res.user.totalPlayed,
@@ -175,7 +193,12 @@ export function App() {
       } catch (err) {
         if (requestIdRef.current !== requestId) return;
         if (!silent) {
-          setLoadError(toMockErrorNotice(err, { hasCustomDay: nextDay !== undefined }));
+          setLoadError(
+            toMockErrorNotice(err, {
+              hasCustomDay: nextDay !== undefined,
+              subredditName: getHostContext().subredditName,
+            }),
+          );
         }
       } finally {
         if (requestIdRef.current === requestId && !silent) {
@@ -202,7 +225,12 @@ export function App() {
         applyLoadedInit(res, false);
       } catch (err) {
         if (controller.signal.aborted || requestIdRef.current !== requestId) return;
-        setLoadError(toMockErrorNotice(err, { hasCustomDay: initialTarget.day !== undefined }));
+        setLoadError(
+          toMockErrorNotice(err, {
+            hasCustomDay: initialTarget.day !== undefined,
+            subredditName: getHostContext().subredditName,
+          }),
+        );
       } finally {
         if (!controller.signal.aborted && requestIdRef.current === requestId) {
           setLoading(false);
@@ -313,6 +341,14 @@ export function App() {
           setRoundSaved(false);
         }
 
+        const runKey = `${init.day}:${init.isPractice ? 'practice' : 'daily'}`;
+        const foundCount = tapRes.round.foundTargetIds.length;
+        const progress = foundCount / Math.max(1, init.puzzle.sinCount);
+        const computedScore =
+          foundCount * 100 +
+          Math.max(0, 3 - tapRes.round.strikes) * 25 +
+          (!init.isPractice ? tapRes.user.streak * 10 : 0);
+
         if (tapRes.outcome === 'hit') {
           playPenHit(soundEnabled);
           if (showCoachMark) {
@@ -330,6 +366,16 @@ export function App() {
           if (tapRes.completed) {
             playStampThud(soundEnabled, 0.24);
             setReplayKey((k) => k + 1);
+            if (completedJourneyKeyRef.current !== runKey) {
+              completedJourneyKeyRef.current = runKey;
+              void endTelemetryJourney({
+                complete: true,
+                win: true,
+                score: computedScore,
+              });
+            }
+          } else {
+            reportTelemetryProgress(progress, 'sin_found', tapRes.sin?.level);
           }
         } else if (tapRes.outcome === 'miss') {
           playMissThud(soundEnabled);
@@ -337,6 +383,16 @@ export function App() {
           if (tapRes.completed) {
             playStampThud(soundEnabled, 0.24);
             setReplayKey((k) => k + 1);
+            if (completedJourneyKeyRef.current !== runKey) {
+              completedJourneyKeyRef.current = runKey;
+              void endTelemetryJourney({
+                complete: true,
+                win: false,
+                score: foundCount * 100,
+              });
+            }
+          } else {
+            reportTelemetryInteraction('tap_miss', `strike_${tapRes.round.strikes}`);
           }
         } else {
           setTapFeedback({
@@ -379,6 +435,7 @@ export function App() {
       });
       playPaperFlip(soundEnabled);
       setInit((prev) => (prev ? mergeHintResponse(prev, hintRes) : prev));
+      reportTelemetryInteraction('hint_requested', init.puzzle.issueCode);
       setActiveHint(
         hintRes.hintText ?? 'Inspect the dashed element closely for subtle contrast or sizing issues.',
       );
@@ -412,6 +469,15 @@ export function App() {
       if (finishRes.saved === false) {
         setRoundSaved(false);
       }
+      const runKey = `${init.day}:${init.isPractice ? 'practice' : 'daily'}`;
+      if (completedJourneyKeyRef.current !== runKey) {
+        completedJourneyKeyRef.current = runKey;
+        void endTelemetryJourney({
+          complete: false,
+          win: false,
+          score: finishRes.round.foundTargetIds.length * 100,
+        });
+      }
       setShowGiveUpConfirm(false);
       setTapFeedback(undefined);
       setActiveHint(undefined);
@@ -438,6 +504,7 @@ export function App() {
     );
     const ok = await copyTextWithFallback(shareText);
     if (ok) {
+      reportTelemetryInteraction('copy_result', init.puzzle.issueCode);
       setCopied(true);
       notifyToast('Score card copied to clipboard.');
       if (copyTimerRef.current !== null) {
@@ -462,7 +529,10 @@ export function App() {
       text: shareText,
       permalink: resolveCommentsPermalink(init, getHostContext()),
     });
-    if (outcome.method === 'clipboard') {
+    if (outcome.method === 'share-sheet') {
+      reportTelemetryInteraction('share_sheet', init.puzzle.issueCode);
+    } else if (outcome.method === 'clipboard') {
+      reportTelemetryInteraction('share_clipboard', init.puzzle.issueCode);
       setCopied(true);
       notifyToast('Share card copied to clipboard.');
       if (copyTimerRef.current !== null) {
@@ -476,9 +546,11 @@ export function App() {
 
   const handleOpenComments = useCallback(() => {
     if (!init) {
-      openRedditUrl('https://www.reddit.com/r/sinspot_daily/');
+      const sub = getHostContext().subredditName || 'sinspot_daily';
+      openRedditUrl(`https://www.reddit.com/r/${encodeURIComponent(sub)}/`);
       return;
     }
+    reportTelemetryInteraction('open_comments', init.puzzle.issueCode);
     openRedditUrl(resolveCommentsPermalink(init, getHostContext()));
   }, [init]);
 
@@ -489,10 +561,13 @@ export function App() {
       const res = await postSubscribe();
       if (res.subscribed) {
         setSubscribed(true);
+        reportTelemetryInteraction('subscribe_success');
         notifyToast('Subscribed to daily SINSPOT updates ✓');
       } else if (res.fallbackUrl) {
+        reportTelemetryInteraction('subscribe_fallback');
         openRedditUrl(res.fallbackUrl);
       } else {
+        reportTelemetryInteraction('subscribe_fallback');
         openRedditUrl(
           `https://www.reddit.com/r/${encodeURIComponent(getHostContext().subredditName ?? 'sinspot_daily')}/`,
         );
@@ -515,6 +590,7 @@ export function App() {
       try {
         const res = await postVote({ day: targetDay, sinId });
         setInit((prev) => (prev ? mergeVoteResponse(prev, res) : prev));
+        reportTelemetryInteraction('worst_sin_vote', sinId);
         if (res.userVoteId !== sinId) {
           notifyToast('Your vote for this issue was already locked in.');
         }
@@ -533,6 +609,7 @@ export function App() {
   );
 
   const handleOpenArchive = useCallback(async () => {
+    reportTelemetryInteraction('open_archive');
     setArchiveLoading(true);
     try {
       const res = await fetchArchive();
@@ -577,7 +654,10 @@ export function App() {
               ? () => {
                   void loadIssue(undefined, false);
                 }
-              : () => openRedditUrl('https://www.reddit.com/r/sinspot_daily/')
+              : () => {
+                  const sub = getHostContext().subredditName || 'sinspot_daily';
+                  openRedditUrl(`https://www.reddit.com/r/${encodeURIComponent(sub)}/`);
+                }
           }
         />
       </div>
@@ -605,6 +685,7 @@ export function App() {
           voteDisabled={voting || Boolean(init.community.userVoteId)}
           archiveLoading={archiveLoading}
           archiveIssues={archiveItems}
+          subredditName={getHostContext().subredditName}
           onToggleSymbols={() => setSymbolsMode((v) => !v)}
           onCopyResult={() => {
             void handleCopyResult();

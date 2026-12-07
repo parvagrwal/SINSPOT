@@ -16,7 +16,14 @@ import {
   resolveTodayNavigationTarget,
   toMockErrorNotice,
 } from './lib/api';
-import { isDevvitHost, openExpandedGame, openRedditUrl } from './lib/host';
+import {
+  getHostContext,
+  isDevvitHost,
+  openExpandedGame,
+  openRedditUrl,
+  reportTelemetryAppReady,
+  reportTelemetryInteraction,
+} from './lib/host';
 import { playPaperFlip } from './lib/sound';
 import {
   getSoundPreference,
@@ -70,13 +77,19 @@ export function Splash() {
         if (requestIdRef.current !== requestId) return;
         setInit(res);
         setLoadError(null);
+        reportTelemetryAppReady();
         if (!silent) {
           setReplayKey((k) => k + 1);
         }
       } catch (err) {
         if (requestIdRef.current !== requestId) return;
         if (!silent) {
-          setLoadError(toMockErrorNotice(err, { hasCustomDay: nextDay !== undefined }));
+          setLoadError(
+            toMockErrorNotice(err, {
+              hasCustomDay: nextDay !== undefined,
+              subredditName: getHostContext().subredditName,
+            }),
+          );
         }
       } finally {
         if (requestIdRef.current === requestId && !silent) {
@@ -124,9 +137,15 @@ export function Splash() {
         setInit(res);
         setLoadError(null);
         setReplayKey((k) => k + 1);
+        reportTelemetryAppReady();
       } catch (err) {
         if (controller.signal.aborted || requestIdRef.current !== requestId) return;
-        setLoadError(toMockErrorNotice(err, { hasCustomDay: initialQuery.day !== undefined }));
+        setLoadError(
+          toMockErrorNotice(err, {
+            hasCustomDay: initialQuery.day !== undefined,
+            subredditName: getHostContext().subredditName,
+          }),
+        );
       } finally {
         if (!controller.signal.aborted && requestIdRef.current === requestId) {
           setLoading(false);
@@ -206,7 +225,10 @@ export function Splash() {
               ? () => {
                   void loadIssue(undefined, false);
                 }
-              : () => openRedditUrl('https://www.reddit.com/r/sinspot_daily/')
+              : () => {
+                  const sub = getHostContext().subredditName || 'sinspot_daily';
+                  openRedditUrl(`https://www.reddit.com/r/${encodeURIComponent(sub)}/`);
+                }
           }
         />
       </div>
@@ -244,6 +266,13 @@ export function Splash() {
         previewSlot={previewNode}
         onStart={(event) => {
           playPaperFlip(getSoundPreference());
+          const action =
+            init.round.status === 'in-progress'
+              ? 'resume_audit'
+              : init.isPractice
+                ? 'start_practice'
+                : 'start_audit';
+          reportTelemetryInteraction(action, init.puzzle.issueCode);
           setPendingLaunchTarget({
             postId: init.postId,
             day: init.day,
