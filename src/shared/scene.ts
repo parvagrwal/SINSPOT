@@ -81,6 +81,40 @@ export type SinVisualFlag =
   | 'sin-no-affordance'
   | 'sin-inconsistent-icon';
 
+/** Neutral client render modifier codes (zero answer semantics leaked to client DOM/JSON). */
+export type SceneFxCode =
+  | 'fx-01'
+  | 'fx-02'
+  | 'fx-03'
+  | 'fx-04'
+  | 'fx-05'
+  | 'fx-06'
+  | 'fx-07'
+  | 'fx-08'
+  | 'fx-09'
+  | 'fx-10'
+  | 'fx-11'
+  | 'fx-12'
+  | 'fx-13'
+  | 'fx-14';
+
+export const SIN_FLAG_TO_FX: Partial<Record<SinVisualFlag, SceneFxCode>> = {
+  'sin-clip': 'fx-01',
+  'sin-overlap': 'fx-02',
+  'sin-offedge': 'fx-03',
+  'sin-broken-img': 'fx-04',
+  'sin-stretched': 'fx-05',
+  'sin-low-contrast': 'fx-06',
+  'sin-misaligned': 'fx-07',
+  'sin-mismatched-corners': 'fx-08',
+  'sin-tiny-target': 'fx-09',
+  'sin-wrong-font': 'fx-10',
+  'sin-mixed-align': 'fx-11',
+  'sin-inverted-hierarchy': 'fx-12',
+  'sin-no-affordance': 'fx-13',
+  'sin-inconsistent-icon': 'fx-14',
+};
+
 export type ProductPaletteId =
   | 'warm-stone'
   | 'ledger-slate'
@@ -287,6 +321,7 @@ export interface SceneNodeBase {
   role?: SlotRole | undefined;
   location?: string | undefined;
   sinFlags?: SinVisualFlag[] | undefined;
+  fx?: SceneFxCode[] | undefined;
 }
 
 export interface ScreenNode extends SceneNodeBase {

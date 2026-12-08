@@ -6,9 +6,14 @@ import { REDIS_KEYS } from '../core/store';
 import { NOOP_TELEMETRY_PORT } from '../core/telemetry';
 import {
   handleArchive,
+  handleBlitzNext,
+  handleBlitzTap,
   handleFinish,
+  handleFocusVote,
   handleHint,
   handleInit,
+  handlePeerPassDonate,
+  handlePeerPassUse,
   handleSubscribe,
   handleTap,
   handleVote,
@@ -167,6 +172,109 @@ export function createApiRoutes(getDeps: () => ServerDeps = getDevvitDeps): Hono
   router.post('/subscribe', async (c) => {
     const deps = getDeps();
     const result = await handleSubscribe(deps, c.req.header('x-sinspot-guest'));
+    if (!result.ok) {
+      return c.json(errorPayload(result), result.status);
+    }
+    return c.json(result.data, 200);
+  });
+
+  router.post('/focus-vote', async (c) => {
+    const parsedBody = await parseJsonBody(c);
+    if (!parsedBody.ok) {
+      return c.json<ApiErrorResponse>(
+        { type: 'error', code: 'BAD_REQUEST', message: 'Invalid JSON request body.' },
+        400,
+      );
+    }
+    const deps = getDeps();
+    const now = deps.nowMs ? deps.nowMs() : Date.now();
+    const result = await handleFocusVote(
+      deps,
+      parsedBody.body,
+      now,
+      c.req.header('x-sinspot-guest'),
+    );
+    if (!result.ok) {
+      return c.json(errorPayload(result), result.status);
+    }
+    return c.json(result.data, 200);
+  });
+
+  router.post('/peer-pass/donate', async (c) => {
+    const parsedBody = await parseJsonBody(c);
+    if (!parsedBody.ok) {
+      return c.json<ApiErrorResponse>(
+        { type: 'error', code: 'BAD_REQUEST', message: 'Invalid JSON request body.' },
+        400,
+      );
+    }
+    const deps = getDeps();
+    const now = deps.nowMs ? deps.nowMs() : Date.now();
+    const result = await handlePeerPassDonate(
+      deps,
+      parsedBody.body,
+      now,
+      c.req.header('x-sinspot-guest'),
+    );
+    if (!result.ok) {
+      return c.json(errorPayload(result), result.status);
+    }
+    return c.json(result.data, 200);
+  });
+
+  router.post('/peer-pass/use', async (c) => {
+    const parsedBody = await parseJsonBody(c);
+    if (!parsedBody.ok) {
+      return c.json<ApiErrorResponse>(
+        { type: 'error', code: 'BAD_REQUEST', message: 'Invalid JSON request body.' },
+        400,
+      );
+    }
+    const deps = getDeps();
+    const now = deps.nowMs ? deps.nowMs() : Date.now();
+    const result = await handlePeerPassUse(
+      deps,
+      parsedBody.body,
+      now,
+      c.req.header('x-sinspot-guest'),
+    );
+    if (!result.ok) {
+      return c.json(errorPayload(result), result.status);
+    }
+    return c.json(result.data, 200);
+  });
+
+  router.get('/blitz/next', async (c) => {
+    const deps = getDeps();
+    const now = deps.nowMs ? deps.nowMs() : Date.now();
+    const result = await handleBlitzNext(
+      deps,
+      { excludeArchetype: c.req.query('exclude') },
+      now,
+      c.req.header('x-sinspot-guest'),
+    );
+    if (!result.ok) {
+      return c.json(errorPayload(result), result.status);
+    }
+    return c.json(result.data, 200);
+  });
+
+  router.post('/blitz/tap', async (c) => {
+    const parsedBody = await parseJsonBody(c);
+    if (!parsedBody.ok) {
+      return c.json<ApiErrorResponse>(
+        { type: 'error', code: 'BAD_REQUEST', message: 'Invalid JSON request body.' },
+        400,
+      );
+    }
+    const deps = getDeps();
+    const now = deps.nowMs ? deps.nowMs() : Date.now();
+    const result = await handleBlitzTap(
+      deps,
+      parsedBody.body,
+      now,
+      c.req.header('x-sinspot-guest'),
+    );
     if (!result.ok) {
       return c.json(errorPayload(result), result.status);
     }

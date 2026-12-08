@@ -1,10 +1,19 @@
 import type {
   ArchiveIssueSummary,
+  BlitzRoundDeal,
+  BlitzTapRequest,
+  BlitzTapResponse,
   FinishRequest,
   FinishResponse,
+  FocusVoteRequest,
+  FocusVoteResponse,
   HintRequest,
   HintResponse,
   InitResponse,
+  PeerPassDonateRequest,
+  PeerPassDonateResponse,
+  PeerPassUseRequest,
+  PeerPassUseResponse,
   PublicPuzzlePayload,
   RevealSin,
   RoundSnapshot,
@@ -154,6 +163,56 @@ export function mergeVoteResponse(prev: InitResponse, vote: VoteResponse): InitR
       userVoteId: vote.userVoteId,
       votesBySin: vote.votesBySin,
       totalVotes: vote.totalVotes,
+    },
+  };
+}
+
+/**
+ * Merge a Crowd Focus vote into `init.community.tomorrowFocus`.
+ */
+export function mergeFocusVoteResponse(prev: InitResponse, res: FocusVoteResponse): InitResponse {
+  if (prev.puzzle.day !== res.day) return prev;
+  return {
+    ...prev,
+    community: {
+      ...prev.community,
+      tomorrowFocus: res.tomorrowFocus,
+    },
+  };
+}
+
+/**
+ * Merge a Peer Pass donation into `init.community`.
+ */
+export function mergePeerPassDonateResponse(
+  prev: InitResponse,
+  res: PeerPassDonateResponse,
+): InitResponse {
+  if (prev.puzzle.day !== res.day) return prev;
+  return {
+    ...prev,
+    community: {
+      ...prev.community,
+      peerPassPool: res.peerPassPool,
+      peerPassDonors: res.peerPassDonors,
+      userDonatedPeerPass: res.userDonatedPeerPass,
+    },
+  };
+}
+
+/**
+ * Merge a Peer Pass rescue usage into `init.round` & `init.community`.
+ */
+export function mergePeerPassUseResponse(
+  prev: InitResponse,
+  res: PeerPassUseResponse,
+): InitResponse {
+  return {
+    ...prev,
+    round: res.round,
+    community: {
+      ...prev.community,
+      peerPassPool: res.peerPassPool,
     },
   };
 }
@@ -342,6 +401,45 @@ export async function postSubscribe(): Promise<SubscribeResponse> {
  */
 export async function postVote(body: VoteRequest): Promise<VoteResponse> {
   return requestJson<VoteResponse>('/api/vote', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function postFocusVote(body: FocusVoteRequest): Promise<FocusVoteResponse> {
+  return requestJson<FocusVoteResponse>('/api/focus-vote', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function postPeerPassDonate(
+  body: PeerPassDonateRequest,
+): Promise<PeerPassDonateResponse> {
+  return requestJson<PeerPassDonateResponse>('/api/peer-pass/donate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function postPeerPassUse(body: PeerPassUseRequest): Promise<PeerPassUseResponse> {
+  return requestJson<PeerPassUseResponse>('/api/peer-pass/use', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function fetchBlitzNext(excludeArchetype?: string): Promise<BlitzRoundDeal> {
+  const qs = excludeArchetype ? `?exclude=${encodeURIComponent(excludeArchetype)}` : '';
+  return requestJson<BlitzRoundDeal>(`/api/blitz/next${qs}`);
+}
+
+export async function postBlitzTap(body: BlitzTapRequest): Promise<BlitzTapResponse> {
+  return requestJson<BlitzTapResponse>('/api/blitz/tap', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

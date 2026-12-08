@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-07T12:24:23.450Z",
-  "issueCount": 30,
-  "passingIssues": 30,
+  "generatedAt": "2026-12-08T15:21:57.354Z",
+  "issueCount": 45,
+  "passingIssues": 45,
   "viewports": [
     "320x568",
     "390x844",
@@ -974,6 +974,498 @@
         },
         "880x512": {
           "baselineMinContrast": 7.74,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        }
+      }
+    },
+    {
+      "day": 30,
+      "issueCode": "NO. 031",
+      "dateLabel": "NO. 031 · SAT 2 JAN",
+      "weekday": "sat",
+      "template": "fitness-summary",
+      "paletteId": "studio-obsidian",
+      "sinCount": 5,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 6.88,
+          "baselineOverflow": false,
+          "lowContrastRatios": [
+            {
+              "targetId": "n15_48fb",
+              "sinId": "sin-low-contrast",
+              "ratio": 1.74
+            }
+          ]
+        },
+        "390x844": {
+          "baselineMinContrast": 6.88,
+          "baselineOverflow": false,
+          "lowContrastRatios": [
+            {
+              "targetId": "n15_48fb",
+              "sinId": "sin-low-contrast",
+              "ratio": 1.74
+            }
+          ]
+        },
+        "880x512": {
+          "baselineMinContrast": 6.88,
+          "baselineOverflow": false,
+          "lowContrastRatios": [
+            {
+              "targetId": "n15_48fb",
+              "sinId": "sin-low-contrast",
+              "ratio": 1.74
+            }
+          ]
+        }
+      }
+    },
+    {
+      "day": 31,
+      "issueCode": "NO. 032",
+      "dateLabel": "NO. 032 · SUN 3 JAN",
+      "weekday": "sun",
+      "template": "shopping-cart",
+      "paletteId": "editorial-mono",
+      "sinCount": 5,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 7.73,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "390x844": {
+          "baselineMinContrast": 7.73,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "880x512": {
+          "baselineMinContrast": 7.73,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        }
+      }
+    },
+    {
+      "day": 32,
+      "issueCode": "NO. 033",
+      "dateLabel": "NO. 033 · MON 4 JAN",
+      "weekday": "mon",
+      "template": "calendar-event",
+      "paletteId": "ledger-slate",
+      "sinCount": 3,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 7.58,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "390x844": {
+          "baselineMinContrast": 7.58,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "880x512": {
+          "baselineMinContrast": 7.58,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        }
+      }
+    },
+    {
+      "day": 33,
+      "issueCode": "NO. 034",
+      "dateLabel": "NO. 034 · TUE 5 JAN",
+      "weekday": "tue",
+      "template": "food-checkout",
+      "paletteId": "warm-stone",
+      "sinCount": 3,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 6.67,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "390x844": {
+          "baselineMinContrast": 6.67,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "880x512": {
+          "baselineMinContrast": 6.67,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        }
+      }
+    },
+    {
+      "day": 34,
+      "issueCode": "NO. 035",
+      "dateLabel": "NO. 035 · WED 6 JAN",
+      "weekday": "wed",
+      "template": "boarding-pass",
+      "paletteId": "sky-daylight",
+      "sinCount": 4,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 5.17,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "390x844": {
+          "baselineMinContrast": 5.17,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "880x512": {
+          "baselineMinContrast": 5.17,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        }
+      }
+    },
+    {
+      "day": 35,
+      "issueCode": "NO. 036",
+      "dateLabel": "NO. 036 · THU 7 JAN",
+      "weekday": "thu",
+      "template": "music-player",
+      "paletteId": "studio-obsidian",
+      "sinCount": 4,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 6.88,
+          "baselineOverflow": false,
+          "lowContrastRatios": [
+            {
+              "targetId": "n04_702b",
+              "sinId": "sin-low-contrast",
+              "ratio": 2.14
+            }
+          ]
+        },
+        "390x844": {
+          "baselineMinContrast": 6.88,
+          "baselineOverflow": false,
+          "lowContrastRatios": [
+            {
+              "targetId": "n04_702b",
+              "sinId": "sin-low-contrast",
+              "ratio": 2.14
+            }
+          ]
+        },
+        "880x512": {
+          "baselineMinContrast": 6.88,
+          "baselineOverflow": false,
+          "lowContrastRatios": [
+            {
+              "targetId": "n04_702b",
+              "sinId": "sin-low-contrast",
+              "ratio": 2.14
+            }
+          ]
+        }
+      }
+    },
+    {
+      "day": 36,
+      "issueCode": "NO. 037",
+      "dateLabel": "NO. 037 · FRI 8 JAN",
+      "weekday": "fri",
+      "template": "ride-summary",
+      "paletteId": "ledger-slate",
+      "sinCount": 5,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 6.92,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "390x844": {
+          "baselineMinContrast": 6.92,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "880x512": {
+          "baselineMinContrast": 6.92,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        }
+      }
+    },
+    {
+      "day": 37,
+      "issueCode": "NO. 038",
+      "dateLabel": "NO. 038 · SAT 9 JAN",
+      "weekday": "sat",
+      "template": "signup-form",
+      "paletteId": "botanical-mint",
+      "sinCount": 5,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 5.06,
+          "baselineOverflow": false,
+          "lowContrastRatios": [
+            {
+              "targetId": "n09_87e6",
+              "sinId": "sin-low-contrast",
+              "ratio": 1.83
+            }
+          ]
+        },
+        "390x844": {
+          "baselineMinContrast": 5.06,
+          "baselineOverflow": false,
+          "lowContrastRatios": [
+            {
+              "targetId": "n09_87e6",
+              "sinId": "sin-low-contrast",
+              "ratio": 1.83
+            }
+          ]
+        },
+        "880x512": {
+          "baselineMinContrast": 5.06,
+          "baselineOverflow": false,
+          "lowContrastRatios": [
+            {
+              "targetId": "n09_87e6",
+              "sinId": "sin-low-contrast",
+              "ratio": 1.83
+            }
+          ]
+        }
+      }
+    },
+    {
+      "day": 38,
+      "issueCode": "NO. 039",
+      "dateLabel": "NO. 039 · SUN 10 JAN",
+      "weekday": "sun",
+      "template": "weather-dashboard",
+      "paletteId": "midnight-cobalt",
+      "sinCount": 5,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 5.78,
+          "baselineOverflow": false,
+          "lowContrastRatios": [
+            {
+              "targetId": "n15_7729",
+              "sinId": "sin-low-contrast",
+              "ratio": 1.75
+            }
+          ]
+        },
+        "390x844": {
+          "baselineMinContrast": 5.78,
+          "baselineOverflow": false,
+          "lowContrastRatios": [
+            {
+              "targetId": "n15_7729",
+              "sinId": "sin-low-contrast",
+              "ratio": 1.75
+            }
+          ]
+        },
+        "880x512": {
+          "baselineMinContrast": 5.78,
+          "baselineOverflow": false,
+          "lowContrastRatios": [
+            {
+              "targetId": "n15_7729",
+              "sinId": "sin-low-contrast",
+              "ratio": 1.75
+            }
+          ]
+        }
+      }
+    },
+    {
+      "day": 39,
+      "issueCode": "NO. 040",
+      "dateLabel": "NO. 040 · MON 11 JAN",
+      "weekday": "mon",
+      "template": "bank-transfer",
+      "paletteId": "ledger-slate",
+      "sinCount": 3,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 4.79,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "390x844": {
+          "baselineMinContrast": 4.79,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "880x512": {
+          "baselineMinContrast": 4.79,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        }
+      }
+    },
+    {
+      "day": 40,
+      "issueCode": "NO. 041",
+      "dateLabel": "NO. 041 · TUE 12 JAN",
+      "weekday": "tue",
+      "template": "profile-settings",
+      "paletteId": "studio-obsidian",
+      "sinCount": 3,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 7.74,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "390x844": {
+          "baselineMinContrast": 7.74,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "880x512": {
+          "baselineMinContrast": 7.74,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        }
+      }
+    },
+    {
+      "day": 41,
+      "issueCode": "NO. 042",
+      "dateLabel": "NO. 042 · WED 13 JAN",
+      "weekday": "wed",
+      "template": "chat-thread",
+      "paletteId": "botanical-mint",
+      "sinCount": 4,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 5.87,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "390x844": {
+          "baselineMinContrast": 5.87,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "880x512": {
+          "baselineMinContrast": 5.87,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        }
+      }
+    },
+    {
+      "day": 42,
+      "issueCode": "NO. 043",
+      "dateLabel": "NO. 043 · THU 14 JAN",
+      "weekday": "thu",
+      "template": "transit-departures",
+      "paletteId": "sky-daylight",
+      "sinCount": 4,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 6.85,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "390x844": {
+          "baselineMinContrast": 6.85,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "880x512": {
+          "baselineMinContrast": 6.85,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        }
+      }
+    },
+    {
+      "day": 43,
+      "issueCode": "NO. 044",
+      "dateLabel": "NO. 044 · FRI 15 JAN",
+      "weekday": "fri",
+      "template": "boarding-pass",
+      "paletteId": "sky-daylight",
+      "sinCount": 5,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 5.17,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "390x844": {
+          "baselineMinContrast": 5.17,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "880x512": {
+          "baselineMinContrast": 5.17,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        }
+      }
+    },
+    {
+      "day": 44,
+      "issueCode": "NO. 045",
+      "dateLabel": "NO. 045 · SAT 16 JAN",
+      "weekday": "sat",
+      "template": "streaming-episode",
+      "paletteId": "sky-daylight",
+      "sinCount": 5,
+      "pass": true,
+      "errors": [],
+      "viewports": {
+        "320x568": {
+          "baselineMinContrast": 7.58,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "390x844": {
+          "baselineMinContrast": 7.58,
+          "baselineOverflow": false,
+          "lowContrastRatios": []
+        },
+        "880x512": {
+          "baselineMinContrast": 7.58,
           "baselineOverflow": false,
           "lowContrastRatios": []
         }

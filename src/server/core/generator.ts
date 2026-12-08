@@ -1,5 +1,7 @@
 import {
   ARCHETYPE_ROTATION_DAYS,
+  MIN_CROWD_FOCUS_DAY,
+  type CrowdFocusId,
   type SinLevel,
   type WeekdayKey,
   type WeekdaySpec,
@@ -138,6 +140,197 @@ function shuffledArchetypeBlock(blockIndex: number): ProductArchetype[] {
     }
   }
   return shuffled;
+}
+
+interface ArchetypeCycleVariant {
+  readonly productName?: string;
+  readonly rootTitle?: string;
+  readonly texts?: Readonly<Record<string, string>>;
+}
+
+const CYCLE_VARIANTS: Readonly<Record<string, readonly [ArchetypeCycleVariant, ArchetypeCycleVariant]>> = {
+  'bank-transfer': [
+    {
+      productName: 'ClearLedger',
+      texts: { 'bt-recipient-name': 'Omar Hassan', 'bt-recipient-handle': '@omarhassan · Instant wire' },
+    },
+    {
+      productName: 'Harbor Pay',
+      texts: { 'bt-recipient-name': 'Elena Rostova', 'bt-recipient-handle': '@erostova · Checking' },
+    },
+  ],
+  'boarding-pass': [
+    {
+      productName: 'Meridian Air',
+      texts: { 'bp-route-title': 'LAX → NRT', 'bp-aircraft-sub': 'Los Angeles to Tokyo · Airbus A350' },
+    },
+    {
+      productName: 'Nordic Jet',
+      texts: { 'bp-route-title': 'BOS → LHR', 'bp-aircraft-sub': 'Boston to London · Dreamliner' },
+    },
+  ],
+  'calendar-event': [
+    {
+      productName: 'Daybook',
+      rootTitle: 'Sprint Handoff',
+      texts: { 'ce-location-title': 'Studio B · West Wing', 'ce-guest-1-name': 'Soren Park · Lead' },
+    },
+    {
+      productName: 'Cadence',
+      rootTitle: 'Release Check',
+      texts: { 'ce-location-title': 'Room 204 · Hybrid', 'ce-guest-1-name': 'Maya Chen · PM' },
+    },
+  ],
+  'chat-thread': [
+    {
+      productName: 'Threadline',
+      rootTitle: '#design-qa',
+      texts: { 'ct-msg-1-name': 'Mateo Silva', 'ct-msg-1-time': '14:20' },
+    },
+    {
+      productName: 'PylonChat',
+      rootTitle: '#release-room',
+      texts: { 'ct-msg-1-name': 'Priya Nair', 'ct-msg-1-time': '16:05' },
+    },
+  ],
+  'fitness-summary': [
+    {
+      productName: 'StrideLog',
+      rootTitle: 'Tempo Trail',
+      texts: { 'fs-dist-val': '8.2 km', 'fs-time-val': '39:45' },
+    },
+    {
+      productName: 'PulseTrack',
+      rootTitle: 'Track Intervals',
+      texts: { 'fs-dist-val': '5.0 km', 'fs-time-val': '22:10' },
+    },
+  ],
+  'food-checkout': [
+    {
+      productName: 'Nori & Broth',
+      rootTitle: 'Nori & Broth',
+      texts: { 'fc-item-title': 'Yuzu Ramen Bowl' },
+    },
+    {
+      productName: 'Hearth & Grain',
+      rootTitle: 'Hearth & Grain',
+      texts: { 'fc-item-title': 'Roasted Harvest Plate' },
+    },
+  ],
+  'music-player': [
+    {
+      productName: 'Fidelity',
+      texts: { 'mp-track-title': 'Velvet Static', 'mp-artist-name': 'Kaito · Studio Master' },
+    },
+    {
+      productName: 'Monolith Audio',
+      texts: { 'mp-track-title': 'Northern Drift', 'mp-artist-name': 'Aria Lin · FLAC' },
+    },
+  ],
+  'profile-settings': [
+    {
+      productName: 'Atelier ID',
+      texts: { 'ps-name': 'Devon Alverez', 'ps-plan-price': 'Plus Plan · $12.00 / mo' },
+    },
+    {
+      productName: 'Relay Profile',
+      texts: { 'ps-name': 'Hannah Cho', 'ps-plan-price': 'Team Plan · $12.00 / mo' },
+    },
+  ],
+  'ride-summary': [
+    {
+      productName: 'SwiftCab',
+      texts: { 'rs-driver-name': 'Priya S. · Charcoal EV', 'rs-driver-rating': '4.98 Rating · 890 completed trips' },
+    },
+    {
+      productName: 'CurbLink',
+      texts: { 'rs-driver-name': 'Marco R. · White Sedan', 'rs-driver-rating': '4.94 Rating · 640 completed trips' },
+    },
+  ],
+  'shopping-cart': [
+    {
+      productName: 'Fieldwork Goods',
+      texts: { 'sc-item-1-title': 'Waxed Canvas Tote', 'sc-item-1-sub': 'Moss Green · One Size · Qty 1' },
+    },
+    {
+      productName: 'Kiln & Thread',
+      texts: { 'sc-item-1-title': 'Brushed Wool Overshirt', 'sc-item-1-sub': 'Heather Grey · Size L · Qty 1' },
+    },
+  ],
+  'signup-form': [
+    {
+      productName: 'VectorBase',
+      texts: { 'sf-trial-label': 'Pro workspace · 14-day free trial' },
+    },
+    {
+      productName: 'LedgerOS',
+      texts: { 'sf-trial-label': 'Studio workspace · 14-day free trial' },
+    },
+  ],
+  'streaming-episode': [
+    {
+      productName: 'KinoVault',
+      rootTitle: 'Static Harbor',
+      texts: { 'se-ep-title': 'Amber Beacon' },
+    },
+    {
+      productName: 'FrameHouse',
+      rootTitle: 'Winter Relay',
+      texts: { 'se-ep-title': 'Quiet Horizon' },
+    },
+  ],
+  'transit-departures': [
+    {
+      productName: 'RailPulse',
+      rootTitle: 'Union Concourse',
+      texts: { 'td-route-text': 'Line B → West Harbor', 'td-dep-1-title': 'EXP 118 · Midtown' },
+    },
+    {
+      productName: 'CityLink',
+      rootTitle: 'South Terminal',
+      texts: { 'td-route-text': 'Line C → Civic Center', 'td-dep-1-title': 'EXP 209 · Bayside' },
+    },
+  ],
+  'weather-dashboard': [
+    {
+      productName: 'Barometer',
+      rootTitle: 'Seattle',
+      texts: { 'wd-temp-now': '14°C · Light Drizzle', 'wd-temp-feels': 'Feels like 13° · High 16° / Low 9°' },
+    },
+    {
+      productName: 'Cirrus',
+      rootTitle: 'Chicago',
+      texts: { 'wd-temp-now': '22°C · Crisp Breeze', 'wd-temp-feels': 'Feels like 21° · High 24° / Low 14°' },
+    },
+  ],
+};
+
+function applyCycleCopyVariant(base: ProductArchetype, cycleIndex: number): ProductArchetype {
+  const slot = cycleIndex % 3;
+  if (slot === 0) return base;
+  const pair = CYCLE_VARIANTS[base.archetypeId];
+  const variant = pair?.[slot - 1];
+  if (!variant) return base;
+
+  const cloned = structuredClone(base);
+  if (variant.productName) {
+    (cloned as { productName: string }).productName = variant.productName;
+  }
+  if (variant.rootTitle) {
+    cloned.root.title = variant.rootTitle;
+  }
+  if (variant.texts) {
+    const patchTexts = (node: SceneNode) => {
+      if (node.type === 'text' && variant.texts && variant.texts[node.id]) {
+        node.text = variant.texts[node.id]!;
+      }
+      if ('children' in node && Array.isArray(node.children)) {
+        for (const child of node.children) patchTexts(child);
+      }
+    };
+    patchTexts(cloned.root);
+  }
+  return cloned;
 }
 
 /**
@@ -394,6 +587,24 @@ function conflictsWithPlaced(
   return false;
 }
 
+const FOCUS_PREFERRED_SINS: Partial<Record<CrowdFocusId, ReadonlySet<SinVisualFlag>>> = {
+  'typography-contrast': new Set<SinVisualFlag>([
+    'sin-low-contrast',
+    'sin-wrong-font',
+    'sin-inverted-hierarchy',
+    'sin-typo',
+    'sin-mixed-align',
+  ]),
+  'targets-layout': new Set<SinVisualFlag>([
+    'sin-tiny-target',
+    'sin-clip',
+    'sin-overlap',
+    'sin-misaligned',
+    'sin-offedge',
+    'sin-mismatched-corners',
+  ]),
+};
+
 function solveTieredAssignments(
   tierRequests: readonly SinLevel[],
   candidates: readonly IndexedNode[],
@@ -403,6 +614,7 @@ function solveTieredAssignments(
   donorTexts: readonly DonorTextCandidate[],
   rng: Rng,
   baseSeed: number,
+  focusMode?: CrowdFocusId | null,
 ): PlacedSin[] {
   const placed: PlacedSin[] = [];
 
@@ -427,15 +639,23 @@ function solveTieredAssignments(
     bySinId.set(sin.id, { sin, nodes: matching });
   }
 
+  const preferredSet = focusMode ? FOCUS_PREFERRED_SINS[focusMode] : undefined;
+
   function backtrack(slotIndex: number): boolean {
     if (slotIndex >= tierRequests.length) {
       return true;
     }
     const tier = tierRequests[slotIndex]!;
-    const tierTransforms = seededShuffle(
+    const shuffledTransforms = seededShuffle(
       SIN_TRANSFORMS.filter((s) => s.level === tier),
       rng,
     );
+    const tierTransforms = preferredSet
+      ? [
+          ...shuffledTransforms.filter((s) => preferredSet.has(s.id)),
+          ...shuffledTransforms.filter((s) => !preferredSet.has(s.id)),
+        ]
+      : shuffledTransforms;
 
     for (const sin of tierTransforms) {
       if (placed.some((p) => p.sin.id === sin.id)) continue;
@@ -540,13 +760,36 @@ function rewriteTreeWithMutations(
  */
 export function puzzleForDay(
   day: number,
-  options?: { readonly archetypeOverride?: ProductArchetype; readonly paletteSlot?: 0 | 1 },
+  options?: {
+    readonly archetypeOverride?: ProductArchetype;
+    readonly paletteSlot?: 0 | 1;
+    readonly salt?: string;
+    readonly focusMode?: CrowdFocusId | null | undefined;
+  },
 ): GeneratedPuzzle {
   const safeDay = clampDayIndex(day);
   const weekdaySpec = weekdayOf(safeDay);
-  const archetype = options?.archetypeOverride ?? archetypeForDay(safeDay);
+  const rawArchetype = options?.archetypeOverride ?? archetypeForDay(safeDay);
+  const cycleIndex = Math.floor(safeDay / ARCHETYPE_ROTATION_DAYS);
+  const archetype = options?.archetypeOverride
+    ? rawArchetype
+    : applyCycleCopyVariant(rawArchetype, cycleIndex);
+  const activeSalt = safeDay >= 7 && options?.salt ? options.salt : '';
+  const activeFocus =
+    safeDay >= MIN_CROWD_FOCUS_DAY && options?.focusMode ? options.focusMode : null;
+  const seedFocus =
+    activeFocus && FOCUS_PREFERRED_SINS[activeFocus] ? activeFocus : null;
 
-  const seed = hashSeed('sinspot', 'puzzle-v1', safeDay, archetype.archetypeId);
+  const seed = activeSalt || seedFocus
+    ? hashSeed(
+        'sinspot',
+        'puzzle-v1',
+        safeDay,
+        archetype.archetypeId,
+        activeSalt || '-',
+        seedFocus ?? '-',
+      )
+    : hashSeed('sinspot', 'puzzle-v1', safeDay, archetype.archetypeId);
   const rng = mulberry32(seed);
   const paletteSlot = options?.paletteSlot ?? (nextInt(rng, 0, 2) as 0 | 1);
   const paletteId = archetype.palettes[paletteSlot] ?? archetype.palettes[0];
@@ -571,6 +814,7 @@ export function puzzleForDay(
     indexedTree.donorTexts,
     rng,
     seed,
+    activeFocus,
   );
 
   // Present found/answer sins in visual top-to-bottom DFS reading order.
@@ -656,6 +900,7 @@ function stripNodeToComparable(
   const isMutated = mutatedTargetIds.has(node.id);
   delete clone.id;
   delete clone.sinFlags;
+  delete clone.fx;
   if (isMutated) {
     // Only non-mutated nodes must match verbatim; mutated node text/icon changes are verified separately.
     return { __mutatedSin: true, type: node.type };
@@ -770,40 +1015,55 @@ export function validateGeneratedPuzzle(
   walkIds(puzzle.scene.root);
 
   if (sourceArchetype) {
-    if (!sourceArchetype.palettes.includes(puzzle.paletteId)) {
-      errors.push(`Day ${puzzle.day}: unexpected palette "${puzzle.paletteId}"`);
-    }
-    const sourceRoot = sourceArchetype.root;
-    const collectSource = (n: SceneNode, acc: Map<string, SceneNode>): void => {
-      acc.set(n.id, n);
-      if ('children' in n && Array.isArray(n.children)) {
-        for (const c of n.children) collectSource(c, acc);
+    const cycleIndex = Math.floor(clampDayIndex(puzzle.day) / ARCHETYPE_ROTATION_DAYS);
+    const expectedBaseline = applyCycleCopyVariant(sourceArchetype, cycleIndex);
+    const matchesRawOrVaried = (cmpTarget: ProductArchetype) => {
+      if (!cmpTarget.palettes.includes(puzzle.paletteId)) {
+        return false;
       }
+      const mutatedRuntimeTargets = new Set(puzzle.sins.map((s) => s.targetId));
+      const genComparable = stripNodeToComparable(puzzle.scene.root, mutatedRuntimeTargets);
+      const mutatedSourceIds = new Set(puzzle.sins.map((s) => s.sourceNodeId));
+      const stripClean = (n: SceneNode): unknown => {
+        const c = structuredClone(n) as unknown as Record<string, unknown>;
+        delete c.id;
+        delete c.sinFlags;
+        if (mutatedSourceIds.has(n.id)) {
+          return { __mutatedSin: true, type: n.type };
+        }
+        if ('children' in c && Array.isArray(c.children)) {
+          c.children = (n as { children: SceneNode[] }).children.map(stripClean);
+        }
+        return c;
+      };
+      const cleanComparable = stripClean(cmpTarget.root);
+      return JSON.stringify(genComparable) === JSON.stringify(cleanComparable);
     };
-    const sourceNodes = new Map<string, SceneNode>();
-    collectSource(sourceRoot, sourceNodes);
-
-    const mutatedRuntimeTargets = new Set(puzzle.sins.map((s) => s.targetId));
-    const genComparable = stripNodeToComparable(puzzle.scene.root, mutatedRuntimeTargets);
-
-    const mutatedSourceIds = new Set(puzzle.sins.map((s) => s.sourceNodeId));
-    const stripClean = (n: SceneNode): unknown => {
-      const c = structuredClone(n) as unknown as Record<string, unknown>;
-      delete c.id;
-      delete c.sinFlags;
-      if (mutatedSourceIds.has(n.id)) {
-        return { __mutatedSin: true, type: n.type };
-      }
-      if ('children' in c && Array.isArray(c.children)) {
-        c.children = (n as { children: SceneNode[] }).children.map(stripClean);
-      }
-      return c;
-    };
-    const cleanComparable = stripClean(sourceRoot);
-    if (JSON.stringify(genComparable) !== JSON.stringify(cleanComparable)) {
+    if (!matchesRawOrVaried(expectedBaseline) && !matchesRawOrVaried(sourceArchetype)) {
       errors.push(`Day ${puzzle.day}: non-sin nodes differ from clean template "${sourceArchetype.archetypeId}"`);
     }
   }
 
   return errors;
+}
+
+/**
+ * Generate a randomized un-scored Endless Audit Blitz puzzle for any archetype index and seed.
+ */
+export function generateBlitzPuzzle(
+  salt: string,
+  archetypeIndex: number,
+  paletteSlot: 0 | 1,
+): GeneratedPuzzle {
+  const safeIdx = Math.abs(archetypeIndex) % ARCHETYPES.length;
+  const base = ARCHETYPES[safeIdx]!;
+  const seedHash = hashSeed('blitz', salt, safeIdx);
+  const varied = applyCycleCopyVariant(base, seedHash % 3);
+  // Use synthetic Friday/Thursday-like day >= 7 so 3-4 sins deal quickly and salt isolates answers.
+  const syntheticDay = 7 + (seedHash % 7);
+  return puzzleForDay(syntheticDay, {
+    archetypeOverride: varied,
+    paletteSlot,
+    salt,
+  });
 }

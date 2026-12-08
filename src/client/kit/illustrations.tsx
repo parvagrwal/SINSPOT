@@ -81,7 +81,7 @@ export function ProductIllustration({
     return <BrokenImageArtwork palette={palette} className={className} />;
   }
 
-  const stretchClass = stretched ? 'sin-stretched' : '';
+  const stretchClass = stretched ? 'fx-05' : '';
 
   switch (art) {
     case 'food-bowl':

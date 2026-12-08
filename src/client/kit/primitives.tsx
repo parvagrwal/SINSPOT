@@ -38,15 +38,16 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import type {
-  IconName,
-  ProductPalette,
-  RadiusToken,
-  SceneNode,
-  SinVisualFlag,
-  SpacingToken,
-  SurfaceToken,
-  TextTone,
+import {
+  SIN_FLAG_TO_FX,
+  type IconName,
+  type ProductPalette,
+  type RadiusToken,
+  type SceneFxCode,
+  type SceneNode,
+  type SpacingToken,
+  type SurfaceToken,
+  type TextTone,
 } from '../../shared/scene';
 import { RedPenOval } from '../components/ProofMarks';
 import { ProductIllustration } from './illustrations';
@@ -133,27 +134,38 @@ const SPACER_CLASSES: Record<SpacingToken, string> = {
   lg: 'h-6',
 };
 
-function hasFlag(flags: SinVisualFlag[] | undefined, flag: SinVisualFlag): boolean {
-  return Boolean(flags?.includes(flag));
+const FX_CLASS_CODES = new Set<SceneFxCode>([
+  'fx-01',
+  'fx-02',
+  'fx-03',
+  'fx-07',
+  'fx-08',
+  'fx-09',
+  'fx-10',
+  'fx-11',
+  'fx-12',
+  'fx-13',
+  'fx-14',
+]);
+
+function resolveNodeFx(node: SceneNode): SceneFxCode[] | undefined {
+  if (node.fx && node.fx.length > 0) return node.fx;
+  if (!node.sinFlags || node.sinFlags.length === 0) return undefined;
+  const out: SceneFxCode[] = [];
+  for (const flag of node.sinFlags) {
+    const code = SIN_FLAG_TO_FX[flag];
+    if (code) out.push(code);
+  }
+  return out.length > 0 ? out : undefined;
 }
 
-function sinClasses(flags: SinVisualFlag[] | undefined): string {
-  if (!flags || flags.length === 0) return '';
-  return flags
-    .filter((f) =>
-      f === 'sin-clip' ||
-      f === 'sin-overlap' ||
-      f === 'sin-offedge' ||
-      f === 'sin-misaligned' ||
-      f === 'sin-mismatched-corners' ||
-      f === 'sin-tiny-target' ||
-      f === 'sin-wrong-font' ||
-      f === 'sin-mixed-align' ||
-      f === 'sin-inverted-hierarchy' ||
-      f === 'sin-no-affordance' ||
-      f === 'sin-inconsistent-icon',
-    )
-    .join(' ');
+function hasFx(fx: readonly SceneFxCode[] | undefined, code: SceneFxCode): boolean {
+  return Boolean(fx?.includes(code));
+}
+
+function fxClasses(fx: readonly SceneFxCode[] | undefined): string {
+  if (!fx || fx.length === 0) return '';
+  return fx.filter((code) => FX_CLASS_CODES.has(code)).join(' ');
 }
 
 function resolveToneColor(
@@ -279,9 +291,9 @@ export function MockIcon({
  */
 export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderContext }) {
   const { palette } = ctx;
-  const flags = node.sinFlags;
-  const lowContrast = hasFlag(flags, 'sin-low-contrast');
-  const sClass = sinClasses(flags);
+  const fx = resolveNodeFx(node);
+  const lowContrast = hasFx(fx, 'fx-06');
+  const sClass = fxClasses(fx);
   const marked = Boolean(ctx.foundSinIds?.has(node.id) || ctx.coachSinId === node.id);
   const relClass = marked ? 'relative' : '';
   const missClass = ctx.missedNid === node.id ? 'animate-miss-shake' : '';
@@ -558,8 +570,8 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
     }
 
     case 'button': {
-      const noAffordance = hasFlag(flags, 'sin-no-affordance');
-      const tiny = hasFlag(flags, 'sin-tiny-target');
+      const noAffordance = hasFx(fx, 'fx-13');
+      const tiny = hasFx(fx, 'fx-09');
       const variant = node.variant ?? 'primary';
 
       const bg = noAffordance
@@ -612,8 +624,8 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
     }
 
     case 'icon': {
-      const tiny = hasFlag(flags, 'sin-tiny-target');
-      const inconsistent = hasFlag(flags, 'sin-inconsistent-icon');
+      const tiny = hasFx(fx, 'fx-09');
+      const inconsistent = hasFx(fx, 'fx-14');
       const iconPx = tiny ? 11 : node.size === 'lg' ? 18 : node.size === 'md' ? 16 : node.size === 'xs' ? 12 : 14;
       const boxClass = tiny
         ? 'w-5 h-5'
@@ -660,8 +672,8 @@ export function SceneNodeView({ node, ctx }: { node: SceneNode; ctx: RenderConte
     }
 
     case 'image': {
-      const broken = hasFlag(flags, 'sin-broken-img');
-      const stretched = hasFlag(flags, 'sin-stretched');
+      const broken = hasFx(fx, 'fx-04');
+      const stretched = hasFx(fx, 'fx-05');
       const aspectClass =
         node.aspect === 'square'
           ? 'h-24'

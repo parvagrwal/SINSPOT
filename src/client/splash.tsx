@@ -344,6 +344,17 @@ export function Splash() {
             currentDay={init.day}
             loading={archiveLoading}
             issues={archiveItems}
+            blitzBest={init.user.blitzBest}
+            onStartBlitz={(event) => {
+              playFlipIfEnabled();
+              setPendingLaunchTarget({
+                postId: init.postId,
+                day: init.day,
+                isPractice: true,
+                isBlitz: true,
+              });
+              openExpandedGame(event.nativeEvent, 'game', 'SINSPOT');
+            }}
             onSelectIssue={(selectedDay) => {
               playFlipIfEnabled();
               setArchiveOpen(false);

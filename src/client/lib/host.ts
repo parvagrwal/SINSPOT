@@ -1,4 +1,3 @@
-import { telemetry } from '@devvit/analytics/client/reddit';
 import {
   context,
   exitExpandedMode,
@@ -8,6 +7,17 @@ import {
   showShareSheet,
   showToast,
 } from '@devvit/web/client';
+
+let telemetryPromise:
+  | Promise<typeof import('@devvit/analytics/client/reddit').telemetry>
+  | null = null;
+
+function getTelemetry() {
+  if (!telemetryPromise) {
+    telemetryPromise = import('@devvit/analytics/client/reddit').then((m) => m.telemetry);
+  }
+  return telemetryPromise;
+}
 
 export interface HostContextSnapshot {
   isReddit: boolean;
@@ -129,7 +139,9 @@ export function promptLogin(): boolean {
 export function reportTelemetryAppReady(): void {
   if (!isDevvitHost()) return;
   try {
-    void telemetry.appReady().catch(() => {});
+    void getTelemetry()
+      .then((t) => t.appReady())
+      .catch(() => {});
   } catch {
     // Telemetry degrades silently
   }
@@ -141,7 +153,8 @@ export function reportTelemetryAppReady(): void {
 export async function startTelemetryJourney(): Promise<void> {
   if (!isDevvitHost()) return;
   try {
-    await telemetry.startJourney();
+    const t = await getTelemetry();
+    await t.startJourney();
   } catch {
     // Telemetry degrades silently
   }
@@ -158,12 +171,14 @@ export function reportTelemetryProgress(
   if (!isDevvitHost()) return;
   const clamped = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
   try {
-    void telemetry
-      .progress({
-        progress: clamped,
-        action,
-        ...(actionDetails ? { actionDetails } : {}),
-      })
+    void getTelemetry()
+      .then((t) =>
+        t.progress({
+          progress: clamped,
+          action,
+          ...(actionDetails ? { actionDetails } : {}),
+        }),
+      )
       .catch(() => {});
   } catch {
     // Telemetry degrades silently
@@ -176,11 +191,13 @@ export function reportTelemetryProgress(
 export function reportTelemetryInteraction(action: string, actionDetails?: string): void {
   if (!isDevvitHost()) return;
   try {
-    void telemetry
-      .interaction({
-        action,
-        ...(actionDetails ? { actionDetails } : {}),
-      })
+    void getTelemetry()
+      .then((t) =>
+        t.interaction({
+          action,
+          ...(actionDetails ? { actionDetails } : {}),
+        }),
+      )
       .catch(() => {});
   } catch {
     // Telemetry degrades silently
@@ -197,7 +214,8 @@ export async function endTelemetryJourney(opts: {
 }): Promise<void> {
   if (!isDevvitHost()) return;
   try {
-    await telemetry.endJourney({
+    const t = await getTelemetry();
+    await t.endJourney({
       complete: opts.complete,
       game: {
         win: opts.win,

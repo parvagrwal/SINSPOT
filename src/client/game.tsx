@@ -3,13 +3,13 @@ import './game-effects.css';
 
 import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { HINT_IDLE_MS, TAP_DEBOUNCE_MS } from '../shared/config';
-import type { InitResponse, TapResponse } from '../shared/api';
+import { BLITZ_MAX_STRIKES, HINT_IDLE_MS, TAP_DEBOUNCE_MS, type CrowdFocusId } from '../shared/config';
+import type { InitResponse, PublicPuzzlePayload, RevealSin, TapResponse } from '../shared/api';
 import { ErrorState } from './components/ErrorState';
 import { PlayStage } from './components/PlayStage';
 import { ResultCard } from './components/ResultCard';
 import { StartCardLoading } from './components/StartCard';
-import type { MockErrorNotice, MockTapFeedback } from './fixtures/mockStates';
+import type { MockErrorNotice, MockScreenState, MockTapFeedback } from './fixtures/mockStates';
 import { SceneView } from './kit/SceneView';
 import {
   ApiClientError,
@@ -18,16 +18,24 @@ import {
   buildRetryTapFeedback,
   buildTapFeedback,
   fetchArchive,
+  fetchBlitzNext,
   fetchInit,
   initResponseToScreenState,
   isRoundActiveStatus,
   isRoundCompletedStatus,
   mergeFinishResponse,
+  mergeFocusVoteResponse,
   mergeHintResponse,
+  mergePeerPassDonateResponse,
+  mergePeerPassUseResponse,
   mergeTapResponse,
   mergeVoteResponse,
+  postBlitzTap,
   postFinish,
+  postFocusVote,
   postHint,
+  postPeerPassDonate,
+  postPeerPassUse,
   postSubscribe,
   postTap,
   postVote,
@@ -55,7 +63,9 @@ import { playMissThud, playPaperFlip, playPenHit, playStampThud } from './lib/so
 import {
   consumePendingLaunchTarget,
   getSoundPreference,
+  hasFollowOpened,
   markCoachMarkSeen,
+  markFollowOpened,
   parseLaunchQuery,
   setSoundPreference,
   shouldShowFirstRunCoachMark,
@@ -66,20 +76,138 @@ import {
 interface LaunchTarget {
   readonly day?: number | undefined;
   readonly practice?: boolean | undefined;
+  readonly blitz?: boolean | undefined;
+}
+
+interface BlitzState {
+  readonly token: string;
+  readonly puzzle: PublicPuzzlePayload;
+  readonly foundTargetIds: readonly string[];
+  readonly revealedSins: readonly RevealSin[];
+  readonly strikes: number;
+  readonly score: number;
+  readonly screensCleared: number;
+  readonly bestScore: number;
+  readonly gameOver: boolean;
+  readonly finalElapsedMs?: number | undefined;
+  readonly showExitConfirm: boolean;
+  readonly tapFeedback?: MockTapFeedback | undefined;
+  readonly lastTappedNid?: string | undefined;
+  readonly replayKey: number;
+}
+
+function formatClockMmSs(ms: number): string {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
 function resolveInitialLaunchTarget(): LaunchTarget {
   if (typeof window === 'undefined') return {};
   const query = parseLaunchQuery(window.location.search);
+  const urlBlitz = new URLSearchParams(window.location.search).get('blitz') === '1';
   const host = getHostContext();
   const pending = consumePendingLaunchTarget(host.postId);
-  if (query.day !== undefined || query.practice !== undefined) {
-    return query;
+  if (query.day !== undefined || query.practice !== undefined || urlBlitz) {
+    return { ...query, ...(urlBlitz ? { blitz: true } : {}) };
   }
   if (pending) {
-    return { day: pending.day, practice: pending.isPractice };
+    return {
+      day: pending.day,
+      practice: pending.isPractice,
+      ...(pending.isBlitz ? { blitz: true } : {}),
+    };
   }
   return {};
+}
+
+function buildBlitzScreenState(
+  blitz: BlitzState,
+  init: InitResponse,
+  elapsedMs: number,
+  countdownUtc: string,
+): MockScreenState {
+  const polarity: 'light' | 'dark' =
+    blitz.puzzle.paletteId === 'studio-obsidian' ||
+    blitz.puzzle.paletteId === 'transit-board' ||
+    blitz.puzzle.paletteId === 'midnight-cobalt'
+      ? 'dark'
+      : 'light';
+
+  const foundSet = new Set(blitz.foundTargetIds);
+  const revealedByTarget = new Map(blitz.revealedSins.map((s) => [s.targetId, s]));
+  const sins = Array.from({ length: blitz.puzzle.sinCount }, (_, idx) => {
+    const targetId = blitz.foundTargetIds[idx] ?? `blitz-slot-${idx}`;
+    const rev = revealedByTarget.get(targetId);
+    return {
+      id: rev?.id ?? `bs-${idx}`,
+      level: rev?.level ?? ('L1' as const),
+      title: rev?.title ?? 'UX sin',
+      spec: rev?.spec ?? 'BLITZ',
+      location: rev?.location ?? blitz.puzzle.productName,
+      reason: rev?.reason ?? '',
+      elementId: targetId,
+      found: Boolean(rev?.found ?? foundSet.has(targetId)),
+      votes: 0,
+    };
+  });
+
+  return {
+    id: 'active-play',
+    sectionRef: 'BLITZ',
+    label: blitz.puzzle.productName,
+    description: `Blitz remix · ${blitz.puzzle.sinCount} sins on ${blitz.puzzle.productName}.`,
+    surfaceMode: 'expanded',
+    loading: false,
+    isPractice: true,
+    puzzle: {
+      day: blitz.puzzle.day,
+      issueNumber: blitz.puzzle.issueNumber,
+      issueCode: `BLITZ · ${blitz.score} PTS`,
+      dateLabel: `${blitz.screensCleared} CLEARED`,
+      category: blitz.puzzle.category,
+      archetypeId: blitz.puzzle.archetypeId,
+      productName: blitz.puzzle.productName,
+      premise: `Endless Audit Blitz · ${blitz.puzzle.sinCount} sins · ${blitz.score} pts`,
+      sinCount: blitz.puzzle.sinCount,
+      polarity,
+      builderName: 'sinspot',
+    },
+    user: {
+      username: init.user.authenticated ? init.user.username : null,
+      avatarUrl: init.user.authenticated ? (init.user.avatarUrl ?? null) : null,
+      loggedIn: init.user.authenticated,
+      streak: init.user.streak,
+      bestStreak: init.user.bestStreak,
+      plays: init.user.totalPlayed,
+      flairLabel: init.user.flairLabel ?? null,
+      blitzBest: blitz.bestScore,
+    },
+    round: {
+      status: blitz.gameOver ? 'out-of-strikes' : 'playing',
+      elapsedMs,
+      strikes: blitz.strikes,
+      maxStrikes: BLITZ_MAX_STRIKES,
+      hintAvailable: false,
+      showCoachMark: false,
+      showGiveUpConfirm: blitz.showExitConfirm,
+      countdownUtc,
+      saved: true,
+    },
+    sins,
+    ...(blitz.tapFeedback ? { tapFeedback: blitz.tapFeedback } : {}),
+    community: {
+      plays: 0,
+      avgFound: 0,
+      totalSins: blitz.puzzle.sinCount,
+      mostMissedTitle: null,
+      mostMissedPct: null,
+      leaders: [],
+      userVoteId: null,
+    },
+    tomorrowHook: init.tomorrowHook,
+  };
 }
 
 export function App() {
@@ -103,13 +231,24 @@ export function App() {
   const [replayKey, setReplayKey] = useState<number>(0);
   const [copied, setCopied] = useState<boolean>(false);
   const [subscribed, setSubscribed] = useState<boolean>(false);
+  const [followOpened, setFollowOpened] = useState<boolean>(() =>
+    hasFollowOpened(getHostContext().subredditName),
+  );
   const [subscribing, setSubscribing] = useState<boolean>(false);
   const [voting, setVoting] = useState<boolean>(false);
+  const [focusVoting, setFocusVoting] = useState<boolean>(false);
+  const [donatingPeerPass, setDonatingPeerPass] = useState<boolean>(false);
+  const [peerPassLoading, setPeerPassLoading] = useState<boolean>(false);
   const [archiveLoading, setArchiveLoading] = useState<boolean>(false);
+  const [blitz, setBlitz] = useState<BlitzState | null>(null);
+  const [blitzRunEpoch, setBlitzRunEpoch] = useState<number>(0);
+  const [blitzBusy, setBlitzBusy] = useState<boolean>(false);
   const [roundSaved, setRoundSaved] = useState<boolean>(true);
 
   const requestIdRef = useRef<number>(0);
   const tapInFlightRef = useRef<boolean>(false);
+  const blitzTimerRef = useRef<number | null>(null);
+  const autoBlitzStartedRef = useRef<boolean>(false);
   const hintInFlightRef = useRef<boolean>(false);
   const finishInFlightRef = useRef<boolean>(false);
   const voteInFlightRef = useRef<boolean>(false);
@@ -127,6 +266,9 @@ export function App() {
       setInit(res);
       setLoadError(null);
       setSubscribed(res.user.subscribed);
+      setFollowOpened(
+        Boolean(res.user.followOpened) || hasFollowOpened(getHostContext().subredditName),
+      );
       setVoting(false);
       voteInFlightRef.current = false;
       pendingRetryNidRef.current = null;
@@ -152,13 +294,15 @@ export function App() {
       activeIdleMsRef.current = 0;
 
       if (
-        res.round.hintUsed &&
+        (res.round.hintUsed || res.round.peerPassUsed) &&
         res.round.hintedTargetId &&
         !res.round.foundTargetIds.includes(res.round.hintedTargetId) &&
         !isRoundCompletedStatus(res.round.status)
       ) {
         setActiveHint(
-          'Highlighted area needs closer inspection — tap carefully inside the dashed frame.',
+          res.round.peerPassDonor
+            ? `Peer Pass from u/${res.round.peerPassDonor} — check the ringed element closely.`
+            : 'Highlighted area needs closer inspection — tap carefully inside the dashed frame.',
         );
       } else {
         setActiveHint(undefined);
@@ -252,6 +396,9 @@ export function App() {
       if (subscribeNavTimerRef.current !== null) {
         window.clearTimeout(subscribeNavTimerRef.current);
       }
+      if (blitzTimerRef.current !== null) {
+        window.clearTimeout(blitzTimerRef.current);
+      }
     };
   }, [initialTarget.day, initialTarget.practice, applyLoadedInit]);
 
@@ -260,11 +407,15 @@ export function App() {
   const resetKey = init
     ? `${init.day}:${init.isPractice ? 'practice' : 'daily'}:${loadEpoch}`
     : 'none';
+  const timerResetKey = blitz ? `blitz:${blitzRunEpoch}` : resetKey;
+  const timerRunning = blitz
+    ? !blitz.gameOver && !blitz.showExitConfirm
+    : roundActive && !showGiveUpConfirm;
 
   const { elapsedMs, isVisible, getCurrentElapsedMs } = useVisibilityElapsedTimer({
-    initialElapsedMs: init?.round.elapsedMs ?? 0,
-    running: roundActive && !showGiveUpConfirm,
-    resetKey,
+    initialElapsedMs: blitz ? 0 : (init?.round.elapsedMs ?? 0),
+    running: timerRunning,
+    resetKey: timerResetKey,
   });
 
   const countdownUtc = useUtcCountdown(init?.countdownUtc);
@@ -591,6 +742,11 @@ export function App() {
     setSubscribing(true);
     const sub = getHostContext().subredditName ?? 'sinspot_daily';
     const openSubFallback = (url?: string) => {
+      markFollowOpened(sub);
+      setFollowOpened(true);
+      setInit((prev) =>
+        prev ? { ...prev, user: { ...prev.user, followOpened: true } } : prev,
+      );
       reportTelemetryInteraction('subscribe_fallback');
       notifyToast(`Opening r/${sub} — tap Join to follow SINSPOT.`);
       const targetUrl = url || `https://www.reddit.com/r/${encodeURIComponent(sub)}/`;
@@ -611,6 +767,9 @@ export function App() {
       const res = await postSubscribe();
       if (res.subscribed) {
         setSubscribed(true);
+        setInit((prev) =>
+          prev ? { ...prev, user: { ...prev.user, subscribed: true } } : prev,
+        );
         reportTelemetryInteraction('subscribe_success');
         notifyToast('Subscribed to daily SINSPOT updates ✓');
       } else {
@@ -650,6 +809,64 @@ export function App() {
     [init],
   );
 
+  const handleVoteFocus = useCallback(
+    async (focusId: CrowdFocusId) => {
+      if (!init || focusVoting || init.community.tomorrowFocus?.userFocusVoteId) return;
+      setFocusVoting(true);
+      try {
+        const res = await postFocusVote({ day: init.puzzle.day, focusId });
+        setInit((prev) => (prev ? mergeFocusVoteResponse(prev, res) : prev));
+        reportTelemetryInteraction('focus_vote', focusId);
+      } catch (err) {
+        notifyToast(err instanceof Error ? err.message : 'Could not save focus vote right now.');
+      } finally {
+        setFocusVoting(false);
+      }
+    },
+    [init, focusVoting],
+  );
+
+  const handleDonatePeerPass = useCallback(async () => {
+    if (!init || donatingPeerPass || init.community.userDonatedPeerPass) return;
+    setDonatingPeerPass(true);
+    try {
+      const res = await postPeerPassDonate({ day: init.puzzle.day });
+      setInit((prev) => (prev ? mergePeerPassDonateResponse(prev, res) : prev));
+      reportTelemetryInteraction('peer_pass_donate', init.puzzle.issueCode);
+      notifyToast(
+        res.donatedNow
+          ? 'Peer Pass added to today’s rescue pool ✓'
+          : 'You already donated a Peer Pass today ✓',
+      );
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : 'Could not donate Peer Pass right now.');
+    } finally {
+      setDonatingPeerPass(false);
+    }
+  }, [init, donatingPeerPass]);
+
+  const handleUsePeerPass = useCallback(async () => {
+    if (!init || isRoundCompletedStatus(init.round.status)) return;
+    if (init.round.peerPassUsed || peerPassLoading) return;
+    setPeerPassLoading(true);
+    try {
+      const res = await postPeerPassUse({ day: init.day, practice: init.isPractice });
+      playPaperFlip(soundEnabled);
+      setInit((prev) => (prev ? mergePeerPassUseResponse(prev, res) : prev));
+      reportTelemetryInteraction('peer_pass_use', init.puzzle.issueCode);
+      setTapFeedback(undefined);
+      setActiveHint(
+        res.donorUsername
+          ? `Peer Pass from u/${res.donorUsername}: ${res.hintText}`
+          : res.hintText,
+      );
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : 'Peer Pass unavailable right now.');
+    } finally {
+      setPeerPassLoading(false);
+    }
+  }, [init, peerPassLoading, soundEnabled]);
+
   const handleOpenArchive = useCallback(async () => {
     reportTelemetryInteraction('open_archive');
     setArchiveLoading(true);
@@ -670,6 +887,167 @@ export function App() {
       setArchiveLoading(false);
     }
   }, []);
+
+  const handleStartBlitz = useCallback(async () => {
+    if (blitzBusy) return;
+    if (blitzTimerRef.current !== null) {
+      window.clearTimeout(blitzTimerRef.current);
+      blitzTimerRef.current = null;
+    }
+    setBlitzBusy(true);
+    try {
+      const excludeArch = blitz?.puzzle.archetypeId;
+      const deal = await fetchBlitzNext(excludeArch);
+      playPaperFlip(soundEnabled);
+      reportTelemetryInteraction('start_blitz');
+      setBlitzRunEpoch((n) => n + 1);
+      setBlitz({
+        token: deal.token,
+        puzzle: deal.puzzle,
+        foundTargetIds: [],
+        revealedSins: [],
+        strikes: 0,
+        score: 0,
+        screensCleared: 0,
+        bestScore: Math.max(deal.bestScore, init?.user.blitzBest ?? 0),
+        gameOver: false,
+        showExitConfirm: false,
+        replayKey: 1,
+      });
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : 'Could not deal Endless Blitz screen.');
+    } finally {
+      setBlitzBusy(false);
+    }
+  }, [blitzBusy, blitz, init, soundEnabled]);
+
+  useEffect(() => {
+    if (initialTarget.blitz && init && !blitz && !autoBlitzStartedRef.current) {
+      autoBlitzStartedRef.current = true;
+      void handleStartBlitz();
+    }
+  }, [initialTarget.blitz, init, blitz, handleStartBlitz]);
+
+  const handleBlitzTap = useCallback(
+    async (nid: string) => {
+      if (!blitz || blitz.gameOver || tapInFlightRef.current) return;
+      const now = Date.now();
+      if (now - lastTapTimestampRef.current < TAP_DEBOUNCE_MS) return;
+      lastTapTimestampRef.current = now;
+      tapInFlightRef.current = true;
+
+      try {
+        const res = await postBlitzTap({
+          token: blitz.token,
+          targetId: nid,
+          foundTargetIds: blitz.foundTargetIds,
+          strikes: blitz.strikes,
+          score: blitz.score,
+        });
+
+        setInit((prev) =>
+          prev && res.bestScore > (prev.user.blitzBest ?? 0)
+            ? { ...prev, user: { ...prev.user, blitzBest: res.bestScore } }
+            : prev,
+        );
+
+        const nextFound =
+          res.outcome === 'hit' && res.sin
+            ? [...blitz.foundTargetIds, res.sin.targetId]
+            : blitz.foundTargetIds;
+
+        if (res.outcome === 'hit' && res.sin) {
+          playPenHit(soundEnabled);
+          const feedback: MockTapFeedback = {
+            kind: 'hit',
+            headline: res.sin.title,
+            spec: res.screenCompleted ? '+150 PTS · CLEARED!' : '+100 PTS',
+            detail: res.sin.reason,
+            targetElementId: res.sin.targetId,
+          };
+          setBlitz((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  foundTargetIds: nextFound,
+                  revealedSins: res.revealedSins,
+                  score: res.nextScore,
+                  bestScore: Math.max(prev.bestScore, res.bestScore),
+                  tapFeedback: feedback,
+                  lastTappedNid: res.sin?.targetId,
+                  screensCleared: res.screenCompleted
+                    ? prev.screensCleared + 1
+                    : prev.screensCleared,
+                }
+              : prev,
+          );
+          if (res.screenCompleted) {
+            playStampThud(soundEnabled, 0.3);
+            const carriedScore = res.nextScore;
+            const carriedStrikes = res.nextStrikes;
+            const carriedCleared = blitz.screensCleared + 1;
+            const carriedBest = Math.max(blitz.bestScore, res.bestScore);
+            const prevArch = blitz.puzzle.archetypeId;
+            blitzTimerRef.current = window.setTimeout(() => {
+              void (async () => {
+                try {
+                  const nextDeal = await fetchBlitzNext(prevArch);
+                  playPaperFlip(soundEnabled);
+                  setBlitz({
+                    token: nextDeal.token,
+                    puzzle: nextDeal.puzzle,
+                    foundTargetIds: [],
+                    revealedSins: [],
+                    strikes: carriedStrikes,
+                    score: carriedScore,
+                    screensCleared: carriedCleared,
+                    bestScore: Math.max(carriedBest, nextDeal.bestScore),
+                    gameOver: false,
+                    showExitConfirm: false,
+                    replayKey: Date.now(),
+                  });
+                } catch {
+                  notifyToast('Network glitch dealing next Blitz screen.');
+                }
+              })();
+            }, 650);
+          }
+        } else if (res.outcome === 'miss') {
+          playMissThud(soundEnabled);
+          if (res.gameOver) {
+            playStampThud(soundEnabled, 0.25);
+          }
+          const finalElapsedMs = res.gameOver ? getCurrentElapsedMs() : undefined;
+          const missFeedback: MockTapFeedback = {
+            kind: 'miss',
+            headline: 'Not a sin',
+            spec: `STRIKE ${res.nextStrikes} OF ${BLITZ_MAX_STRIKES}`,
+            detail: res.decoyHint ?? 'Clean UI element — watch your remaining strikes.',
+            targetElementId: nid,
+          };
+          setBlitz((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  strikes: res.nextStrikes,
+                  revealedSins: res.revealedSins,
+                  bestScore: Math.max(prev.bestScore, res.bestScore),
+                  gameOver: res.gameOver,
+                  ...(finalElapsedMs !== undefined ? { finalElapsedMs } : {}),
+                  tapFeedback: missFeedback,
+                  lastTappedNid: nid,
+                }
+              : prev,
+          );
+        }
+      } catch (err) {
+        notifyToast(err instanceof Error ? err.message : 'Could not submit Blitz tap.');
+      } finally {
+        tapInFlightRef.current = false;
+      }
+    },
+    [blitz, soundEnabled, getCurrentElapsedMs],
+  );
 
   if (loading && !init) {
     return (
@@ -714,6 +1092,131 @@ export function App() {
     );
   }
 
+  if (blitz) {
+    if (blitz.gameOver) {
+      return (
+        <div className="h-dvh w-full overflow-y-auto surface-desk p-4 flex items-center justify-center">
+          <div className="surface-paper rounded-xl max-w-lg w-full p-4 space-y-3 shadow-[var(--shadow-device)]">
+            <div className="space-y-1">
+              <div className="font-spec text-[10.5px] uppercase text-[var(--ink-secondary)]">
+                ENDLESS AUDIT BLITZ · UNSCORED REMIX
+              </div>
+              <h1 className="font-display text-2xl leading-tight m-0">Blitz Run Ended</h1>
+              <div className="font-spec text-xs font-bold text-[var(--ink-primary)] pt-0.5">
+                {blitz.score} PTS · {blitz.screensCleared} SCREENS CLEARED ·{' '}
+                {formatClockMmSs(blitz.finalElapsedMs ?? elapsedMs)} · BEST {blitz.bestScore}
+              </div>
+            </div>
+
+            {blitz.revealedSins.length > 0 ? (
+              <div className="divide-y divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] overflow-hidden">
+                {blitz.revealedSins.map((s) => (
+                  <div key={s.id} className="px-3 py-2 text-xs">
+                    <div className="font-margin text-xs text-[var(--proof-red)]">
+                      {s.found ? '✓ ' : '✗ '}
+                      {s.title}
+                    </div>
+                    <div className="text-[11px] text-[var(--ink-muted)]">
+                      {s.location} — {s.reason}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            <div className="flex flex-wrap gap-2 pt-0.5">
+              <button
+                type="button"
+                disabled={blitzBusy}
+                onClick={() => {
+                  void handleStartBlitz();
+                }}
+                className="btn-primary-squash min-h-11 px-4 rounded-lg text-xs font-bold cursor-pointer"
+              >
+                {blitzBusy ? 'Dealing…' : 'Play Blitz Again'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playPaperFlip(soundEnabled);
+                  setBlitz(null);
+                }}
+                className="btn-secondary-quiet min-h-11 px-4 rounded-lg text-xs font-medium cursor-pointer"
+              >
+                Back to Issue
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const blitzScreen = buildBlitzScreenState(blitz, init, elapsedMs, countdownUtc);
+    const blitzFoundSet = new Set(blitz.foundTargetIds);
+    const blitzOrder = new Map<string, number>();
+    blitz.foundTargetIds.forEach((id, idx) => blitzOrder.set(id, idx + 1));
+
+    return (
+      <div className="h-dvh w-full overflow-hidden">
+        <PlayStage
+          state={blitzScreen}
+          replayKey={blitz.replayKey}
+          coachMessage="Blitz mode: spot every sin to advance · 3 strikes ends the streak."
+          soundEnabled={soundEnabled}
+          timerHidden={timerHidden}
+          symbolsMode={symbolsMode}
+          screenSlot={
+            <SceneView
+              scene={blitz.puzzle.scene}
+              foundSinIds={blitzFoundSet}
+              foundSinOrder={blitzOrder}
+              missedNid={
+                blitz.tapFeedback?.kind === 'miss' ? blitz.lastTappedNid : undefined
+              }
+              symbolsMode={symbolsMode}
+              shake={blitz.tapFeedback?.kind === 'miss'}
+              tremble={blitz.tapFeedback?.kind === 'hit'}
+              replayKey={blitz.replayKey}
+              onTapNode={(nid) => {
+                void handleBlitzTap(nid);
+              }}
+            />
+          }
+          onToggleSound={() => {
+            const next = !soundEnabled;
+            setSoundEnabled(next);
+            setSoundPreference(next);
+            if (next) playPaperFlip(true);
+          }}
+          onToggleTimer={() => setTimerHidden((v) => !v)}
+          onToggleSymbols={() => setSymbolsMode((v) => !v)}
+          onTapElement={(nid) => {
+            void handleBlitzTap(nid);
+          }}
+          onDismissMarginNote={() => {
+            setBlitz((prev) => (prev ? { ...prev, tapFeedback: undefined } : prev));
+          }}
+          onOpenGiveUp={() => {
+            playPaperFlip(soundEnabled);
+            setBlitz((prev) => (prev ? { ...prev, showExitConfirm: true } : prev));
+          }}
+          onCancelGiveUp={() => {
+            playPaperFlip(soundEnabled);
+            setBlitz((prev) => (prev ? { ...prev, showExitConfirm: false } : prev));
+          }}
+          onConfirmGiveUp={() => {
+            playPaperFlip(soundEnabled);
+            if (blitzTimerRef.current !== null) {
+              window.clearTimeout(blitzTimerRef.current);
+              blitzTimerRef.current = null;
+            }
+            setBlitz(null);
+          }}
+        />
+      </div>
+    );
+  }
+
   if (roundCompleted) {
     return (
       <div className="h-dvh w-full overflow-hidden">
@@ -722,9 +1225,12 @@ export function App() {
           replayKey={replayKey}
           copied={copied}
           subscribed={subscribed}
+          followOpened={followOpened}
           subscribing={subscribing}
           symbolsMode={symbolsMode}
           voteDisabled={voting || Boolean(init.community.userVoteId)}
+          focusVoting={focusVoting}
+          donatingPeerPass={donatingPeerPass}
           archiveLoading={archiveLoading}
           archiveIssues={archiveItems}
           subredditName={getHostContext().subredditName}
@@ -746,6 +1252,15 @@ export function App() {
           }}
           onVoteSin={(sinId) => {
             void handleVoteSin(sinId);
+          }}
+          onVoteFocus={(focusId) => {
+            void handleVoteFocus(focusId);
+          }}
+          onDonatePeerPass={() => {
+            void handleDonatePeerPass();
+          }}
+          onStartBlitz={() => {
+            void handleStartBlitz();
           }}
           onOpenArchive={() => {
             void handleOpenArchive();
@@ -784,8 +1299,8 @@ export function App() {
       : undefined;
 
   const activeCoachSinId =
-    init.round.hintUsed &&
     init.round.hintedTargetId &&
+    (init.round.hintUsed || init.round.peerPassUsed) &&
     !foundSinIds.has(init.round.hintedTargetId)
       ? init.round.hintedTargetId
       : firstRunCoachTarget;
@@ -847,6 +1362,10 @@ export function App() {
         onRequestHint={() => {
           void handleRequestHint();
         }}
+        onUsePeerPass={() => {
+          void handleUsePeerPass();
+        }}
+        peerPassLoading={peerPassLoading}
         onOpenGiveUp={() => {
           playPaperFlip(soundEnabled);
           setShowGiveUpConfirm(true);

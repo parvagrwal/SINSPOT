@@ -17,7 +17,11 @@ async function completeCleanSweep(
   app: ReturnType<typeof createServerApp>,
   day: number,
   elapsedMs: number,
-  options?: { readonly practice?: boolean; readonly guestToken?: string },
+  options?: {
+    readonly practice?: boolean;
+    readonly guestToken?: string;
+    readonly onStepAdvance?: (stepMs: number) => void;
+  },
 ): Promise<TapResponse> {
   const puzzle = puzzleForDay(day);
   let last: TapResponse | null = null;
@@ -26,14 +30,22 @@ async function completeCleanSweep(
     ...(options?.guestToken ? { 'x-sinspot-guest': options.guestToken } : {}),
   };
 
-  for (const sin of puzzle.sins) {
+  const stepElapsed = Math.max(500, Math.floor(elapsedMs / puzzle.sins.length));
+  let curElapsed = 0;
+
+  for (let i = 0; i < puzzle.sins.length; i += 1) {
+    const sin = puzzle.sins[i]!;
+    if (i > 0) {
+      options?.onStepAdvance?.(stepElapsed);
+    }
+    curElapsed = i === puzzle.sins.length - 1 ? elapsedMs : stepElapsed * (i + 1);
     const res = await app.request('/api/tap', {
       method: 'POST',
       headers,
       body: JSON.stringify({
         day,
         targetId: sin.targetId,
-        elapsedMs,
+        elapsedMs: curElapsed,
         ...(options?.practice ? { practice: true } : {}),
       }),
     });
@@ -46,7 +58,10 @@ async function completeCleanSweep(
 }
 
 test('T26 top-3 fastest clean sweeps stay hidden < 3, store userId only, resolve usernames live, and highlight current user', async () => {
-  const nowMs = Date.parse('2026-12-08T12:00:00Z'); // Day 5
+  let nowMs = Date.parse('2026-12-08T12:00:00Z'); // Day 5
+  const onStepAdvance = (deltaMs: number) => {
+    nowMs += deltaMs;
+  };
   const kv = new MemoryKv(() => nowMs);
   const reddit = new MemoryRedditApi({
     context: { subredditName: 'sinspot_daily', postId: 't3_lb5', postDataDay: 5 },
@@ -83,16 +98,16 @@ test('T26 top-3 fastest clean sweeps stay hidden < 3, store userId only, resolve
 
   // Clean sweep #1 & #2 -> still hidden (< 3 sweeps)
   reddit.setContext({ userId: 't2_p1', username: 'slow_runner' });
-  const sweep1 = await completeCleanSweep(app, 5, 42_000);
+  const sweep1 = await completeCleanSweep(app, 5, 42_000, { onStepAdvance });
   assert.equal(sweep1.community.leaders.length, 0);
 
   reddit.setContext({ userId: 't2_p2', username: 'mid_editor' });
-  const sweep2 = await completeCleanSweep(app, 5, 31_200);
+  const sweep2 = await completeCleanSweep(app, 5, 31_200, { onStepAdvance });
   assert.equal(sweep2.community.leaders.length, 0);
 
   // Clean sweep #3 -> unlocks sorted top-3 fastest
   reddit.setContext({ userId: 't2_p3', username: 'turbo_auditor' });
-  const sweep3 = await completeCleanSweep(app, 5, 19_500);
+  const sweep3 = await completeCleanSweep(app, 5, 19_500, { onStepAdvance });
   assert.deepEqual(
     sweep3.community.leaders.map((entry) => ({
       rank: entry.rank,
@@ -109,7 +124,7 @@ test('T26 top-3 fastest clean sweeps stay hidden < 3, store userId only, resolve
 
   // Clean sweep #4 beats #1 -> displaces 42_000 out of top 3
   reddit.setContext({ userId: 't2_p4', username: 'flash_proofer' });
-  const sweep4 = await completeCleanSweep(app, 5, 14_800);
+  const sweep4 = await completeCleanSweep(app, 5, 14_800, { onStepAdvance });
   assert.deepEqual(
     sweep4.community.leaders.map((entry) => ({
       rank: entry.rank,

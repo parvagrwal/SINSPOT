@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type MouseEvent } from 'react';
 
 export interface ArchiveIssueItem {
   day: number;
@@ -18,6 +18,8 @@ export interface ArchiveModalProps {
   currentDay: number;
   issues?: ArchiveIssueItem[];
   loading?: boolean | undefined;
+  blitzBest?: number | undefined;
+  onStartBlitz?: ((event: MouseEvent<HTMLButtonElement>) => void) | undefined;
   onSelectIssue?: ((day: number) => void) | undefined;
   onClose: () => void;
 }
@@ -82,6 +84,8 @@ export function ArchiveModal({
   currentDay,
   issues,
   loading = false,
+  blitzBest = 0,
+  onStartBlitz,
   onSelectIssue,
   onClose,
 }: ArchiveModalProps) {
@@ -137,6 +141,29 @@ export function ArchiveModal({
         </header>
 
         <div className="p-3 overflow-y-auto space-y-2">
+          {onStartBlitz ? (
+            <button
+              type="button"
+              onClick={(event) => {
+                onClose();
+                onStartBlitz(event);
+              }}
+              className="btn-press w-full min-h-11 rounded-xl border border-[var(--proof-red)] bg-[var(--proof-red-soft)] px-3.5 py-2.5 text-left flex items-center justify-between gap-3 cursor-pointer"
+            >
+              <div className="min-w-0 space-y-0.5">
+                <div className="font-spec text-xs font-bold text-[var(--proof-red)]">
+                  ⚡ ENDLESS AUDIT BLITZ · UNSCORED REMIX
+                </div>
+                <div className="text-[11px] text-[var(--ink-secondary)]">
+                  Randomized screens across all 14 templates · 3 strikes total
+                </div>
+              </div>
+              <span className="font-spec text-[10.5px] font-bold px-2 py-0.5 rounded border border-[var(--proof-red)] bg-[var(--bg-paper-elevated)] text-[var(--proof-red)] shrink-0">
+                {blitzBest > 0 ? `BEST ${blitzBest}` : 'PLAY'}
+              </span>
+            </button>
+          ) : null}
+
           {list.length === 0 ? (
             <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-4 py-6 text-center text-xs text-[var(--ink-secondary)]">
               No archived issues available yet.

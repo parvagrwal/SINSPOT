@@ -48,6 +48,7 @@ export const POST_LOCK_TTL_SECONDS = 300;
 
 export const REDIS_KEYS = {
   ping: 'sinspot:ping',
+  installSalt: 'np:cfg:salt',
   postMap: 'np:post',
   postMeta: (postId: string): string => `np:postmeta:${postId}`,
   user: (userId: string): string => `np:u:${userId}`,
@@ -58,7 +59,13 @@ export const REDIS_KEYS = {
   dayCounted: (day: number): string => `np:d:${day}:counted`,
   dayVote: (day: number): string => `np:d:${day}:vote`,
   dayUserVote: (day: number): string => `np:d:${day}:uvote`,
+  dayFocusVote: (day: number): string => `np:d:${day}:fvote`,
+  dayUserFocusVote: (day: number): string => `np:d:${day}:ufvote`,
+  dayPeerPool: (day: number): string => `np:d:${day}:peerpool`,
+  dayPeerDonors: (day: number): string => `np:d:${day}:peerdonors`,
+  dayPeerUsed: (day: number): string => `np:d:${day}:peerused`,
   dayLeaders: (day: string | number): string => `np:d:${day}:lb`,
+  blitzRound: (token: string): string => `np:bz:${token}`,
 } as const;
 
 export interface StoredSession extends RoundSnapshot {
@@ -72,6 +79,8 @@ export interface StoredSession extends RoundSnapshot {
   readonly hintUsed: boolean;
   readonly hintedTargetId: string | null;
   readonly startedAtMs: number | null;
+  readonly lastActionAtMs?: number | null | undefined;
+  readonly serverActiveMs?: number | undefined;
   readonly finishedAtMs: number | null;
   readonly tapHistory: readonly TapOutcomeKind[];
 }
@@ -83,6 +92,11 @@ export interface StoredUserRecord {
   readonly plays: number;
   readonly sweeps: number;
   readonly subscribed: boolean;
+  readonly followOpened?: boolean | undefined;
+  readonly streakShields?: number | undefined;
+  readonly shieldSavedDay?: number | null | undefined;
+  readonly unlockedArchetypes?: readonly string[] | undefined;
+  readonly blitzBest?: number | undefined;
 }
 
 export interface StoredDayStats {
@@ -155,6 +169,12 @@ export async function loadUserRecord(kv: Kv, userId: string): Promise<StoredUser
   const fields = await kv.hGetAll(REDIS_KEYS.user(userId));
   const lastRaw = fields.lastDay;
   const lastNum = lastRaw !== undefined ? Number.parseInt(lastRaw, 10) : Number.NaN;
+  const shieldDayRaw = fields.shieldSavedDay;
+  const shieldDayNum =
+    shieldDayRaw !== undefined ? Number.parseInt(shieldDayRaw, 10) : Number.NaN;
+  const stampsRaw = fields.stamps ? fields.stamps.split(',').filter(Boolean) : [];
+  const unlockedArchetypes = Array.from(new Set(stampsRaw));
+
   return {
     streak: Math.max(0, parseIntSafe(fields.streak, 0)),
     bestStreak: Math.max(0, parseIntSafe(fields.bestStreak, 0)),
@@ -162,6 +182,11 @@ export async function loadUserRecord(kv: Kv, userId: string): Promise<StoredUser
     plays: Math.max(0, parseIntSafe(fields.plays, 0)),
     sweeps: Math.max(0, parseIntSafe(fields.sweeps, 0)),
     subscribed: fields.subscribed === '1' || fields.subscribed === 'true',
+    ...(fields.followOpened === '1' ? { followOpened: true } : {}),
+    streakShields: Math.max(0, parseIntSafe(fields.streakShields, 0)),
+    shieldSavedDay: Number.isFinite(shieldDayNum) ? shieldDayNum : null,
+    unlockedArchetypes,
+    blitzBest: Math.max(0, parseIntSafe(fields.blitzBest, 0)),
   };
 }
 
@@ -171,16 +196,27 @@ export async function saveUserRecord(
   record: StoredUserRecord,
 ): Promise<void> {
   const key = REDIS_KEYS.user(userId);
+  const stamps = Array.from(new Set(record.unlockedArchetypes ?? []));
   await kv.hSet(key, {
     streak: String(Math.max(0, record.streak)),
     bestStreak: String(Math.max(0, record.bestStreak)),
     plays: String(Math.max(0, record.plays)),
     sweeps: String(Math.max(0, record.sweeps)),
     subscribed: record.subscribed ? '1' : '0',
+    followOpened: record.followOpened ? '1' : '0',
+    streakShields: String(Math.max(0, record.streakShields ?? 0)),
+    blitzBest: String(Math.max(0, record.blitzBest ?? 0)),
+    ...(stamps.length > 0 ? { stamps: stamps.join(',') } : {}),
     ...(record.lastDay !== null ? { lastDay: String(record.lastDay) } : {}),
+    ...(record.shieldSavedDay !== undefined && record.shieldSavedDay !== null
+      ? { shieldSavedDay: String(record.shieldSavedDay) }
+      : {}),
   });
   if (record.lastDay === null) {
     await kv.hDel(key, 'lastDay');
+  }
+  if (record.shieldSavedDay === undefined || record.shieldSavedDay === null) {
+    await kv.hDel(key, 'shieldSavedDay');
   }
   await kv.expire(key, USER_TTL_SECONDS);
 }
@@ -212,6 +248,26 @@ export async function loadDayStats(kv: Kv, day: number): Promise<StoredDayStats>
     missBySin,
     votesBySin,
   };
+}
+
+export async function loadInstallSalt(kv: Kv): Promise<string> {
+  try {
+    const raw = await kv.get(REDIS_KEYS.installSalt);
+    return raw ? raw.trim() : '';
+  } catch {
+    return '';
+  }
+}
+
+export async function ensureInstallSalt(kv: Kv): Promise<string> {
+  const existing = await loadInstallSalt(kv);
+  if (existing) return existing;
+  const generated =
+    typeof globalThis.crypto?.randomUUID === 'function'
+      ? globalThis.crypto.randomUUID()
+      : `sinspot-${Math.random().toString(36).slice(2)}-${Date.now()}`;
+  await kv.set(REDIS_KEYS.installSalt, generated, { nx: true });
+  return (await loadInstallSalt(kv)) || generated;
 }
 
 /**

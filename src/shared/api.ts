@@ -1,4 +1,4 @@
-import type { SinLevel, WeekdayKey, WeekdayTierMix } from './config';
+import type { CrowdFocusId, SinLevel, WeekdayKey, WeekdayTierMix } from './config';
 import type { ProductPaletteId, ProductScene } from './scene';
 
 /**
@@ -65,6 +65,8 @@ export interface RoundSnapshot {
   readonly startedAtMs: number | null;
   readonly finishedAtMs: number | null;
   readonly tapHistory: readonly TapOutcomeKind[];
+  readonly peerPassUsed?: boolean | undefined;
+  readonly peerPassDonor?: string | null | undefined;
 }
 
 /**
@@ -83,8 +85,13 @@ export interface UserSummary {
   readonly totalPlayed: number;
   readonly totalSweeps: number;
   readonly subscribed: boolean;
+  readonly followOpened?: boolean | undefined;
   readonly unsavedGuestNotice: boolean;
   readonly showLoginPrompt: boolean;
+  readonly streakShields?: number | undefined;
+  readonly shieldSavedNotice?: boolean | undefined;
+  readonly unlockedArchetypes?: readonly string[] | undefined;
+  readonly blitzBest?: number | undefined;
 }
 
 /**
@@ -99,6 +106,20 @@ export interface LeaderEntry {
   readonly strikes: number;
   readonly elapsedMs: number;
   readonly isCurrentUser?: boolean | undefined;
+}
+
+export interface ActiveCrowdFocusSummary {
+  readonly id: CrowdFocusId;
+  readonly label: string;
+  readonly shortLabel: string;
+  readonly pct: number;
+  readonly totalVotes: number;
+}
+
+export interface TomorrowCrowdFocusSummary {
+  readonly votesByFocus: Readonly<Record<CrowdFocusId, number>>;
+  readonly totalVotes: number;
+  readonly userFocusVoteId: CrowdFocusId | null;
 }
 
 /**
@@ -117,6 +138,11 @@ export interface CommunitySummary {
   readonly totalVotes: number;
   readonly userVoteId: string | null;
   readonly leaders: readonly LeaderEntry[];
+  readonly activeFocus?: ActiveCrowdFocusSummary | null | undefined;
+  readonly tomorrowFocus?: TomorrowCrowdFocusSummary | undefined;
+  readonly peerPassPool?: number | undefined;
+  readonly peerPassDonors?: readonly string[] | undefined;
+  readonly userDonatedPeerPass?: boolean | undefined;
 }
 
 /**
@@ -237,6 +263,73 @@ export interface SubscribeResponse {
   readonly type: 'subscribe';
   readonly subscribed: boolean;
   readonly fallbackUrl?: string | undefined;
+}
+
+export interface FocusVoteRequest {
+  readonly day: number;
+  readonly focusId: CrowdFocusId;
+}
+
+export interface FocusVoteResponse {
+  readonly type: 'focus-vote';
+  readonly day: number;
+  readonly tomorrowFocus: TomorrowCrowdFocusSummary;
+}
+
+export interface PeerPassDonateRequest {
+  readonly day: number;
+}
+
+export interface PeerPassDonateResponse {
+  readonly type: 'peer-pass-donate';
+  readonly day: number;
+  readonly donatedNow: boolean;
+  readonly peerPassPool: number;
+  readonly peerPassDonors: readonly string[];
+  readonly userDonatedPeerPass: boolean;
+}
+
+export interface PeerPassUseRequest {
+  readonly day: number;
+  readonly practice?: boolean | undefined;
+}
+
+export interface PeerPassUseResponse {
+  readonly type: 'peer-pass-use';
+  readonly targetId: string;
+  readonly hintText: string;
+  readonly donorUsername: string | null;
+  readonly round: RoundSnapshot;
+  readonly peerPassPool: number;
+}
+
+export interface BlitzRoundDeal {
+  readonly type: 'blitz-next';
+  readonly token: string;
+  readonly puzzle: PublicPuzzlePayload;
+  readonly bestScore: number;
+}
+
+export interface BlitzTapRequest {
+  readonly token: string;
+  readonly targetId: string;
+  readonly foundTargetIds: readonly string[];
+  readonly strikes: number;
+  readonly score: number;
+}
+
+export interface BlitzTapResponse {
+  readonly type: 'blitz-tap';
+  readonly outcome: 'hit' | 'duplicate' | 'miss';
+  readonly targetId: string;
+  readonly sin: RevealSin | null;
+  readonly decoyHint: string | null;
+  readonly screenCompleted: boolean;
+  readonly gameOver: boolean;
+  readonly nextScore: number;
+  readonly nextStrikes: number;
+  readonly bestScore: number;
+  readonly revealedSins: readonly RevealSin[];
 }
 
 export type ApiErrorCode =

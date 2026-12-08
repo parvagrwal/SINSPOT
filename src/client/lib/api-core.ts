@@ -151,21 +151,19 @@ export function initResponseToScreenState(
       builderName: 'sinspot',
     },
     user: {
+      ...init.user,
       username: init.user.authenticated ? init.user.username : null,
       avatarUrl: init.user.authenticated ? (init.user.avatarUrl ?? null) : null,
       loggedIn: init.user.authenticated,
-      streak: init.user.streak,
-      bestStreak: init.user.bestStreak,
       plays: init.user.totalPlayed,
       flairLabel: init.user.authenticated
         ? (init.user.flairLabel ?? formatFlairLabel(init.user.streak))
         : null,
     },
     round: {
+      ...init.round,
       status: mapRoundStatus(init.round.status, options.treatReadyAsPlaying),
       elapsedMs: options.elapsedMs ?? init.round.elapsedMs,
-      strikes: init.round.strikes,
-      maxStrikes: 3,
       hintAvailable: !init.round.hintUsed && Boolean(options.hintAvailable),
       ...(resolvedHintText ? { hintText: resolvedHintText } : {}),
       showCoachMark: !completed && Boolean(options.showCoachMark),
@@ -176,12 +174,8 @@ export function initResponseToScreenState(
     sins,
     ...(options.tapFeedback && !completed ? { tapFeedback: options.tapFeedback } : {}),
     community: {
-      plays: init.community.plays,
-      avgFound: init.community.avgFound,
-      ...(init.community.winRate !== undefined ? { winRate: init.community.winRate } : {}),
+      ...init.community,
       totalSins: init.puzzle.sinCount,
-      mostMissedTitle: init.community.mostMissedTitle,
-      mostMissedPct: init.community.mostMissedPct,
       leaders: init.community.leaders.map((entry) => ({
         rank: entry.rank,
         username: entry.username,

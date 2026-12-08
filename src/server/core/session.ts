@@ -27,20 +27,86 @@ export function clampElapsedMs(rawMs: number, previousElapsedMs = 0): number {
 }
 
 /**
+ * Bound client-reported elapsedMs against monotonic server wall-clock activity so rounds
+ * neither jump backwards nor vastly under-report active inter-tap time or exceed wall span.
+ */
+export function advanceRoundTiming(
+  session: StoredSession,
+  clientElapsedMs: number,
+  nowMs: number,
+): {
+  readonly elapsedMs: number;
+  readonly startedAtMs: number;
+  readonly lastActionAtMs: number;
+  readonly serverActiveMs: number;
+} {
+  const clampedClient = clampElapsedMs(clientElapsedMs, session.elapsedMs);
+  const startedAtMs = session.startedAtMs ?? nowMs;
+  const prevActionAtMs = session.lastActionAtMs ?? session.startedAtMs ?? nowMs;
+  const stepWallMs = nowMs > prevActionAtMs ? nowMs - prevActionAtMs : 0;
+  const totalWallMs = nowMs > startedAtMs ? nowMs - startedAtMs : 0;
+  const nextServerActiveMs =
+    (session.serverActiveMs ?? 0) + (stepWallMs > 0 ? Math.min(stepWallMs, 120_000) : 0);
+
+  let effectiveElapsedMs = clampedClient;
+  if (session.startedAtMs !== null && totalWallMs > 0) {
+    // Active play duration cannot exceed elapsed wall time plus reasonable start/jitter buffer.
+    const wallCeiling = Math.max(session.elapsedMs, totalWallMs + 30_000);
+    effectiveElapsedMs = Math.min(effectiveElapsedMs, wallCeiling);
+  }
+  if (session.startedAtMs !== null && stepWallMs > 0 && stepWallMs <= 60_000) {
+    // Prevent drastic downward spoofing during continuous active play (0.85 tolerates minor timer drift).
+    const activeFloor = Math.max(session.elapsedMs, Math.floor(nextServerActiveMs * 0.85));
+    effectiveElapsedMs = Math.max(effectiveElapsedMs, activeFloor);
+  }
+
+  return {
+    elapsedMs: clampElapsedMs(effectiveElapsedMs, session.elapsedMs),
+    startedAtMs,
+    lastActionAtMs: nowMs,
+    serverActiveMs: nextServerActiveMs,
+  };
+}
+
+/**
+ * Verify a completed clean sweep satisfies minimum physical human timing and server span
+ * requirements before admitting it to the daily Fastest Clean Sweeps leaderboard.
+ */
+export function isLeaderboardTimingEligible(
+  session: StoredSession,
+  sinCount: number,
+  nowMs: number,
+): boolean {
+  const minTotalMs = Math.max(1200, sinCount * 400);
+  if (session.elapsedMs < minTotalMs) {
+    return false;
+  }
+  const startedAt = session.startedAtMs;
+  const finishedAt = session.finishedAtMs ?? nowMs;
+  if (startedAt === null) {
+    return false;
+  }
+  const minServerSpanMs = Math.max(0, (sinCount - 1) * 250);
+  return finishedAt - startedAt >= minServerSpanMs;
+}
+
+/**
  * Create a clean initial `'ready'` round snapshot for `day`.
  */
-export function createInitialSession(day: number): StoredSession {
+export function createInitialSession(day: number, maxStrikes = MAX_STRIKES): StoredSession {
   return {
     day,
     status: 'ready',
     foundSinIds: [],
     foundTargetIds: [],
     strikes: 0,
-    maxStrikes: MAX_STRIKES,
+    maxStrikes,
     elapsedMs: 0,
     hintUsed: false,
     hintedTargetId: null,
     startedAtMs: null,
+    lastActionAtMs: null,
+    serverActiveMs: 0,
     finishedAtMs: null,
     tapHistory: [],
   };
@@ -62,6 +128,8 @@ export function toRoundSnapshot(session: StoredSession): RoundSnapshot {
     startedAtMs: session.startedAtMs,
     finishedAtMs: session.finishedAtMs,
     tapHistory: session.tapHistory.slice(),
+    ...(session.peerPassUsed ? { peerPassUsed: true } : {}),
+    ...(session.peerPassDonor ? { peerPassDonor: session.peerPassDonor } : {}),
   };
 }
 
@@ -116,8 +184,9 @@ export function applyTap(
     };
   }
 
-  const nextElapsedMs = clampElapsedMs(input.elapsedMs, session.elapsedMs);
-  const startedAtMs = session.startedAtMs ?? input.nowMs;
+  const timing = advanceRoundTiming(session, input.elapsedMs, input.nowMs);
+  const nextElapsedMs = timing.elapsedMs;
+  const startedAtMs = timing.startedAtMs;
   const matchedSin = resolveAncestorSinHit(input.targetId, puzzle);
 
   if (matchedSin) {
@@ -127,6 +196,8 @@ export function applyTap(
         status: session.status === 'ready' ? 'in-progress' : session.status,
         elapsedMs: nextElapsedMs,
         startedAtMs,
+        lastActionAtMs: timing.lastActionAtMs,
+        serverActiveMs: timing.serverActiveMs,
       };
       return {
         session: duplicateSession,
@@ -149,6 +220,8 @@ export function applyTap(
       foundTargetIds: nextFoundTargetIds,
       elapsedMs: nextElapsedMs,
       startedAtMs,
+      lastActionAtMs: timing.lastActionAtMs,
+      serverActiveMs: timing.serverActiveMs,
       finishedAtMs: isSweep ? input.nowMs : null,
       tapHistory: nextTapHistory,
     };
@@ -173,6 +246,8 @@ export function applyTap(
     strikes: nextStrikes,
     elapsedMs: nextElapsedMs,
     startedAtMs,
+    lastActionAtMs: timing.lastActionAtMs,
+    serverActiveMs: timing.serverActiveMs,
     finishedAtMs: isStruckOut ? input.nowMs : null,
     tapHistory: nextTapHistory,
   };
@@ -203,11 +278,14 @@ export function applyGiveUp(
   if (isTerminalStatus(session.status)) {
     return { session, completedNow: false };
   }
+  const timing = advanceRoundTiming(session, input.elapsedMs, input.nowMs);
   const nextSession: StoredSession = {
     ...session,
     status: 'gave-up',
-    elapsedMs: clampElapsedMs(input.elapsedMs, session.elapsedMs),
-    startedAtMs: session.startedAtMs ?? input.nowMs,
+    elapsedMs: timing.elapsedMs,
+    startedAtMs: timing.startedAtMs,
+    lastActionAtMs: timing.lastActionAtMs,
+    serverActiveMs: timing.serverActiveMs,
     finishedAtMs: input.nowMs,
   };
   return { session: nextSession, completedNow: true };
@@ -236,11 +314,14 @@ export function applyFinish(
 
   const allFound = session.foundSinIds.length >= puzzle.sinCount;
   const nextStatus: RoundStatus = allFound ? 'clean-sweep' : 'gave-up';
+  const timing = advanceRoundTiming(session, input.elapsedMs, input.nowMs);
   const nextSession: StoredSession = {
     ...session,
     status: nextStatus,
-    elapsedMs: clampElapsedMs(input.elapsedMs, session.elapsedMs),
-    startedAtMs: session.startedAtMs ?? input.nowMs,
+    elapsedMs: timing.elapsedMs,
+    startedAtMs: timing.startedAtMs,
+    lastActionAtMs: timing.lastActionAtMs,
+    serverActiveMs: timing.serverActiveMs,
     finishedAtMs: input.nowMs,
   };
   return { session: nextSession, completedNow: true };
@@ -286,6 +367,40 @@ export function applyHint(
       ...session,
       hintUsed: true,
       hintedTargetId: nextTarget.targetId,
+    },
+    targetSin: nextTarget,
+  };
+}
+
+/**
+ * Apply a community Peer Pass rescue hint when the player is on final strike
+ * (or already spent their idle hint), revealing an unfound target without adding a strike.
+ */
+export function applyPeerPassHint(
+  session: StoredSession,
+  puzzle: GeneratedPuzzle,
+  donorUsername: string | null,
+): HintTransitionResult {
+  if (isTerminalStatus(session.status) || session.peerPassUsed) {
+    return { session, targetSin: null };
+  }
+  const nextTarget =
+    puzzle.sins.find(
+      (s) => !session.foundSinIds.includes(s.id) && s.targetId !== session.hintedTargetId,
+    ) ??
+    puzzle.sins.find((s) => !session.foundSinIds.includes(s.id)) ??
+    null;
+  if (!nextTarget) {
+    return { session, targetSin: null };
+  }
+
+  return {
+    session: {
+      ...session,
+      status: session.status === 'ready' ? 'in-progress' : session.status,
+      hintedTargetId: nextTarget.targetId,
+      peerPassUsed: true,
+      peerPassDonor: donorUsername,
     },
     targetSin: nextTarget,
   };

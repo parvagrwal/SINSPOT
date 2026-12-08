@@ -8,11 +8,59 @@ export const ANCHOR_UTC = Date.parse(ANCHOR_UTC_ISO);
 export const MS_PER_DAY = 86_400_000;
 
 export const MAX_STRIKES = 3;
+export const STRICT_AUDIT_MAX_STRIKES = 2;
+export const MIN_CROWD_FOCUS_DAY = 7;
+export const STREAK_SHIELD_UNLOCK_STREAK = 3;
+export const MAX_STREAK_SHIELDS = 1;
+export const BLITZ_MAX_STRIKES = 3;
 export const ARCHIVE_LIMIT = 14;
 export const COMMUNITY_MIN_PLAYS = 3;
 export const LEADERS_MIN_ENTRIES = 3;
 export const ARCHETYPE_ROTATION_DAYS = 14;
 export const LEADERBOARD_LIMIT = 10;
+
+export function editorialParMs(sinCount: number): number {
+  return Math.max(30_000, (Math.max(1, sinCount) * 9 + 12) * 1000);
+}
+
+export type CrowdFocusId =
+  | 'typography-contrast'
+  | 'targets-layout'
+  | 'strict-two-strikes';
+
+export interface CrowdFocusOption {
+  readonly id: CrowdFocusId;
+  readonly label: string;
+  readonly shortLabel: string;
+  readonly description: string;
+}
+
+export const CROWD_FOCUS_OPTIONS: readonly CrowdFocusOption[] = [
+  {
+    id: 'typography-contrast',
+    label: 'Typography & Contrast Focus',
+    shortLabel: 'TYPE / CONTRAST',
+    description: 'Biases tomorrow’s defects toward font, contrast & hierarchy slips.',
+  },
+  {
+    id: 'targets-layout',
+    label: 'Micro-Target Trap Focus',
+    shortLabel: 'TARGETS / LAYOUT',
+    description: 'Biases tomorrow’s defects toward tiny 20px taps, clips & spacing traps.',
+  },
+  {
+    id: 'strict-two-strikes',
+    label: 'High-Stakes Strict Audit',
+    shortLabel: '2-STRIKE RULE',
+    description: 'Cuts tomorrow’s daily strike allowance from 3 down to 2.',
+  },
+] as const;
+
+export const CROWD_FOCUS_BY_ID: Readonly<Record<CrowdFocusId, CrowdFocusOption>> = {
+  'typography-contrast': CROWD_FOCUS_OPTIONS[0]!,
+  'targets-layout': CROWD_FOCUS_OPTIONS[1]!,
+  'strict-two-strikes': CROWD_FOCUS_OPTIONS[2]!,
+};
 
 export const HINT_IDLE_MS = 45_000;
 export const TAP_DEBOUNCE_MS = 250;

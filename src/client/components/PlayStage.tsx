@@ -23,6 +23,8 @@ export interface PlayStageProps {
   onDismissCoachMark?: (() => void) | undefined;
   onDismissMarginNote?: (() => void) | undefined;
   onRequestHint?: (() => void) | undefined;
+  onUsePeerPass?: (() => void) | undefined;
+  peerPassLoading?: boolean | undefined;
   onOpenGiveUp?: (() => void) | undefined;
   onCancelGiveUp?: (() => void) | undefined;
   onConfirmGiveUp?: (() => void) | undefined;
@@ -219,6 +221,8 @@ export function PlayStage({
   onDismissCoachMark,
   onDismissMarginNote,
   onRequestHint,
+  onUsePeerPass,
+  peerPassLoading = false,
   onOpenGiveUp,
   onCancelGiveUp,
   onConfirmGiveUp,
@@ -227,6 +231,7 @@ export function PlayStage({
   const strikeTimerRef = useRef<number | null>(null);
   const [lastTappedNid, setLastTappedNid] = useState<string | undefined>(undefined);
   const [penStrike, setPenStrike] = useState<{ key: number; dx: number; dy: number } | null>(null);
+  const [zoomed, setZoomed] = useState<boolean>(false);
 
   useEffect(() => {
     return () => {
@@ -263,6 +268,10 @@ export function PlayStage({
 
   const foundCount = state.sins.filter((s) => s.found).length;
   const remaining = Math.max(0, state.puzzle.sinCount - foundCount);
+  const peerPassPool = state.community.peerPassPool ?? 0;
+  const finalStrikeReady = state.round.strikes >= Math.max(1, state.round.maxStrikes - 1);
+  const peerPassReady = !state.round.peerPassUsed && peerPassPool > 0 && finalStrikeReady;
+  const peerPassStandby = !state.round.peerPassUsed && peerPassPool > 0 && !finalStrikeReady;
   const justFound = state.tapFeedback?.kind === 'hit';
   const justMissed = state.tapFeedback?.kind === 'miss';
   const activeMissedNid = justMissed
@@ -286,9 +295,28 @@ export function PlayStage({
         symbolsMode={symbolsMode}
       />
 
-      <main className="flex-1 overflow-y-auto px-3 @[640px]:px-6 py-3 flex flex-col items-center justify-start min-h-0">
-        <div className="w-full max-w-[312px] my-auto flex flex-col gap-2.5 animate-sheet-in">
-          <div onClick={handlePhonePointerTap} className="relative w-full">
+      <main
+        style={zoomed ? { overflow: 'auto' } : undefined}
+        className="flex-1 overflow-y-auto px-3 @[640px]:px-6 py-3 flex flex-col items-center justify-start min-h-0"
+      >
+        <div
+          style={zoomed ? { width: 390, maxWidth: 'none' } : undefined}
+          className="w-full max-w-[312px] my-auto flex flex-col gap-2.5 animate-sheet-in"
+        >
+          <div
+            onClick={handlePhonePointerTap}
+            style={
+              zoomed
+                ? {
+                    width: 312,
+                    transform: 'scale(1.25)',
+                    transformOrigin: 'top left',
+                    marginBottom: 112,
+                  }
+                : undefined
+            }
+            className="relative w-full"
+          >
             <div
               ref={penAnchorRef}
               className="z-30 pointer-events-none absolute -right-2 -top-6 @[420px]:-right-10 @[420px]:top-3 @[640px]:-right-11 w-8 h-8 @[640px]:w-9 @[640px]:h-9"
@@ -319,9 +347,15 @@ export function PlayStage({
                 <div className="pointer-events-auto">
                   <MarginNote
                     kind="hint"
-                    headline="Proof hint"
-                    spec="IDLE AID"
-                    deltaBadge="! HINT"
+                    headline={state.round.peerPassUsed ? 'Peer Pass rescue' : 'Proof hint'}
+                    spec={
+                      state.round.peerPassUsed
+                        ? state.round.peerPassDonor
+                          ? `FROM u/${state.round.peerPassDonor}`
+                          : 'PEER PASS'
+                        : 'IDLE AID'
+                    }
+                    deltaBadge={state.round.peerPassUsed ? '🛡 RESCUE' : '! HINT'}
                     detail={activeHint}
                     onDismiss={onDismissMarginNote}
                   />
@@ -340,7 +374,20 @@ export function PlayStage({
                           : `✕ −1 LIFE`
                     }
                     detail={state.tapFeedback.detail}
-                    onRetry={state.tapFeedback.kind === 'retry' ? onRetryTap : undefined}
+                    onRetry={
+                      state.tapFeedback.kind === 'retry'
+                        ? onRetryTap
+                        : state.tapFeedback.kind === 'miss' && peerPassReady
+                          ? onUsePeerPass
+                          : undefined
+                    }
+                    retryLabel={
+                      state.tapFeedback.kind === 'miss' && peerPassReady
+                        ? peerPassLoading
+                          ? 'Rescuing…'
+                          : `🛡 Redeem Pass (${peerPassPool})`
+                        : undefined
+                    }
                     onDismiss={onDismissMarginNote}
                   />
                 </div>
@@ -355,7 +402,43 @@ export function PlayStage({
         </div>
       </main>
 
-      <footer className="surface-paper border-x-0 border-b-0 px-2.5 @[640px]:px-5 py-1.5 flex items-center justify-between gap-1.5 shrink-0">
+      {peerPassReady ? (
+        <div
+          role="region"
+          aria-label="Peer Pass rescue prompt"
+          className="shrink-0 border-t border-[var(--approval-forest)] bg-[var(--approval-forest-soft)] px-3 @[640px]:px-5 py-2 flex flex-wrap items-center justify-between gap-2"
+        >
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-[var(--approval-forest)]">
+              Final strike — 🛡 Peer Pass ready ({peerPassPool} in pool)
+            </p>
+            <p className="text-[11px] text-[var(--ink-secondary)]">
+              Redeem 1 community pass to reveal 1 sin for free before your last life ends.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={peerPassLoading}
+            onClick={onUsePeerPass}
+            className="btn-press min-h-11 px-3 rounded-lg border border-[var(--approval-forest)] bg-[var(--bg-card)] text-[var(--approval-forest)] text-xs font-bold cursor-pointer disabled:opacity-60 shrink-0"
+          >
+            {peerPassLoading ? 'Rescuing…' : `🛡 Use Pass (${peerPassPool})`}
+          </button>
+        </div>
+      ) : peerPassStandby ? (
+        <div
+          role="status"
+          aria-label="Peer Pass pool indicator"
+          className="shrink-0 border-t border-[var(--border-hairline)] bg-[var(--bg-paper-elevated)] px-3 @[640px]:px-5 py-1 flex items-center justify-between gap-2 text-[11px] text-[var(--ink-secondary)]"
+        >
+          <span className="font-spec font-bold text-[var(--approval-forest)]">
+            🛡 Pass ({peerPassPool}) waiting{' '}
+          </span>
+          <span>Unlocks on your final strike</span>
+        </div>
+      ) : null}
+
+      <footer className="surface-paper border-x-0 border-b-0 px-2.5 @[640px]:px-5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 shrink-0">
         <button
           type="button"
           onClick={onOpenGiveUp}
@@ -434,6 +517,20 @@ export function PlayStage({
             AA
           </button>
 
+          <button
+            type="button"
+            aria-label={zoomed ? 'Reset 1.25x screen zoom' : 'Zoom mock screen 1.25x'}
+            aria-pressed={zoomed}
+            onClick={() => setZoomed((z) => !z)}
+            className={`btn-press min-h-11 min-w-11 px-2 rounded-lg border text-[10.5px] font-spec font-bold inline-flex items-center justify-center cursor-pointer ${
+              zoomed
+                ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-paper)]'
+                : 'border-[var(--border-hairline)] bg-transparent text-[var(--ink-secondary)]'
+            }`}
+          >
+            1.25×
+          </button>
+
           {state.round.hintAvailable ? (
             <button
               type="button"
@@ -441,6 +538,19 @@ export function PlayStage({
               className="btn-press min-h-11 px-3 rounded-lg border border-[var(--warning-ochre)] bg-[var(--warning-ochre-soft)] text-[var(--warning-ochre)] text-xs font-bold cursor-pointer"
             >
               Hint
+            </button>
+          ) : null}
+
+          {!state.round.peerPassUsed &&
+          peerPassPool > 0 &&
+          (finalStrikeReady || Boolean(activeHint)) ? (
+            <button
+              type="button"
+              disabled={peerPassLoading}
+              onClick={onUsePeerPass}
+              className="btn-press min-h-11 px-2.5 rounded-lg border border-[var(--approval-forest)] bg-[var(--approval-forest-soft)] text-[var(--approval-forest)] text-xs font-bold cursor-pointer disabled:opacity-60"
+            >
+              {peerPassLoading ? 'Rescuing…' : `🛡 Pass (${peerPassPool})`}
             </button>
           ) : null}
         </div>

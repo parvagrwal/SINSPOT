@@ -2,12 +2,20 @@ import type {
   ApiErrorCode,
   ArchiveIssueSummary,
   ArchiveResponse,
+  BlitzRoundDeal,
+  BlitzTapResponse,
   CommunitySummary,
   FinishRequest,
   FinishResponse,
+  FocusVoteRequest,
+  FocusVoteResponse,
   HintRequest,
   HintResponse,
   InitResponse,
+  PeerPassDonateRequest,
+  PeerPassDonateResponse,
+  PeerPassUseRequest,
+  PeerPassUseResponse,
   PublicPuzzlePayload,
   RevealSin,
   SubscribeResponse,
@@ -20,7 +28,11 @@ import type {
 } from '../../shared/api';
 import {
   ARCHIVE_LIMIT,
+  BLITZ_MAX_STRIKES,
   MAX_STRIKES,
+  MIN_CROWD_FOCUS_DAY,
+  STRICT_AUDIT_MAX_STRIKES,
+  type CrowdFocusId,
 } from '../../shared/config';
 import {
   clampDayIndex,
@@ -30,9 +42,17 @@ import {
   shortDateOf,
   weekdayOf,
 } from '../../shared/day';
-import type { ProductScene, SceneNode, ScreenNode } from '../../shared/scene';
+import {
+  SIN_FLAG_TO_FX,
+  type ProductScene,
+  type SceneFxCode,
+  type SceneNode,
+  type ScreenNode,
+} from '../../shared/scene';
+import { ARCHETYPES } from '../content/archetypes/index';
 import {
   archetypeForDay,
+  generateBlitzPuzzle,
   puzzleForDay,
   type GeneratedPuzzle,
   type GeneratedSin,
@@ -43,21 +63,29 @@ import type { RedditApi } from './reddit';
 import {
   applyFinish,
   applyHint,
+  applyPeerPassHint,
   applyTap,
   createInitialSession,
   isTerminalStatus,
+  resolveAncestorSinHit,
   toRoundSnapshot,
 } from './session';
 import {
+  castCrowdFocusVote,
   castWorstSinVote,
   computeCommunitySummary,
+  consumePeerPassFromPool,
+  donatePeerPassToPool,
   persistRoundCompletion,
+  resolveActiveCrowdFocusForDay,
 } from './stats';
 import {
+  loadInstallSalt,
   loadPostIdForDay,
   loadPostMetaById,
   loadSession,
   loadUserRecord,
+  REDIS_KEYS,
   savePostMeta,
   saveSession,
   saveUserRecord,
@@ -93,6 +121,21 @@ interface ResolvedActor {
 
 function stripLocationFromNode(node: SceneNode): SceneNode {
   const cloned = structuredClone(node);
+  if (Array.isArray(cloned.sinFlags) && cloned.sinFlags.length > 0) {
+    const fxCodes: SceneFxCode[] = [];
+    for (const flag of cloned.sinFlags) {
+      const code = SIN_FLAG_TO_FX[flag];
+      if (code && !fxCodes.includes(code)) {
+        fxCodes.push(code);
+      }
+    }
+    if (fxCodes.length > 0) {
+      cloned.fx = fxCodes;
+    }
+  }
+  if ('sinFlags' in cloned) {
+    delete cloned.sinFlags;
+  }
   if ('location' in cloned) {
     delete cloned.location;
   }
@@ -103,8 +146,8 @@ function stripLocationFromNode(node: SceneNode): SceneNode {
 }
 
 /**
- * Strip server-only structural hints (`location`) before sending scene AST to client.
- * Visual rendering tokens (`sinFlags`, `role`, opaque `id`) remain intact for SceneView.
+ * Strip server-only hints (`location` and raw `sinFlags`) before sending scene AST to client.
+ * Neutral visual tokens (`fx`, `role`, opaque `id`) remain intact for SceneView.
  */
 export function toPublicScene(scene: ProductScene): ProductScene {
   return {
@@ -114,6 +157,35 @@ export function toPublicScene(scene: ProductScene): ProductScene {
     paletteId: scene.paletteId,
     root: stripLocationFromNode(scene.root) as ScreenNode,
   };
+}
+
+async function resolveDayPuzzleAndRules(
+  kv: Kv,
+  day: number,
+  isPractice = false,
+): Promise<{ readonly puzzle: GeneratedPuzzle; readonly maxStrikes: number }> {
+  if (day < MIN_CROWD_FOCUS_DAY) {
+    return { puzzle: puzzleForDay(day), maxStrikes: MAX_STRIKES };
+  }
+  const [salt, activeFocus] = await Promise.all([
+    loadInstallSalt(kv),
+    resolveActiveCrowdFocusForDay(kv, day),
+  ]);
+  const focusMode = activeFocus?.id ?? null;
+  const puzzle = puzzleForDay(day, {
+    ...(salt ? { salt } : {}),
+    ...(focusMode ? { focusMode } : {}),
+  });
+  const maxStrikes =
+    !isPractice && focusMode === 'strict-two-strikes'
+      ? STRICT_AUDIT_MAX_STRIKES
+      : MAX_STRIKES;
+  return { puzzle, maxStrikes };
+}
+
+async function resolvePuzzleForDay(kv: Kv, day: number): Promise<GeneratedPuzzle> {
+  const { puzzle } = await resolveDayPuzzleAndRules(kv, day, true);
+  return puzzle;
 }
 
 export function toPublicPuzzlePayload(puzzle: GeneratedPuzzle): PublicPuzzlePayload {
@@ -272,6 +344,7 @@ async function resolveTodayDay(redditApi: RedditApi, nowMs: number): Promise<num
 function userRecordToSummary(
   actor: ResolvedActor,
   rec: StoredUserRecord | null,
+  todayDay?: number,
 ): UserSummary {
   if (!actor.authenticated || !actor.userId || !rec) {
     return {
@@ -291,6 +364,11 @@ function userRecordToSummary(
       showLoginPrompt: true,
     };
   }
+  const shields = rec.streakShields ?? 0;
+  const stamps = rec.unlockedArchetypes ?? [];
+  const shieldSaved = Boolean(todayDay !== undefined && rec.shieldSavedDay === todayDay);
+  const blitzBest = rec.blitzBest ?? 0;
+
   return {
     authenticated: true,
     username: actor.username,
@@ -304,8 +382,13 @@ function userRecordToSummary(
     totalPlayed: rec.plays,
     totalSweeps: rec.sweeps,
     subscribed: rec.subscribed,
+    ...(rec.followOpened && !rec.subscribed ? { followOpened: true } : {}),
     unsavedGuestNotice: false,
     showLoginPrompt: false,
+    ...(shields > 0 ? { streakShields: shields } : {}),
+    ...(shieldSaved ? { shieldSavedNotice: true } : {}),
+    ...(stamps.length > 0 ? { unlockedArchetypes: stamps } : {}),
+    ...(blitzBest > 0 ? { blitzBest } : {}),
   };
 }
 
@@ -313,16 +396,17 @@ async function buildUserSummary(
   kv: Kv,
   actor: ResolvedActor,
   overrideRecord?: StoredUserRecord | null,
+  todayDay?: number,
 ): Promise<UserSummary> {
   if (!actor.authenticated || !actor.userId) {
-    return userRecordToSummary(actor, null);
+    return userRecordToSummary(actor, null, todayDay);
   }
   if (overrideRecord) {
-    return userRecordToSummary(actor, overrideRecord);
+    return userRecordToSummary(actor, overrideRecord, todayDay);
   }
   try {
     const rec = await loadUserRecord(kv, actor.userId);
-    return userRecordToSummary(actor, rec);
+    return userRecordToSummary(actor, rec, todayDay);
   } catch (error) {
     console.error('[validate] Failed to load user record:', error);
     return {
@@ -349,11 +433,13 @@ async function buildCommunitySummary(
   redditApi: RedditApi,
   puzzle: GeneratedPuzzle,
   actor: ResolvedActor,
+  practiceFallbackDay?: number,
 ): Promise<CommunitySummary> {
   return computeCommunitySummary(kv, puzzle, actor.persistActorId, {
     redditApi,
     currentUserId: actor.userId,
     currentUsername: actor.authenticated ? actor.username : null,
+    practiceFallbackDay,
   });
 }
 
@@ -661,16 +747,22 @@ export async function handleInit(
     targetDay !== todayDay;
 
   const actor = await resolveActor(deps.reddit, options?.guestToken, { includeAvatar: true });
-  const puzzle = puzzleForDay(targetDay);
+  const { puzzle, maxStrikes } = await resolveDayPuzzleAndRules(deps.kv, targetDay, isPractice);
 
   const loadedSession = actor.persistActorId
     ? await loadSession(deps.kv, actor.persistActorId, targetDay, isPractice)
     : null;
-  const session = loadedSession ?? createInitialSession(targetDay);
+  const session = loadedSession ?? createInitialSession(targetDay, maxStrikes);
 
   const [user, community, archive, todayPost] = await Promise.all([
-    buildUserSummary(deps.kv, actor),
-    buildCommunitySummary(deps.kv, deps.reddit, puzzle, actor),
+    buildUserSummary(deps.kv, actor, undefined, todayDay),
+    buildCommunitySummary(
+      deps.kv,
+      deps.reddit,
+      puzzle,
+      actor,
+      isPractice ? todayDay : undefined,
+    ),
     buildArchiveList(deps.kv, actor, todayDay),
     resolveTodayPostLink(
       deps.kv,
@@ -705,6 +797,10 @@ export async function handleInit(
     !isPractice && user.totalPlayed === 0 && session.status === 'ready'
       ? (puzzle.sins.find((s) => s.level === 'L1')?.targetId ?? null)
       : null;
+
+  console.info(
+    `[peer-pass] init day=${targetDay} today=${todayDay} practice=${isPractice} status=${session.status} strikes=${session.strikes}/${session.maxStrikes} pool=${community.peerPassPool ?? 0} peerUsed=${Boolean(session.peerPassUsed)}`,
+  );
 
   return {
     ok: true,
@@ -743,12 +839,12 @@ export async function handleTap(
   const req = parsed.data;
   const isPractice = Boolean(req.practice) || req.day !== todayDay;
   const actor = await resolveActor(deps.reddit, guestToken);
-  const puzzle = puzzleForDay(req.day);
+  const { puzzle, maxStrikes } = await resolveDayPuzzleAndRules(deps.kv, req.day, isPractice);
 
   const existing = actor.persistActorId
     ? await loadSession(deps.kv, actor.persistActorId, req.day, isPractice)
     : null;
-  const current = existing ?? createInitialSession(req.day);
+  const current = existing ?? createInitialSession(req.day, maxStrikes);
 
   const transition = applyTap(current, puzzle, {
     targetId: req.targetId,
@@ -779,6 +875,7 @@ export async function handleTap(
       puzzle,
       session: transition.session,
       isPractice,
+      nowMs,
     });
     saved = persistence.saved;
     updatedRecord = persistence.userRecord;
@@ -818,8 +915,14 @@ export async function handleTap(
   }
 
   const [user, community] = await Promise.all([
-    buildUserSummary(deps.kv, responseActor, updatedRecord),
-    buildCommunitySummary(deps.kv, deps.reddit, puzzle, responseActor),
+    buildUserSummary(deps.kv, responseActor, updatedRecord, todayDay),
+    buildCommunitySummary(
+      deps.kv,
+      deps.reddit,
+      puzzle,
+      responseActor,
+      isPractice ? todayDay : undefined,
+    ),
   ]);
 
   const completed = isTerminalStatus(transition.session.status);
@@ -828,6 +931,10 @@ export async function handleTap(
     transition.outcome === 'miss'
       ? buildDecoyHint(req.targetId, puzzle, req.nodeLabel)
       : null;
+
+  console.info(
+    `[peer-pass] tap day=${req.day} today=${todayDay} practice=${isPractice} outcome=${transition.outcome} strikes=${transition.session.strikes}/${transition.session.maxStrikes} pool=${community.peerPassPool ?? 0} peerUsed=${Boolean(transition.session.peerPassUsed)}`,
+  );
 
   return {
     ok: true,
@@ -860,12 +967,12 @@ export async function handleFinish(
   const req = parsed.data;
   const isPractice = Boolean(req.practice) || req.day !== todayDay;
   const actor = await resolveActor(deps.reddit, guestToken, { includeAvatar: true });
-  const puzzle = puzzleForDay(req.day);
+  const { puzzle, maxStrikes } = await resolveDayPuzzleAndRules(deps.kv, req.day, isPractice);
 
   const existing = actor.persistActorId
     ? await loadSession(deps.kv, actor.persistActorId, req.day, isPractice)
     : null;
-  const current = existing ?? createInitialSession(req.day);
+  const current = existing ?? createInitialSession(req.day, maxStrikes);
 
   const transition = applyFinish(current, puzzle, {
     reason: req.reason,
@@ -883,6 +990,7 @@ export async function handleFinish(
       puzzle,
       session: transition.session,
       isPractice,
+      nowMs,
     });
     saved = persistence.saved;
     updatedRecord = persistence.userRecord;
@@ -903,8 +1011,14 @@ export async function handleFinish(
   }
 
   const [user, community] = await Promise.all([
-    buildUserSummary(deps.kv, actor, updatedRecord),
-    buildCommunitySummary(deps.kv, deps.reddit, puzzle, actor),
+    buildUserSummary(deps.kv, actor, updatedRecord, todayDay),
+    buildCommunitySummary(
+      deps.kv,
+      deps.reddit,
+      puzzle,
+      actor,
+      isPractice ? todayDay : undefined,
+    ),
   ]);
 
   return {
@@ -933,12 +1047,12 @@ export async function handleHint(
   const req = parsed.data;
   const isPractice = Boolean(req.practice) || req.day !== todayDay;
   const actor = await resolveActor(deps.reddit, guestToken);
-  const puzzle = puzzleForDay(req.day);
+  const { puzzle, maxStrikes } = await resolveDayPuzzleAndRules(deps.kv, req.day, isPractice);
 
   const existing = actor.persistActorId
     ? await loadSession(deps.kv, actor.persistActorId, req.day, isPractice)
     : null;
-  const current = existing ?? createInitialSession(req.day);
+  const current = existing ?? createInitialSession(req.day, maxStrikes);
 
   if (isTerminalStatus(current.status)) {
     return {
@@ -1011,6 +1125,15 @@ export async function handleSubscribe(
     };
   }
 
+  try {
+    const existing = await loadUserRecord(deps.kv, actor.userId);
+    if (!existing.followOpened && !existing.subscribed) {
+      await saveUserRecord(deps.kv, actor.userId, { ...existing, followOpened: true });
+    }
+  } catch (error) {
+    console.error('[subscribe] Failed to cache followOpened flag on user record:', error);
+  }
+
   return {
     ok: true,
     data: {
@@ -1035,7 +1158,7 @@ export async function handleVote(
   if (!parsed.ok) return parsed;
 
   const req = parsed.data;
-  const puzzle = puzzleForDay(req.day);
+  const puzzle = await resolvePuzzleForDay(deps.kv, req.day);
   if (!puzzle.sins.some((sin) => sin.id === req.sinId)) {
     return {
       ok: false,
@@ -1102,6 +1225,474 @@ export async function handleArchive(
       type: 'archive',
       todayDay,
       issues,
+    },
+  };
+}
+
+export function parseFocusVotePayload(
+  body: unknown,
+  todayDay: number,
+): ServiceResult<FocusVoteRequest> {
+  if (!body || typeof body !== 'object') {
+    return {
+      ok: false,
+      status: 400,
+      code: 'BAD_REQUEST',
+      message: 'Request body must be a JSON object.',
+    };
+  }
+  const obj = body as Record<string, unknown>;
+  const dayRes = validateDayNumber(obj.day, todayDay);
+  if (!dayRes.ok) return dayRes;
+
+  const focusId = typeof obj.focusId === 'string' ? obj.focusId.trim() : '';
+  if (
+    focusId !== 'typography-contrast' &&
+    focusId !== 'targets-layout' &&
+    focusId !== 'strict-two-strikes'
+  ) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'BAD_REQUEST',
+      message: 'Invalid Crowd Audit Focus modifier selection.',
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      day: dayRes.data,
+      focusId: focusId as CrowdFocusId,
+    },
+  };
+}
+
+/**
+ * Record a 1-per-day Crowd Audit Focus vote shaping tomorrow's puzzle rules.
+ */
+export async function handleFocusVote(
+  deps: { readonly kv: Kv; readonly reddit: RedditApi },
+  rawBody: unknown,
+  nowMs: number = Date.now(),
+  guestToken?: string,
+): Promise<ServiceResult<FocusVoteResponse>> {
+  const todayDay = await resolveTodayDay(deps.reddit, nowMs);
+  const parsed = parseFocusVotePayload(rawBody, todayDay);
+  if (!parsed.ok) return parsed;
+
+  const actor = await resolveActor(deps.reddit, guestToken);
+  if (!actor.persistActorId) {
+    return {
+      ok: false,
+      status: 401,
+      code: 'UNAUTHORIZED',
+      message: 'Sign in or use an active browser session to shape tomorrow’s issue.',
+    };
+  }
+
+  try {
+    const tomorrowFocus = await castCrowdFocusVote(deps.kv, {
+      day: parsed.data.day,
+      focusId: parsed.data.focusId,
+      voterKey: actor.persistActorId,
+    });
+    return {
+      ok: true,
+      data: {
+        type: 'focus-vote',
+        day: parsed.data.day,
+        tomorrowFocus,
+      },
+    };
+  } catch (error) {
+    console.error('[validate] Failed to record focus vote:', error);
+    return {
+      ok: false,
+      status: 503,
+      code: 'RATE_LIMITED',
+      message: 'Focus voting storage is temporarily busy.',
+    };
+  }
+}
+
+/**
+ * Allow an authenticated player with a verified Clean Sweep to donate 1 Peer Pass into today's pool.
+ */
+export async function handlePeerPassDonate(
+  deps: { readonly kv: Kv; readonly reddit: RedditApi },
+  rawBody: unknown,
+  nowMs: number = Date.now(),
+  guestToken?: string,
+): Promise<ServiceResult<PeerPassDonateResponse>> {
+  const todayDay = await resolveTodayDay(deps.reddit, nowMs);
+  const dayRaw =
+    rawBody && typeof rawBody === 'object' ? (rawBody as Record<string, unknown>).day : todayDay;
+  const dayRes = validateDayNumber(dayRaw, todayDay);
+  if (!dayRes.ok) return dayRes;
+
+  const req: PeerPassDonateRequest = { day: dayRes.data };
+  const actor = await resolveActor(deps.reddit, guestToken);
+  if (!actor.authenticated || !actor.userId) {
+    return {
+      ok: false,
+      status: 401,
+      code: 'UNAUTHORIZED',
+      message: 'Sign in to Reddit to donate a Peer Pass.',
+    };
+  }
+
+  const session = await loadSession(deps.kv, actor.userId, req.day, false);
+  if (!session || session.status !== 'clean-sweep') {
+    return {
+      ok: false,
+      status: 409,
+      code: 'ROUND_LOCKED',
+      message: 'Earn a Clean Sweep on today’s daily issue first to donate a Peer Pass.',
+    };
+  }
+
+  try {
+    const result = await donatePeerPassToPool(deps.kv, deps.reddit, {
+      day: req.day,
+      userId: actor.userId,
+      username: actor.username,
+      nowMs,
+    });
+    console.info(
+      `[peer-pass] donate day=${req.day} donatedNow=${result.donatedNow} pool=${result.peerPassPool}`,
+    );
+    return {
+      ok: true,
+      data: {
+        type: 'peer-pass-donate',
+        day: req.day,
+        donatedNow: result.donatedNow,
+        peerPassPool: result.peerPassPool,
+        peerPassDonors: result.peerPassDonors,
+        userDonatedPeerPass: true,
+      },
+    };
+  } catch (error) {
+    console.error('[validate] Failed to donate peer pass:', error);
+    return {
+      ok: false,
+      status: 503,
+      code: 'RATE_LIMITED',
+      message: 'Peer Pass pool is temporarily busy.',
+    };
+  }
+}
+
+/**
+ * Consume 1 Peer Pass from today's rescue pool for a player on final strike (or past idle hint).
+ */
+export async function handlePeerPassUse(
+  deps: { readonly kv: Kv; readonly reddit: RedditApi },
+  rawBody: unknown,
+  nowMs: number = Date.now(),
+  guestToken?: string,
+): Promise<ServiceResult<PeerPassUseResponse>> {
+  const todayDay = await resolveTodayDay(deps.reddit, nowMs);
+  const parsed = parseHintPayload(rawBody, todayDay);
+  if (!parsed.ok) return parsed;
+
+  const req: PeerPassUseRequest = parsed.data;
+  const isPractice = Boolean(req.practice) || req.day !== todayDay;
+  const actor = await resolveActor(deps.reddit, guestToken);
+  if (!actor.persistActorId) {
+    return {
+      ok: false,
+      status: 401,
+      code: 'UNAUTHORIZED',
+      message: 'Active player session required to use a Peer Pass.',
+    };
+  }
+
+  const { puzzle, maxStrikes } = await resolveDayPuzzleAndRules(deps.kv, req.day, isPractice);
+  const existing = await loadSession(deps.kv, actor.persistActorId, req.day, isPractice);
+  const current = existing ?? createInitialSession(req.day, maxStrikes);
+
+  if (isTerminalStatus(current.status)) {
+    return {
+      ok: false,
+      status: 409,
+      code: 'ROUND_LOCKED',
+      message: 'Cannot use a Peer Pass after the round has ended.',
+    };
+  }
+  if (current.peerPassUsed) {
+    return {
+      ok: false,
+      status: 409,
+      code: 'ROUND_LOCKED',
+      message: 'You already used a Peer Pass rescue on this issue.',
+    };
+  }
+  if (current.strikes < Math.max(1, current.maxStrikes - 1) && !current.hintUsed) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'BAD_REQUEST',
+      message: 'Peer Pass rescue unlocks on your final strike or after using your idle hint.',
+    };
+  }
+
+  const unfound =
+    puzzle.sins.find(
+      (s) => !current.foundSinIds.includes(s.id) && s.targetId !== current.hintedTargetId,
+    ) ?? puzzle.sins.find((s) => !current.foundSinIds.includes(s.id));
+  if (!unfound) {
+    return {
+      ok: false,
+      status: 409,
+      code: 'ROUND_LOCKED',
+      message: 'All sins on this issue are already marked.',
+    };
+  }
+
+  const rescue = await consumePeerPassFromPool(deps.kv, deps.reddit, {
+    day: req.day,
+    actorId: actor.persistActorId,
+    currentUserId: actor.userId,
+    currentUsername: actor.authenticated ? actor.username : null,
+    practice: isPractice,
+    fallbackDay: isPractice ? todayDay : undefined,
+  });
+
+  console.info(
+    `[peer-pass] use day=${req.day} today=${todayDay} practice=${isPractice} ok=${rescue.ok} poolAfter=${rescue.peerPassPool}`,
+  );
+
+  if (!rescue.ok) {
+    return {
+      ok: false,
+      status: 409,
+      code: 'ROUND_LOCKED',
+      message: 'No Peer Passes are currently waiting in today’s pool.',
+    };
+  }
+
+  const transition = applyPeerPassHint(current, puzzle, rescue.donorUsername);
+  if (!transition.targetSin) {
+    return {
+      ok: false,
+      status: 409,
+      code: 'ROUND_LOCKED',
+      message: 'No remaining unfound sins.',
+    };
+  }
+
+  try {
+    await saveSession(deps.kv, actor.persistActorId, transition.session, isPractice);
+  } catch (error) {
+    console.error('[validate] Failed to save peer pass session:', error);
+  }
+
+  return {
+    ok: true,
+    data: {
+      type: 'peer-pass-use',
+      targetId: transition.targetSin.targetId,
+      hintText: transition.targetSin.hint,
+      donorUsername: rescue.donorUsername,
+      round: toRoundSnapshot(transition.session),
+      peerPassPool: rescue.peerPassPool,
+    },
+  };
+}
+
+/**
+ * Deal a fresh randomized unscored Endless Audit Blitz screen (`GET /api/blitz/next`).
+ */
+export async function handleBlitzNext(
+  deps: { readonly kv: Kv; readonly reddit: RedditApi },
+  options?: { readonly excludeArchetype?: string | undefined },
+  nowMs: number = Date.now(),
+  guestToken?: string,
+): Promise<ServiceResult<BlitzRoundDeal>> {
+  const actor = await resolveActor(deps.reddit, guestToken);
+  const candidateIndices = ARCHETYPES.map((a, idx) => ({ a, idx })).filter(
+    (item) => item.a.archetypeId !== options?.excludeArchetype,
+  );
+  const pool = candidateIndices.length > 0 ? candidateIndices : ARCHETYPES.map((a, idx) => ({ a, idx }));
+  const picked = pool[Math.floor(Math.random() * pool.length)]!;
+  const paletteSlot: 0 | 1 = Math.random() < 0.5 ? 0 : 1;
+
+  const token =
+    typeof globalThis.crypto?.randomUUID === 'function'
+      ? globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 16)
+      : `${nowMs.toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+  const puzzle = generateBlitzPuzzle(token, picked.idx, paletteSlot);
+
+  try {
+    await deps.kv.set(
+      REDIS_KEYS.blitzRound(token),
+      JSON.stringify({ archIdx: picked.idx, paletteSlot }),
+      { ttlSeconds: 3600 },
+    );
+  } catch (error) {
+    console.error('[validate] Failed to store blitz token:', error);
+    return {
+      ok: false,
+      status: 503,
+      code: 'RATE_LIMITED',
+      message: 'Endless Blitz desk is temporarily busy.',
+    };
+  }
+
+  let bestScore = 0;
+  if (actor.authenticated && actor.userId) {
+    try {
+      const rec = await loadUserRecord(deps.kv, actor.userId);
+      bestScore = rec.blitzBest ?? 0;
+    } catch {
+      bestScore = 0;
+    }
+  }
+
+  return {
+    ok: true,
+    data: {
+      type: 'blitz-next',
+      token,
+      puzzle: toPublicPuzzlePayload(puzzle),
+      bestScore,
+    },
+  };
+}
+
+/**
+ * Validate a tap inside an unscored Endless Audit Blitz round (`POST /api/blitz/tap`).
+ */
+export async function handleBlitzTap(
+  deps: { readonly kv: Kv; readonly reddit: RedditApi },
+  rawBody: unknown,
+  _nowMs: number = Date.now(),
+  guestToken?: string,
+): Promise<ServiceResult<BlitzTapResponse>> {
+  if (!rawBody || typeof rawBody !== 'object') {
+    return {
+      ok: false,
+      status: 400,
+      code: 'BAD_REQUEST',
+      message: 'Request body must be a JSON object.',
+    };
+  }
+  const obj = rawBody as Record<string, unknown>;
+  const token = typeof obj.token === 'string' ? obj.token.trim() : '';
+  const targetId = typeof obj.targetId === 'string' ? obj.targetId.trim() : '';
+  if (!token || !targetId) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'BAD_REQUEST',
+      message: 'token and targetId are required.',
+    };
+  }
+
+  const rawSaved = await deps.kv.get(REDIS_KEYS.blitzRound(token));
+  if (!rawSaved) {
+    return {
+      ok: false,
+      status: 409,
+      code: 'ROUND_LOCKED',
+      message: 'Blitz screen expired. Deal a fresh screen to keep going.',
+    };
+  }
+
+  let saved: { archIdx: number; paletteSlot: 0 | 1 };
+  try {
+    saved = JSON.parse(rawSaved) as { archIdx: number; paletteSlot: 0 | 1 };
+  } catch {
+    return {
+      ok: false,
+      status: 409,
+      code: 'ROUND_LOCKED',
+      message: 'Invalid Blitz screen state.',
+    };
+  }
+
+  const puzzle = generateBlitzPuzzle(token, saved.archIdx, saved.paletteSlot);
+  const foundPrev = Array.isArray(obj.foundTargetIds)
+    ? (obj.foundTargetIds.filter((x): x is string => typeof x === 'string'))
+    : [];
+  const prevStrikes =
+    typeof obj.strikes === 'number' && Number.isFinite(obj.strikes) && obj.strikes >= 0
+      ? Math.min(BLITZ_MAX_STRIKES, Math.floor(obj.strikes))
+      : 0;
+  const prevScore =
+    typeof obj.score === 'number' && Number.isFinite(obj.score) && obj.score >= 0
+      ? Math.floor(obj.score)
+      : 0;
+
+  if (prevStrikes >= BLITZ_MAX_STRIKES) {
+    return {
+      ok: false,
+      status: 409,
+      code: 'ROUND_LOCKED',
+      message: 'This Blitz run has ended.',
+    };
+  }
+
+  const matched = resolveAncestorSinHit(targetId, puzzle);
+  let outcome: 'hit' | 'duplicate' | 'miss' = 'miss';
+  let nextScore = prevScore;
+  let nextStrikes = prevStrikes;
+  let screenCompleted = false;
+  let gameOver = false;
+  let nextFoundTargets = foundPrev;
+
+  if (matched) {
+    if (foundPrev.includes(matched.targetId)) {
+      outcome = 'duplicate';
+    } else {
+      outcome = 'hit';
+      nextFoundTargets = [...foundPrev, matched.targetId];
+      screenCompleted = nextFoundTargets.length >= puzzle.sinCount;
+      nextScore = prevScore + 100 + (screenCompleted ? 50 : 0);
+    }
+  } else {
+    nextStrikes = Math.min(BLITZ_MAX_STRIKES, prevStrikes + 1);
+    gameOver = nextStrikes >= BLITZ_MAX_STRIKES;
+  }
+
+  const foundTargetSet = new Set(nextFoundTargets);
+  const revealedSins: RevealSin[] =
+    screenCompleted || gameOver
+      ? puzzle.sins.map((s) => toRevealSin(s, foundTargetSet.has(s.targetId)))
+      : puzzle.sins
+          .filter((s) => foundTargetSet.has(s.targetId))
+          .map((s) => toRevealSin(s, true));
+
+  const actor = await resolveActor(deps.reddit, guestToken);
+  let bestScore = nextScore;
+  if (actor.authenticated && actor.userId) {
+    try {
+      const rec = await loadUserRecord(deps.kv, actor.userId);
+      bestScore = Math.max(rec.blitzBest ?? 0, nextScore);
+      if (bestScore > (rec.blitzBest ?? 0)) {
+        await saveUserRecord(deps.kv, actor.userId, { ...rec, blitzBest: bestScore });
+      }
+    } catch {
+      bestScore = nextScore;
+    }
+  }
+
+  return {
+    ok: true,
+    data: {
+      type: 'blitz-tap',
+      outcome,
+      targetId: matched ? matched.targetId : targetId,
+      sin: matched ? toRevealSin(matched, true) : null,
+      decoyHint: outcome === 'miss' ? buildDecoyHint(targetId, puzzle) : null,
+      screenCompleted,
+      gameOver,
+      nextScore,
+      nextStrikes,
+      bestScore,
+      revealedSins,
     },
   };
 }

@@ -7,7 +7,7 @@ import type {
 import { Hono } from 'hono';
 import { getDevvitDeps, type ServerDeps } from '../adapters/devvit';
 import { ensureDailyPost } from '../core/post';
-import { clearPostByPostId } from '../core/store';
+import { clearPostByPostId, ensureInstallSalt } from '../core/store';
 
 async function safeParseJson<T>(c: { req: { json: () => Promise<T> } }): Promise<T | null> {
   try {
@@ -29,6 +29,7 @@ export function createTriggerRoutes(getDeps: () => ServerDeps = getDevvitDeps): 
     const ctx = reddit.getContext();
     const nowMs = deps.nowMs ? deps.nowMs() : Date.now();
     try {
+      await ensureInstallSalt(kv);
       const result = await ensureDailyPost(reddit, {
         kv,
         nowMs,
@@ -61,6 +62,7 @@ export function createTriggerRoutes(getDeps: () => ServerDeps = getDevvitDeps): 
     const iso = new Date(nowMs).toISOString();
     const input = await safeParseJson<OnAppUpgradeRequest>(c);
     try {
+      await ensureInstallSalt(kv);
       const result = await ensureDailyPost(reddit, {
         kv,
         nowMs,

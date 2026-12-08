@@ -10,6 +10,7 @@ export interface PendingLaunchTarget {
   readonly postId: string | null;
   readonly day: number;
   readonly isPractice: boolean;
+  readonly isBlitz?: boolean | undefined;
   readonly ts: number;
 }
 
@@ -116,6 +117,7 @@ export function setPendingLaunchTarget(target: Omit<PendingLaunchTarget, 'ts'>):
     postId: target.postId,
     day: target.day,
     isPractice: target.isPractice,
+    ...(target.isBlitz ? { isBlitz: true } : {}),
     ts: Date.now(),
   };
   writeStorage('local', LAUNCH_TARGET_KEY, JSON.stringify(payload));

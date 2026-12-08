@@ -192,6 +192,12 @@ export function StartCard({
             {state.community.plays >= 3 && !state.isPractice
               ? ` · ${state.community.plays} AUDITED`
               : ''}
+            {!state.isPractice && state.community.activeFocus
+              ? ` · ${state.community.activeFocus.shortLabel}`
+              : ''}
+            {!state.isPractice && (state.community.peerPassPool ?? 0) > 0
+              ? ` · 🛡${state.community.peerPassPool}`
+              : ''}
           </span>
         </div>
 

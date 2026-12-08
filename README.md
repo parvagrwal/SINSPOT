@@ -8,12 +8,12 @@ Every UTC day (`00:05 UTC` scheduled post, `00:00 UTC` puzzle rollover), one moc
 
 ## How to Play
 
-1. **Inspect & Tap:** Open today’s post and tap **Start Audit**. Tap each broken UI element (`3–5` sins per issue depending on the day of week).
+1. **Inspect & Tap:** Open today’s post and tap **Start Audit**. Tap each broken UI element (`3–5` sins per issue depending on the day of week; use **1.25×** screen zoom or **AA** colorblind symbols in the footer whenever needed).
 2. **First-Run Coach Mark:** New players (`totalPlayed === 0` on a fresh non-practice issue) see one `L1` sin ringed in red (`coachTargetId`) so the core mechanic is clear on tap one.
-3. **3 Strikes Max:** Wrong taps trigger a `120ms` shake, a Margin Note diagnostic, and cost one strike. Finding a sin marks it with a hand-drawn red oval and technical spec callout.
-4. **Safety-Net Hint:** After `45s` (`HINT_IDLE_MS = 45_000`) of active idle time without a hint, the **Hint** button unlocks to spotlight one unfound sin without costing a strike.
-5. **One Result Card:** Finishing (Clean Sweep, Out of Strikes, or Give Up) stamps the review sheet (`SINSPOTTED` / `CLOSED`), reveals the full Answer Key with spec rationale, and updates streaks + subreddit community loops.
-6. **Practice Past Issues:** Open **Practice past issues** to replay up to `14` earlier issues (`ARCHIVE_LIMIT = 14`) unscored without mutating your daily streak or community aggregates.
+3. **3 Strikes Max (or 2 on Crowd Strict Days):** Wrong taps trigger a `120ms` shake, a Margin Note diagnostic, and cost one strike. Finding a sin marks it with a hand-drawn red oval and technical spec callout.
+4. **Safety-Net Hint & Peer Pass Rescue:** After `45s` (`HINT_IDLE_MS = 45_000`) of active idle time, **Hint** unlocks without costing a strike. On your final strike (or after spending your idle hint), players can redeem a **Peer Pass** donated by an earlier Clean Sweep finisher (`u/<donor>` attributed live).
+5. **One Result Card & Crowd Loops:** Finishing stamps the review sheet (`SINSPOTTED` / `CLOSED`), reveals the full Answer Key + Editorial Par, updates streaks (**Streak Shield** unlocks at `3+` days to absorb 1 missed day), records your **14-Screen Stamp Passport**, and opens two 1-tap votes: **Worst Sin Poll** and **Shape Tomorrow’s Issue** (`Type/Contrast`, `Targets/Layout`, or `2-Strike Strict Rule`).
+6. **Practice Past Issues & Endless Audit Blitz:** Open **Practice past issues** to replay up to `14` earlier issues (`ARCHIVE_LIMIT = 14`) unscored, or launch **Endless Audit Blitz** for continuous randomized remix screens (`3` strikes total, tracks `blitzBest` without mutating daily streaks).
 
 ---
 
@@ -38,7 +38,7 @@ Puzzles are generated deterministically from the UTC day index (`ANCHOR_UTC_ISO 
 - **Daily App Comment & Sticky (`runAs: 'APP'`):** Each daily post receives strictly one spoiler-free discussion prompt authored by `u/sinspot` (`ensureDailyDiscussionComment`), distinguished/stickied when permitted and degrading silently to un-stickied if rejected.
 - **Spoiler-Free Score Sharing:** **Copy score card** formats proof tiles (`[✓]` / `[✗]`), time, and strikes without revealing answers; **Share post** opens Reddit's native Share Sheet with clipboard fallback; **Open comments** links directly to the post thread.
 - **Streak User Flair:** Syncs silently via `syncStreakFlairSilent` across `🔍 Sinspoter` (`1+`), `🔍 Sharp eye` (`3+`), `🔍 Week streak` (`7+`), `🔍 Fortnight` (`14+`), and `🔍 Month` (`30+`) while preserving non-SINSPOT custom user flairs.
-- **Community Benchmark & Worst-Sin Poll:** Displays subreddit average and hardest sin once `COMMUNITY_MIN_PLAYS = 3` plays exist (`1–2` plays shows unlock progress; `0` plays or read errors hide cleanly). Includes a one-vote-per-day Worst-Sin poll (`hSetNX`) and Top-3 Fastest Clean Sweeps (`LEADERS_MIN_ENTRIES = 3`, resolving usernames live at read time).
+- **Community Benchmark, Editorial Par & Polls:** Displays Editorial Par immediately and full subreddit average / hardest sin once `COMMUNITY_MIN_PLAYS = 3` plays exist. Includes a 1-vote-per-day Worst-Sin poll, **Shape Tomorrow’s Issue** Crowd Audit Focus vote (`day >= 7`), **Peer Pass** Clean-Sweep rescue pool, and Top-3 Fastest Clean Sweeps (`LEADERS_MIN_ENTRIES = 3`, server-verified timing bounds, live username resolution).
 - **Subscribe with Fallback:** [devvit.json](./devvit.json) declares `permissions.reddit.asUser: ["SUBSCRIBE_TO_SUBREDDIT"]` (never `SUBMIT_POST` or `SUBMIT_COMMENT`). When Reddit denies `SUBSCRIBE_TO_SUBREDDIT` on private/unallowlisted apps or for guests, `handleSubscribe` displays a toast and navigates cleanly to `r/<subreddit>` so the visitor can tap **Join**.
 - **Devvit Journeys Telemetry:** `permissions.journeys: true` wires `@devvit/analytics/client/reddit` -> `/api/telemetry/journey/*` -> `TelemetryPluginDefinition` to real round lifecycle events, degrading silently when telemetry is unrecorded on playtest/unpublished versions.
 
@@ -52,7 +52,7 @@ Puzzles are generated deterministically from the UTC day index (`ANCHOR_UTC_ISO 
   - `src/client/game.html` / `src/client/game.tsx` — expanded `100dvh` (`h-dvh`) audit canvas, HUD, Margin Notes, and Result Card.
   - `src/client/lib/host.ts` — sole client boundary importing `@devvit/web/client` and `@devvit/analytics/client/reddit`.
 - **Server Routes (`src/server/routes/`):**
-  - Public `/api/*`: `GET /api/ping`, `GET /api/t12/templates`, `GET /api/init`, `GET /api/archive`, `POST /api/tap`, `POST /api/finish`, `POST /api/hint`, `POST /api/vote`, `POST /api/subscribe`, `POST /api/telemetry/journey/{app-ready,start,progress,interaction,end}`.
+  - Public `/api/*`: `GET /api/ping`, `GET /api/t12/templates`, `GET /api/init`, `GET /api/archive`, `POST /api/tap`, `POST /api/finish`, `POST /api/hint`, `POST /api/vote`, `POST /api/focus-vote`, `POST /api/peer-pass/{donate,use}`, `GET /api/blitz/next`, `POST /api/blitz/tap`, `POST /api/subscribe`, `POST /api/telemetry/journey/{app-ready,start,progress,interaction,end}`.
   - Internal `/internal/*`: `/internal/menu/*` (post today, post specific day, reset today), `/internal/form/post-specific`, `/internal/scheduler/{daily-post,heal-post}` (`5 0 * * *` and `25 * * * *`), `/internal/triggers/{on-app-install,on-app-upgrade,on-post-delete}`.
 - **Resilience:** Client tap requests auto-retry once (`350ms`) on transient network/`5xx` failures before surfacing a non-strike `Retry tap` margin note; Redis write/quota failures degrade gracefully to `saved: false`; missing `postData` recovers via `postMeta` then `todayDay`; post deletion cleans up `postMap` / `postMeta`.
 
@@ -76,7 +76,7 @@ tests/                  Node test suites (T13–T30 coverage using node:test + M
 
 - `npm run dev` — Run `devvit playtest` against the configured `dev.subreddit` (`sinspot_dev`).
 - `npm run qa:ui` — Launch the interactive local visual workbench (`qa/vite.config.ts`) with light/dark theme toggle, `320px`/`360px`/`880px` viewport presets, kit showcase, and template gallery.
-- `npm run qa:content` — Render 30 consecutive issues (`day 0..29`) in headless Chromium across `320×568`, `390×844`, and `880×512`, generating `qa/out/report.json` and contact sheets.
+- `npm run qa:content` — Render 45 consecutive issues (`day 0..44`, covering multi-cycle copy variants) in headless Chromium across `320×568`, `390×844`, and `880×512`, generating `qa/out/report.json` and contact sheets.
 - `npm run test:types` — Run TypeScript typechecking (`tsc --build`).
 - `npm run lint` — Run ESLint across `src/**/*.{ts,tsx}`.
 - `npm test` — Run all automated tests (`tests/**/*.test.ts`).
@@ -87,8 +87,9 @@ tests/                  Node test suites (T13–T30 coverage using node:test + M
 
 ## Data, Privacy & Compliance
 
+- **Answer Key & Timing Integrity:** `/api/init` strips server-only `location` and raw `sinFlags` metadata (compiling neutral `fx-01..fx-14` styling codes server-side), uses a per-installation Redis salt (`installSalt`) for future days (`day >= 7`), and enforces server wall-clock bounds on Fastest Clean Sweep leaderboard entries.
 - **Redis-Only Storage:** All game sessions, post mappings, daily aggregates, and streak/vote counters stay in Devvit Redis.
-- **No Stored PII:** Usernames and comment text are never persisted in Redis; display names and Snoovatars are resolved live from Reddit at read time.
+- **No Stored PII:** Usernames and comment text are never persisted in Redis; leaderboard usernames, Peer Pass donors, display names, and Snoovatars are resolved live from Reddit at read time.
 - **Strict Sandbox Isolation:** Zero external `fetch()` calls, zero LLMs, zero external font/CDN URLs, zero free-text HTML inputs (`<input>`, `<textarea>`, `contentEditable`), zero paid gates, and zero Reddit IP assets.
 
 ---
@@ -108,7 +109,7 @@ tests/                  Node test suites (T13–T30 coverage using node:test + M
 ## Known Limitations (Unpublished Hackathon App)
 
 - **Journeys Telemetry:** Private/unpublished Devvit versions return `JOURNEY_RECEIPT_DENIED_PLAYTEST` from Reddit's Telemetry service; client & server telemetry hooks degrade silently without impacting play.
-- **One-Tap Subscribe (`SUBSCRIBE_TO_SUBREDDIT`):** Reddit requires per-app backend allowlisting for `asUser` subreddit subscription; when denied or logged out, SINSPOT notifies the player and opens `r/<subreddit>/` directly.
+- **One-Tap Subscribe (`SUBSCRIBE_TO_SUBREDDIT`):** Reddit requires per-app backend allowlisting for `asUser` subreddit subscription; when denied or logged out, SINSPOT notifies the player, opens `r/<subreddit>/` directly so the visitor can tap **Join**, and remembers that the subreddit page was opened (`Open r/<subreddit> ↗`) without falsely claiming native subscription succeeded.
 - **Push Notifications / Game Badges:** `@devvit/notifications` is allowlist-gated (`PERMISSION_DENIED` until Reddit approves an app and notification copy), so retention relies on `00:05 UTC` scheduled posts and the Result Card UTC countdown rather than fake notification prompts or comment/PM workarounds.
 
 ---

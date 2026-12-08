@@ -365,8 +365,8 @@
   }
 }
 
-/* Mock-app visual sin rendering styles (applied only inside isolated product screens) */
-.sin-clip {
+/* Mock-app neutral visual modifier classes (applied only inside isolated product screens) */
+.fx-01 {
   display: inline-block;
   max-width: 104px;
   overflow: hidden;
@@ -374,31 +374,31 @@
   text-overflow: clip;
 }
 
-.sin-overlap {
+.fx-02 {
   position: relative;
   z-index: 15;
   margin-top: -12px;
   transform: translateY(-4px);
 }
 
-.sin-offedge {
+.fx-03 {
   transform: translateX(30px);
 }
 
-.sin-stretched {
+.fx-05 {
   transform: scaleX(1.36) scaleY(0.68);
   transform-origin: center;
 }
 
-.sin-misaligned {
+.fx-07 {
   transform: translate(12px, -3px);
 }
 
-.sin-mismatched-corners {
+.fx-08 {
   border-radius: 0px !important;
 }
 
-.sin-tiny-target {
+.fx-09 {
   width: 20px !important;
   height: 20px !important;
   min-width: 20px !important;
@@ -406,30 +406,30 @@
   padding: 0 !important;
 }
 
-.sin-wrong-font {
+.fx-10 {
   font-family: Georgia, 'Times New Roman', Times, serif !important;
   font-style: italic;
 }
 
-.sin-mixed-align {
+.fx-11 {
   text-align: right !important;
   justify-content: flex-end !important;
   align-self: flex-end;
 }
 
-.sin-inverted-hierarchy {
+.fx-12 {
   font-size: 10.5px !important;
   line-height: 1.2 !important;
   font-weight: 400 !important;
   opacity: 0.78;
 }
 
-.sin-no-affordance {
+.fx-13 {
   background-color: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
 }
 
-.sin-inconsistent-icon {
+.fx-14 {
   transform: scale(1.22);
 }

@@ -9,7 +9,7 @@ import { puzzleForDay } from '../src/server/core/generator';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
-const ISSUE_COUNT = 30;
+const ISSUE_COUNT = 45;
 const OUT_DIR = path.join(repoRoot, 'qa', 'out');
 const REPORT_PATH = path.join(OUT_DIR, 'report.json');
 

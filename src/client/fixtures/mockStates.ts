@@ -1,3 +1,5 @@
+import type { CrowdFocusId } from '../../shared/config';
+
 export type WorkbenchTheme = 'light' | 'dark';
 
 export type ViewportPresetId =
@@ -106,6 +108,10 @@ export interface MockUserStats {
   bestStreak: number;
   plays: number;
   flairLabel: string | null;
+  streakShields?: number | undefined;
+  shieldSavedNotice?: boolean | undefined;
+  unlockedArchetypes?: readonly string[] | undefined;
+  blitzBest?: number | undefined;
 }
 
 export interface MockCommunityStats {
@@ -122,6 +128,21 @@ export interface MockCommunityStats {
     isCurrentUser?: boolean | undefined;
   }>;
   userVoteId: string | null;
+  activeFocus?: {
+    id: CrowdFocusId;
+    label: string;
+    shortLabel: string;
+    pct: number;
+    totalVotes: number;
+  } | null | undefined;
+  tomorrowFocus?: {
+    votesByFocus: Readonly<Record<CrowdFocusId, number>>;
+    totalVotes: number;
+    userFocusVoteId: CrowdFocusId | null;
+  } | undefined;
+  peerPassPool?: number | undefined;
+  peerPassDonors?: readonly string[] | undefined;
+  userDonatedPeerPass?: boolean | undefined;
 }
 
 export interface MockTapFeedback {
@@ -154,13 +175,15 @@ export interface MockScreenState {
     status: 'idle' | 'playing' | 'clean-sweep' | 'out-of-strikes' | 'gave-up';
     elapsedMs: number;
     strikes: number;
-    maxStrikes: 3;
+    maxStrikes: number;
     hintAvailable: boolean;
     hintText?: string;
     showCoachMark: boolean;
     showGiveUpConfirm: boolean;
     countdownUtc: string;
     saved: boolean;
+    peerPassUsed?: boolean | undefined;
+    peerPassDonor?: string | null | undefined;
   };
   sins: SinAnswerItem[];
   tapFeedback?: MockTapFeedback;

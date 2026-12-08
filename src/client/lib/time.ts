@@ -21,6 +21,17 @@ export {
 } from './time-core';
 
 const COACH_SEEN_KEY = 'sinspot:coach-seen:v1';
+const FOLLOW_OPENED_PREFIX = 'sinspot:follow-opened:';
+
+export function hasFollowOpened(subredditName?: string | null): boolean {
+  const slug = (subredditName || 'sinspot_daily').trim().toLowerCase() || 'sinspot_daily';
+  return readStorage('local', `${FOLLOW_OPENED_PREFIX}${slug}`) === '1';
+}
+
+export function markFollowOpened(subredditName?: string | null): void {
+  const slug = (subredditName || 'sinspot_daily').trim().toLowerCase() || 'sinspot_daily';
+  writeStorage('local', `${FOLLOW_OPENED_PREFIX}${slug}`, '1');
+}
 
 /**
  * Clamp a round duration to `[0, MAX_SESSION_ELAPSED_MS]`.
@@ -95,7 +106,7 @@ export function shouldShowFirstRunCoachMark(
 export function consumePendingLaunchTarget(
   currentPostId: string | null,
   nowMs: number = Date.now(),
-): { day: number; isPractice: boolean } | null {
+): { day: number; isPractice: boolean; isBlitz?: boolean } | null {
   const raw = readStorage('local', LAUNCH_TARGET_KEY);
   removeStorage('local', LAUNCH_TARGET_KEY);
   if (!raw) return null;
@@ -116,7 +127,11 @@ export function consumePendingLaunchTarget(
     if (parsed.postId && currentPostId && parsed.postId !== currentPostId) {
       return null;
     }
-    return { day: parsed.day, isPractice: parsed.isPractice };
+    return {
+      day: parsed.day,
+      isPractice: parsed.isPractice,
+      ...(parsed.isBlitz ? { isBlitz: true } : {}),
+    };
   } catch {
     return null;
   }
