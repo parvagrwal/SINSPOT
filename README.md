@@ -11,7 +11,7 @@ Every UTC day (`00:05 UTC` scheduled post, `00:00 UTC` puzzle rollover), one moc
 1. **Inspect & Tap:** Open today’s post and tap **Start Audit**. Tap each broken UI element (`3–5` sins per issue depending on the day of week; use **1.25×** screen zoom or **AA** colorblind symbols in the footer whenever needed).
 2. **First-Run Coach Mark:** New players (`totalPlayed === 0` on a fresh non-practice issue) see one `L1` sin ringed in red (`coachTargetId`) so the core mechanic is clear on tap one.
 3. **3 Strikes Max (or 2 on Crowd Strict Days):** Wrong taps trigger a `120ms` shake, a Margin Note diagnostic, and cost one strike. Finding a sin marks it with a hand-drawn red oval and technical spec callout.
-4. **Safety-Net Hint & Peer Pass Rescue:** After `45s` (`HINT_IDLE_MS = 45_000`) of active idle time, **Hint** unlocks without costing a strike. On your final strike (or after spending your idle hint), players can redeem a **Peer Pass** donated by an earlier Clean Sweep finisher (`u/<donor>` attributed live).
+4. **Safety-Net Hint & Peer Pass Rescue:** After `45s` (`HINT_IDLE_MS = 45_000`) of active idle time, **Hint** unlocks without costing a strike. Whenever the daily pool holds donated passes, **PlayStage** displays a `🛡 Pass (N) waiting` standby bar from strike `0`, unlocking the pinned **`Final strike — 🛡 Peer Pass ready`** rescue banner and **`MarginNote`** redeem CTA at final strike (or after using your idle hint) with live `u/<donor>` attribution. Practice archive rounds preview available passes without decrementing the daily pool.
 5. **One Result Card & Crowd Loops:** Finishing stamps the review sheet (`SINSPOTTED` / `CLOSED`), reveals the full Answer Key + Editorial Par, updates streaks (**Streak Shield** unlocks at `3+` days to absorb 1 missed day), records your **14-Screen Stamp Passport**, and opens two 1-tap votes: **Worst Sin Poll** and **Shape Tomorrow’s Issue** (`Type/Contrast`, `Targets/Layout`, or `2-Strike Strict Rule`).
 6. **Practice Past Issues & Endless Audit Blitz:** Open **Practice past issues** to replay up to `14` earlier issues (`ARCHIVE_LIMIT = 14`) unscored, or launch **Endless Audit Blitz** for continuous randomized remix screens (`3` strikes total, tracks `blitzBest` without mutating daily streaks).
 
@@ -36,7 +36,7 @@ Puzzles are generated deterministically from the UTC day index (`ANCHOR_UTC_ISO 
 ## Reddit-Native Integration & Graceful Fallbacks
 
 - **Daily App Comment & Sticky (`runAs: 'APP'`):** Each daily post receives strictly one spoiler-free discussion prompt authored by `u/sinspot` (`ensureDailyDiscussionComment`), distinguished/stickied when permitted and degrading silently to un-stickied if rejected.
-- **Spoiler-Free Score Sharing:** **Copy score card** formats proof tiles (`[✓]` / `[✗]`), time, and strikes without revealing answers; **Share post** opens Reddit's native Share Sheet with clipboard fallback; **Open comments** links directly to the post thread.
+- **Spoiler-Free Score Sharing:** **Copy score card** copies a spoiler-free emoji grid (`🟩` / `🟥`), solve count, time, and strikes cleanly to the clipboard; **Share post** opens Reddit's native Share Sheet with clipboard fallback; **Open comments** links directly to the post thread.
 - **Streak User Flair:** Syncs silently via `syncStreakFlairSilent` across `🔍 Sinspoter` (`1+`), `🔍 Sharp eye` (`3+`), `🔍 Week streak` (`7+`), `🔍 Fortnight` (`14+`), and `🔍 Month` (`30+`) while preserving non-SINSPOT custom user flairs.
 - **Community Benchmark, Editorial Par & Polls:** Displays Editorial Par immediately and full subreddit average / hardest sin once `COMMUNITY_MIN_PLAYS = 3` plays exist. Includes a 1-vote-per-day Worst-Sin poll, **Shape Tomorrow’s Issue** Crowd Audit Focus vote (`day >= 7`), **Peer Pass** Clean-Sweep rescue pool, and Top-3 Fastest Clean Sweeps (`LEADERS_MIN_ENTRIES = 3`, server-verified timing bounds, live username resolution).
 - **Subscribe with Fallback:** [devvit.json](./devvit.json) declares `permissions.reddit.asUser: ["SUBSCRIBE_TO_SUBREDDIT"]` (never `SUBMIT_POST` or `SUBMIT_COMMENT`). When Reddit denies `SUBSCRIBE_TO_SUBREDDIT` on private/unallowlisted apps or for guests, `handleSubscribe` displays a toast and navigates cleanly to `r/<subreddit>` so the visitor can tap **Join**.
@@ -63,11 +63,11 @@ Puzzles are generated deterministically from the UTC day index (`ANCHOR_UTC_ISO 
 ```text
 devvit.json             Devvit Web config, permissions, scheduler crons, triggers, mod menus
 public/fonts/           Self-hosted SIL OFL 1.1 .woff2 fonts (Ortica, Apfel Grotezk, Commit Mono, Excalifont)
-qa/                     Local QA Workbench (vite.config.ts, WorkbenchApp.tsx) & 30-issue Chromium script (render.mjs)
+qa/                     Local QA Workbench (vite.config.ts, WorkbenchApp.tsx) & 45-issue Chromium script (render.mjs)
 src/shared/             Isomorphic puzzle constants, UTC day math, scene schema, API types
 src/client/             Inline splash, expanded game, kit renderer, paper/cutting-mat CSS, host wrapper
 src/server/             Hono routes, pure core domain/validation logic, archetypes, sins, Devvit & memory adapters
-tests/                  Node test suites (T13–T30 coverage using node:test + MemoryKv/MemoryRedditApi)
+tests/                  Node test suites (T13–T30 & security/depth coverage via node:test + MemoryKv/MemoryRedditApi)
 ```
 
 ---
